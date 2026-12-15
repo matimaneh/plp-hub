@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "plp-hub",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // MODE "demo": siapa pun bisa mencoba semua peran di ruang data contoh.
+  // MODE "asli": wajib login Google, data sungguhan.
+  "vars": { "MODE": "demo" }
+}

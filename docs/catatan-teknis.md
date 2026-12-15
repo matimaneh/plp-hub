@@ -1,0 +1,29 @@
+# Catatan teknis
+
+## Susunan
+- `src/shared/engine.js`: aturan auction dan transfer, tanpa jaringan
+- `src/server/logika.ts`: semua perintah, pemeriksaan isian, hak akses, dan penyaringan data pribadi
+- `src/server/hub.ts`: penyimpanan, koneksi live, hitung mundur, gambar, cadangan data
+- `src/server/masuk.ts`: login Google dan sesi
+- `src/ui/app.js`: tampilan. Dipindahkan dari demo dan belum dipecah menjadi komponen React
+
+## Yang berbeda dari rancangan, dan alasannya
+- **Satu Durable Object dengan SQLite menyimpan semua data, menggantikan D1 dan R2.** Auction butuh satu tempat yang menentukan urutan bid. Menaruh data lain di tempat yang sama membuat perubahan selalu utuh dan pemasangan lebih sederhana. Gambar dikecilkan di HP sebelum diunggah.
+- **`@cloudflare/vite-plugin` dipertahankan di versi 1**, karena versi 2 mengganti format konfigurasi sementara panduan resmi masih memakai `wrangler.jsonc`.
+
+## Perilaku penting
+- Klien mengirim niat, server memutuskan. Bid membawa ID pemain dan jumlah yang terlihat di layar.
+- Server mati saat lelang berjalan: setelah menyala, lelang dijeda dengan waktu minimal 10 detik.
+- Perintah yang gagal di tengah jalan dibatalkan seluruhnya.
+- Ruang demo terpisah dari data asli dan dihapus setelah 3 hari tidak dibuka.
+
+## Pengujian
+- `npm test`: aturan, izin, kebocoran data, isian aneh
+- `npm run build && test/e2e/jalan.sh 8799`, lalu `python3 test/e2e/demo.py` dan `node test/e2e/beban.mjs`
+- `python3 test/e2e/asli.py`: login, peran, gambar pribadi, server mati, offline
+
+## Belum dikerjakan
+- Sambungan web lama, lihat `integrasi-web-lama.md`. Kolom `member_id` sudah disiapkan pada pengguna
+- Notifikasi push ke HP
+- Login Google belum dicoba dengan kredensial asli
+- Uji di HP sungguhan, terutama iPhone

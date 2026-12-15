@@ -1,0 +1,221 @@
+import { DurableObject } from "cloudflare:workers";
+import { Auction as A } from "../shared/engine.js";
+import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak } from "./logika.ts";
+import type { Env } from "./env.ts";
+
+// biome-ignore lint/suspicious/noExplicitAny: isi pesan diperiksa oleh tiap perintah
+type Apa = any;
+type Orang = { uid: string; nama: string; email: string; demo: boolean; peran?: string; me?: number };
+type Simpanan = { orang: Orang };
+
+const MAKS_PESAN = 16_000;
+const MAKS_GAMBAR = 900_000;
+const HARI = 864e5;
+const bagianS = { lelang: (S: Apa) => ({ ...S, players: undefined, squads: undefined, log: undefined }), pemain: (S: Apa) => S.players, squad: (S: Apa) => S.squads, log: (S: Apa) => S.log } as const;
+
+/** Satu objek memegang satu ruang data: "asli" untuk komunitas, atau satu ruang demo. */
+export class Hub extends DurableObject<Env> {
+  private g!: Data;
+  private tersimpan = new Map<string, string>();
+  private terkirim = new WeakMap<WebSocket, Map<string, string>>();
+  private laju = new Map<string, { t: number; n: number }>();
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      const sql = ctx.storage.sql;
+      sql.exec("CREATE TABLE IF NOT EXISTS data (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+      sql.exec("CREATE TABLE IF NOT EXISTS berkas (id TEXT PRIMARY KEY, jenis TEXT NOT NULL, kunci TEXT NOT NULL, tipe TEXT NOT NULL, isi BLOB NOT NULL, t INTEGER NOT NULL)");
+      const rows = sql.exec("SELECT k, v FROM data").toArray() as { k: string; v: string }[];
+      if (rows.length) {
+        const d: Data = {};
+        for (const r of rows) { d[r.k] = JSON.parse(r.v); this.tersimpan.set(r.k, r.v); }
+        this.g = { ...d, S: { ...d["S.lelang"], players: d["S.pemain"], squads: d["S.squad"], log: d["S.log"] } };
+        for (const k of Object.keys(bagianS)) delete this.g[`S.${k}`];
+        this.pulih(Date.now());
+      }
+    });
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+
+  /** Kalau server sempat mati saat lelang berjalan, lelang dijeda supaya tidak ada pemain terjual tanpa diketahui. */
+  private pulih(now: number) {
+    const S = this.g.S;
+    // sambungan tetap ada saat server hanya tertidur, dan hilang semua saat server benar-benar mati
+    const putus = !this.ctx.getWebSockets().length;
+    if (S.status === "jalan" && (putus || now > S.at + S.lot.left * 1000 + 3000)) {
+      S.status = "jeda"; S.lot.left = Math.max(S.lot.left, 10); S.at = now; this.g.robot.on = false;
+      A.note(S, "Sistem", "Koneksi server sempat terputus, lelang dijeda");
+    }
+  }
+  private mulai(demo: boolean) { if (!this.g) { this.g = dataBaru(demo, Date.now()); this.g.demo = demo; this.simpan(); } }
+
+  private simpan(hanya?: string[]) {
+    const { S, ...lain } = this.g, isi: Record<string, Apa> = { ...lain };
+    for (const [k, f] of Object.entries(bagianS)) isi[`S.${k}`] = f(S);
+    this.ctx.storage.transactionSync(() => {
+      for (const k of hanya ?? Object.keys(isi)) {
+        const v = JSON.stringify(isi[k] ?? null);
+        if (this.tersimpan.get(k) === v) continue;
+        this.ctx.storage.sql.exec("INSERT INTO data (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", k, v);
+        this.tersimpan.set(k, v);
+      }
+    });
+  }
+
+  private konteks(o: Orang): Konteks {
+    const now = Date.now();
+    if (o.demo) {
+      const pic = o.peran === "pic", q = pic ? A.sq(this.g.S, o.me) : null;
+      return { uid: o.uid, kunci: pic ? `s${o.me}` : o.peran === "member" ? "p1" : `demo-${o.peran}`, nama: pic && q ? `PIC ${q.name}` : ({ super: "Super Admin", turnamen: "Admin Turnamen", caster: "Admin Caster", merch: "Admin Merch", member: A.pl(this.g.S, 1)?.nick ?? "Member" } as Apa)[o.peran ?? "member"], peran: [o.peran ?? "member"], pid: o.peran === "member" ? 1 : null, sid: pic && q ? (o.me as number) : null, demo: true, now };
+    }
+    const u = this.g.users[o.uid] ?? {}, peran = [...(u.admin ?? [])];
+    if (this.superAdmin(o.email) && !peran.includes("super")) peran.push("super");
+    if (u.sid != null) peran.push("pic");
+    return { uid: o.uid, kunci: `u${o.uid}`, nama: u.nama ?? o.nama, peran: [...peran, "member"], pid: u.pid ?? null, sid: u.sid ?? null, demo: false, now };
+  }
+  private superAdmin(email: string) { return !!email && (this.env.SUPER_ADMIN_EMAILS ?? "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean).includes(email.toLowerCase()); }
+
+  private maju(now: number) {
+    const S = this.g.S, dt = Math.max(0, (now - (S.at ?? now)) / 1000);
+    S.at = now;
+    if (!["jalan", "hasil"].includes(S.status)) return;
+    A.tick(S, dt);
+  }
+  private async jadwalkan() {
+    const S = this.g.S, now = Date.now();
+    let t: number | null = null;
+    if (S.status === "jalan") t = now + S.lot.left * 1000;
+    if (S.status === "hasil") t = now + S.hasil.left * 1000;
+    if (t && this.g.robot.on) t = Math.min(t, now + 400);
+    if (!t && this.g.demo) t = now + 3 * HARI;
+    if (t) await this.ctx.storage.setAlarm(Math.max(t, now + 20));
+  }
+
+  private kirimSemua(bagian?: string[]) {
+    rawat(this.g, Date.now());
+    const kelas = new Map<string, string>();
+    for (const ws of this.ctx.getWebSockets()) this.kirim(ws, bagian, kelas);
+  }
+  private kirim(ws: WebSocket, bagian?: string[], kelas?: Map<string, string>) {
+    const o = (ws.deserializeAttachment() as Simpanan).orang, k = this.konteks(o), dulu = this.terkirim.get(ws) ?? new Map<string, string>();
+    const potong: string[] = [];
+    for (const b of bagian ?? Object.keys(BAGIAN)) {
+      // bagian lelang sama untuk semua orang dengan izin yang sama, jadi cukup dihitung sekali
+      const c = b === "lelang" ? `lelang:${bisa(this.g, k, "kendali")}:${bisa(this.g, k, "event")}` : "";
+      let v = c ? kelas?.get(c) : undefined;
+      if (v === undefined) { v = JSON.stringify(BAGIAN[b](this.g, k)) ?? "null"; if (c) kelas?.set(c, v); }
+      if (dulu.get(b) === v) continue;
+      dulu.set(b, v); potong.push(`${JSON.stringify(b)}:${v}`);
+    }
+    this.terkirim.set(ws, dulu);
+    if (potong.length) try { ws.send(`{"t":"data","now":${Date.now()},"d":{${potong.join(",")}}}`); } catch {}
+  }
+
+  async fetch(req: Request): Promise<Response> {
+    const u = new URL(req.url), o = JSON.parse(decodeURIComponent(req.headers.get("X-Orang") ?? "null")) as Orang | null;
+    if (!o) return new Response("Belum masuk", { status: 401 });
+    this.mulai(o.demo);
+    if (!o.demo) {
+      const x = (this.g.users[o.uid] ??= { nama: o.nama, admin: [], sid: null, pid: null, member_id: null, dibuat: Date.now() });
+      if (x.email !== o.email) { x.email = o.email; this.simpan(["users"]); }
+    }
+    const k = this.konteks(o);
+    if (u.pathname === "/ws") {
+      if (this.ctx.getWebSockets().length > 900) return new Response("Penuh", { status: 503 });
+      const p = new WebSocketPair();
+      this.ctx.acceptWebSocket(p[1]);
+      p[1].serializeAttachment({ orang: o } satisfies Simpanan);
+      this.maju(Date.now());
+      this.kirim(p[1]);
+      await this.jadwalkan();
+      return new Response(null, { status: 101, webSocket: p[0] });
+    }
+    if (u.pathname === "/berkas" && req.method === "POST") return this.unggah(req, u, k);
+    if (u.pathname.startsWith("/berkas/")) return this.ambil(u.pathname.slice(8), k);
+    if (u.pathname === "/cadangan") {
+      if (!k.peran.includes("super")) return new Response("Tidak punya akses", { status: 403 });
+      return new Response(JSON.stringify(this.g, null, 1), { headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="plp-hub-${new Date().toISOString().slice(0, 16).replace(":", "")}.json"`, "Cache-Control": "no-store" } });
+    }
+    return new Response("Tidak ditemukan", { status: 404 });
+  }
+
+  private async unggah(req: Request, u: URL, k: Konteks) {
+    const jenis = u.searchParams.get("jenis");
+    if (jenis !== "foto" && jenis !== "bukti") return new Response("Jenis gambar tidak valid", { status: 400 });
+    if (!this.boleh(`f${k.kunci}`, 10, 60_000)) return new Response("Terlalu banyak unggahan. Tunggu sebentar.", { status: 429 });
+    const isi = await req.arrayBuffer(), b = new Uint8Array(isi);
+    if (!b.length || b.length > MAKS_GAMBAR) return new Response("Gambar terlalu besar", { status: 413 });
+    const tipe = b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b[0] === 0x89 && b[1] === 0x50 ? "image/png" : b[0] === 0x52 && b[8] === 0x57 ? "image/webp" : null;
+    if (!tipe) return new Response("Gunakan gambar JPG, PNG, atau WebP", { status: 415 });
+    const id = crypto.randomUUID();
+    this.ctx.storage.sql.exec("INSERT INTO berkas (id, jenis, kunci, tipe, isi, t) VALUES (?, ?, ?, ?, ?, ?)", id, jenis, k.kunci, tipe, isi, Date.now());
+    return Response.json({ id });
+  }
+  private ambil(id: string, k: Konteks) {
+    const r = this.ctx.storage.sql.exec("SELECT jenis, kunci, tipe, isi FROM berkas WHERE id = ?", id).toArray()[0] as Apa;
+    if (!r || (r.jenis === "bukti" && r.kunci !== k.kunci && !bisa(this.g, k, "merch"))) return new Response("Tidak ditemukan", { status: 404 });
+    return new Response(r.isi, { headers: { "Content-Type": r.tipe, "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox", "Cache-Control": r.jenis === "bukti" ? "private, no-store" : "private, max-age=86400" } });
+  }
+  private boleh(kunci: string, maks: number, ms: number) {
+    const now = Date.now(), x = this.laju.get(kunci);
+    if (!x || now - x.t > ms) { if (this.laju.size > 5000) this.laju.clear(); this.laju.set(kunci, { t: now, n: 1 }); return true; }
+    return ++x.n <= maks;
+  }
+
+  async webSocketMessage(ws: WebSocket, m: string | ArrayBuffer) {
+    if (typeof m !== "string" || m.length > MAKS_PESAN) return;
+    let p: Apa;
+    try { p = JSON.parse(m); } catch { return; }
+    if (!p || typeof p.c !== "string") return;
+    const s = ws.deserializeAttachment() as Simpanan, jawab = (ok: boolean, pesan = "") => { try { ws.send(JSON.stringify({ t: "jawab", i: p.i, ok, pesan })); } catch {} };
+    if (p.c === "demo.peran" && s.orang.demo) {
+      s.orang.peran = ["super", "turnamen", "caster", "merch", "pic", "member"].includes(p.a?.peran) ? p.a.peran : "member"; s.orang.me = Number(p.a?.me) || 1;
+      ws.serializeAttachment(s); this.kirim(ws); jawab(true); return;
+    }
+    if (p.c === "demo.ulang" && s.orang.demo) { this.g = dataBaru(true, Date.now()); this.g.demo = true; this.simpan(); this.kirimSemua(); jawab(true, "Demo diulang dari awal."); await this.jadwalkan(); return; }
+    const k = this.konteks(s.orang);
+    if (!this.boleh(`w${k.kunci}${s.orang.uid}`, 25, 5000)) return jawab(false, "Terlalu cepat. Tunggu sebentar.");
+    const f = Object.hasOwn(perintah, p.c) ? perintah[p.c] : null;
+    if (!f) return jawab(false, "Perintah tidak dikenal.");
+    const sebelum = this.g.S.status;
+    this.maju(k.now);
+    rawat(this.g, k.now);
+    const cepat = p.c === "bid" || p.c === "bidUntuk", salinan = cepat ? null : structuredClone(this.g);
+    try {
+      const pesan = f(this.g, k, p.a && typeof p.a === "object" ? p.a : {}) ?? "";
+      const hanya = cepat && this.g.S.status === sebelum ? ["S.lelang", "S.log"] : undefined;
+      this.simpan(hanya);
+      // data dikirim lebih dulu, supaya tampilan pengirim sudah terbaru saat menerima jawaban
+      this.kirimSemua(hanya ? ["lelang", "log"] : undefined);
+      jawab(true, pesan);
+    } catch (e) {
+      // perintah yang gagal di tengah jalan tidak boleh meninggalkan perubahan setengah jadi
+      if (salinan) this.g = salinan;
+      if (!(e instanceof Tolak)) console.error("perintah gagal", p.c, e);
+      jawab(false, e instanceof Tolak ? e.message : "Terjadi kesalahan di server. Coba lagi.");
+      if (this.g.S.status !== sebelum) { this.simpan(); this.kirimSemua(); } else this.kirim(ws);
+    }
+    await this.jadwalkan();
+  }
+  async webSocketClose(ws: WebSocket, kode: number) { try { ws.close(kode === 1005 || kode === 1006 ? 1000 : kode); } catch {} }
+  async webSocketError() {}
+
+  async alarm() {
+    if (!this.g) return;
+    const now = Date.now(), S = this.g.S, v = S.v, st = S.status;
+    if (this.g.demo && !this.ctx.getWebSockets().length) {
+      if (["jalan", "hasil"].includes(S.status)) { if (S.status === "hasil") A.advance(S); if (S.status === "jalan") S.status = "jeda"; this.g.robot.on = false; this.simpan(); await this.ctx.storage.setAlarm(now + 3 * HARI); return; }
+      await this.ctx.storage.deleteAll(); this.ctx.abort("ruang demo dihapus"); return;
+    }
+    if (this.g.robot.on && this.g.demo) {
+      const dt = Math.min(2, (now - (S.at ?? now)) / 1000) * this.g.robot.cepat, orang = new Set(this.ctx.getWebSockets().map((w) => (w.deserializeAttachment() as Simpanan).orang).filter((o) => o.peran === "pic").map((o) => o.me));
+      S.at = now;
+      for (let r = dt; r > 0; r -= 0.25) { A.tick(S, Math.min(0.25, r)); A.bots(S, Math.min(0.25, r), orang.size ? [...orang][0] : 0); }
+      if (S.status === "putusan" && !this.ctx.getWebSockets().some((w) => bisa(this.g, this.konteks((w.deserializeAttachment() as Simpanan).orang), "kendali"))) A.decide(S, "undi", "Admin simulasi");
+      if (["siap", "selesai"].includes(S.status)) this.g.robot.on = false;
+    } else this.maju(now);
+    if (S.v !== v || S.status !== st) { this.simpan(); this.kirimSemua(S.status === "selesai" || S.sales.length ? undefined : ["lelang", "log"]); }
+    await this.jadwalkan();
+  }
+}
