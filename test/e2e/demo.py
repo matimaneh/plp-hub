@@ -2,10 +2,13 @@ import re, sys
 from playwright.sync_api import sync_playwright
 U = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8799'
 import random; R = 'uji%08d' % random.randrange(10**8)
+LAMA = 'lama' in sys.argv  # meniru iPhone sebelum iOS 17
 with sync_playwright() as p:
     b = p.chromium.launch(); err = []
     def buka(w=1280, h=900, ruang=R):
-        c = b.new_context(viewport={'width': w, 'height': h}); g = c.new_page(); g.on('pageerror', lambda e: err.append(str(e)))
+        c = b.new_context(viewport={'width': w, 'height': h}); g = c.new_page()
+        if LAMA: g.add_init_script("delete HTMLElement.prototype.popover;const m=Element.prototype.matches;Element.prototype.matches=function(s){if(s.includes(':popover-open'))throw new SyntaxError('tidak dikenal');return m.call(this,s)}")
+        g.on('pageerror', lambda e: err.append(str(e)))
         g.on('console', lambda m: err.append(m.text) if m.type == 'error' and 'fonts' not in m.text and 'ERR_' not in m.text else None)
         g.route('**/fonts.g*/**', lambda r: r.abort()); g.goto(f'{U}/?ruang={ruang}'); g.wait_for_selector('#main h1', timeout=15000); return g
     a = buka(); t = lambda g: g.inner_text('#main'); toast = lambda g: g.inner_text('#toast')

@@ -24,7 +24,9 @@ const kotor=new Map(),SARING=['fq','fr','ft','lq','lr','la','lev','lsq','aamt','
 const can=p=>(SAYA?.izin[role]||[]).includes(p);
 const waktu=t=>typeof t==='number'&&t>1e11?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':h(t??'');
 const sisaDetik=()=>!S.lot?0:S.status==='jalan'?Math.max(0,S.lot.left-(Date.now()+selisihJam-S.at)/1000):S.lot.left;
-const say=m=>{const o=$('#toast');if(!m||!o)return;o.textContent=m;if(o.matches(':popover-open'))o.hidePopover();o.showPopover();clearTimeout(tt);tt=setTimeout(()=>{o.textContent='';if(o.matches(':popover-open'))o.hidePopover()},3600)};
+/* popover baru ada di iOS 17. Di iPhone lama pesan tetap tampil sebagai kotak biasa, dan dipindah ke formulir yang sedang terbuka */
+const bisaPopover='popover'in HTMLElement.prototype;
+const say=m=>{const o=$('#toast');if(!m||!o)return;o.textContent=m;if(bisaPopover){if(o.matches(':popover-open'))o.hidePopover();o.showPopover()}else{const d=$('#dlg');(d.open?d:$('#demo').parentNode).append(o)}clearTimeout(tt);tt=setTimeout(()=>{o.textContent='';if(bisaPopover&&o.matches(':popover-open'))o.hidePopover()},3600)};
 
 /* sambungan ke server */
 let ws=null,nomor=0,coba=0,ruang='',tutup=false,detak,ulangi;const tunggu=new Map();
@@ -226,8 +228,9 @@ const runLabel=()=>{if(!SAYA.demo)return;const on=!!auc();for(const i of['#run',
 const cekL=()=>{const e=ev(L.ev);if(!e||!evL().includes(e)||!timE(e).includes(L.sid)||!bolehL(e,L.sid))return'Kamu tidak bertugas di event ini.';if(ros(L.ev,L.sid).st==='final')return'Lineup sudah final. Buka sebagai draf dulu.'};
 
 /* jendela formulir */
-const dlg=()=>{const p=tagFor;$('#dlg').innerHTML=`<h2>Tag ${h(p.nick)}</h2><p class="mu" style="margin:6px 0 14px">Pilih sampai 4 tag. Tag langsung tampil di layar lelang.</p><div class="row">${tagList.map((t,i)=>`<button data-a="tog" data-id="${i}" aria-pressed="${p.tags.includes(t)}" class="${p.tags.includes(t)?'go':''}">${h(t)}</button>`).join('')}</div><form id="newtag" class="row" style="margin:16px 0;flex-wrap:nowrap"><input id="nt" maxlength="28" required placeholder="Tulis tag baru" aria-label="Tag baru"><button style="flex:none">Tambah</button></form><button class="go" data-a="tutup" style="width:100%">Selesai</button>`};
-const opsi=(L,v)=>L.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${h(k)}" ${k===v?'selected':''}>${h(l)}</option>`}).join(''),buka=x=>{$('#dlg').innerHTML=x;if(!$('#dlg').open)$('#dlg').showModal()},KAKI='<div class="row" style="margin-top:16px"><button class="go" style="flex:1">Simpan</button><button type="button" data-a="tutup">Tutup</button></div>';
+const selamatkan=()=>{const o=$('#toast');if(!bisaPopover&&$('#dlg').contains(o))$('#demo').parentNode.append(o)};
+const dlg=()=>{const p=tagFor;selamatkan();$('#dlg').innerHTML=`<h2>Tag ${h(p.nick)}</h2><p class="mu" style="margin:6px 0 14px">Pilih sampai 4 tag. Tag langsung tampil di layar lelang.</p><div class="row">${tagList.map((t,i)=>`<button data-a="tog" data-id="${i}" aria-pressed="${p.tags.includes(t)}" class="${p.tags.includes(t)?'go':''}">${h(t)}</button>`).join('')}</div><form id="newtag" class="row" style="margin:16px 0;flex-wrap:nowrap"><input id="nt" maxlength="28" required placeholder="Tulis tag baru" aria-label="Tag baru"><button style="flex:none">Tambah</button></form><button class="go" data-a="tutup" style="width:100%">Selesai</button>`};
+const opsi=(L,v)=>L.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${h(k)}" ${k===v?'selected':''}>${h(l)}</option>`}).join(''),buka=x=>{selamatkan();$('#dlg').innerHTML=x;if(!$('#dlg').open)$('#dlg').showModal()},KAKI='<div class="row" style="margin-top:16px"><button class="go" style="flex:1">Simpan</button><button type="button" data-a="tutup">Tutup</button></div>';
 const detail=i=>{const p=A.pl(S,+i),ed=can('roster'),N=NOTE.filter(n=>n.pid===p.id&&(ed||role==='pic'&&n.sid===me));buka(`<h2>${h(p.nick)}</h2><p class="mu" style="margin:4px 0 12px">${p.role}, cadangan ${p.cad} · ${p.heroes.map(h).join(', ')}</p><dl>${ROLES.map(r=>{const z=(p.evals||[]).find(q=>q.role===r);return`<dt>${r}</dt><dd>${nilai(p,r)}${z?` <span class="mu">${h(z.w)}, ${waktu(z.j)}</span>`:''}</dd>`}).join('')}</dl>${ed?`<form id="evalf" data-id="${p.id}" class="row" style="margin-top:14px;align-items:end"><label style="flex:1">Role<select id="xr">${opsi(ROLES,p.role)}</select></label><label style="flex:1">Rating<select id="xn">${opsi(TIERS)}</select></label><button>Simpan nilai</button></form><p class="mu" style="margin-top:6px">Rating tidak mengubah tier auction.</p>`:''}${ed||role==='pic'?`<h3 style="margin:18px 0 6px">Catatan scouting</h3>${N.map(n=>`<p style="padding:6px 0;border-bottom:1px solid var(--p2)">${h(n.t)}<br><span class="mu">${h(n.w)}, ${waktu(n.j)}</span></p>`).join('')||'<p class="mu">Belum ada catatan.</p>'}<form id="notef" data-id="${p.id}" class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="nx" required maxlength="160" placeholder="Tulis catatan" aria-label="Catatan scouting"><button style="flex:none">Simpan</button></form><p class="mu" style="margin-top:6px">Hanya terlihat oleh ${ed?'admin turnamen dan PIC penulisnya':'kamu dan admin turnamen'}.</p>`:''}<button class="go" data-a="tutup" style="width:100%;margin-top:16px">Tutup</button>`)};
 const isiT=()=>{const to=+$('#tt').value;$('#tw').innerHTML=opsi(A.owned(S,to).map(x=>{const p=A.pl(S,x.pid);return[String(p.id),`${p.nick}, ${p.role}, ${p.tier}`]}))};
 const kbIsi=()=>{const j=$('#kj').value;$('#krum').hidden=j!=='rumor';$('#kevt').hidden=j!=='event'};
@@ -255,7 +258,7 @@ const act={
 
 /* tombol yang mengirim perintah */
 const yakin=(b,t)=>{if(b.dataset.yakin)return true;b.dataset.yakin=1;b.textContent=t;return false};
-const tutupDlg=ok=>{if(ok&&$('#dlg').open)$('#dlg').close();return ok};
+const tutupDlg=ok=>{if(ok&&$('#dlg').open){selamatkan();$('#dlg').close()}return ok};
 const lot=()=>S.lot?.pid,lin=a=>({ev:L.ev,sid:L.sid,v:ros(L.ev,L.sid).v??0,...a});
 const setTag=async t=>{if(t.length>4)return say('Maksimal 4 tag per pemain.');await kirim('tag',{id:tagFor.id,tags:t})};
 Object.assign(act,{
@@ -332,7 +335,7 @@ pakai2('change',async e=>{const t=e.target,d=t.dataset;
  if(d.usr){const u=USERS.find(x=>x.uid===d.usr.slice(0,d.usr.lastIndexOf(':'))),p=d.usr.split(':').at(-1);if(!await kirim('pengguna.peran',{uid:u.uid,peran:t.checked?[...u.admin,p]:u.admin.filter(x=>x!==p)}))gambarUlang()}
  if(d.bukti&&t.files[0]){say('Mengunggah bukti transfer.');const i=await unggah(t.files[0],'bukti',1300);if(i)await kirim('merch.bukti',{id:+d.bukti,file:i})}});
 pakai2('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.ongkir?'ongkir':f.dataset.resi?'resi':f.id;if(!FORM[k]||f.dataset.kirim)return;f.dataset.kirim=1;const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
- const x=await FORM[k](f,i=>$('#'+i)?.value.trim()??'');delete f.dataset.kirim;if(b)b.disabled=false;if(!x)return;if($('#dlg').contains(f))$('#dlg').close();else kotor.clear();gambarUlang()});
+ const x=await FORM[k](f,i=>$('#'+i)?.value.trim()??'');delete f.dataset.kirim;if(b)b.disabled=false;if(!x)return;if($('#dlg').contains(f)){selamatkan();$('#dlg').close()}else kotor.clear();gambarUlang()});
 
 /* mulai */
 wadah.innerHTML=KERANGKA;
