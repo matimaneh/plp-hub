@@ -29,3 +29,7 @@
 - Notifikasi push ke HP
 - Login Google belum dicoba dengan kredensial asli
 - Uji di HP sungguhan, terutama iPhone
+
+## Status layanan
+
+- Sejak 16 Desember 2026 aplikasi berjalan di mode asli. Untuk uji demo di komputer, jalankan `test/e2e/jalan.sh 8799 --var MODE:demo`.

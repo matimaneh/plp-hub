@@ -18,7 +18,7 @@ Cara lain dari komputer yang punya Node.js: `npm install`, `npx wrangler login`,
 3. Di pengaturan Worker, simpan sebagai Secret: `SESSION_SECRET` (teks acak minimal 32 huruf) dan `SUPER_ADMIN_EMAILS` (email Google ketua, pisahkan dengan koma).
 
 ## 4. Pindah ke mode asli
-Di `wrangler.jsonc`, ubah `"MODE": "demo"` menjadi `"MODE": "asli"`, lalu pasang ulang. Data mulai kosong, dengan satu event Auction Season 4 berstatus draf.
+Sudah dilakukan 16 Desember 2026. Kalau perlu kembali ke demo, ubah `"MODE": "asli"` di `wrangler.jsonc` menjadi `"demo"` lalu pasang ulang. Data asli tetap tersimpan terpisah.
 
 ## 5. Mulai dipakai
 1. Login dengan email ketua. Aplikasi terbuka sebagai Super Admin.

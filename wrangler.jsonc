@@ -11,7 +11,7 @@
   // MODE "asli": wajib login Google, data sungguhan.
   // GOOGLE_CLIENT_ID bukan rahasia. Yang rahasia (SESSION_SECRET, SUPER_ADMIN_EMAILS) disimpan di Cloudflare.
   "vars": {
-    "MODE": "demo",
+    "MODE": "asli",
     "GOOGLE_CLIENT_ID": "395164109139-a8u59o694fto2njf8fmbv8ie9aagqqb6.apps.googleusercontent.com"
   }
 }
