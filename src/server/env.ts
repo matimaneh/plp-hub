@@ -6,5 +6,4 @@ export interface Env {
   SUPER_ADMIN_EMAILS?: string;
   SESSION_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
 }

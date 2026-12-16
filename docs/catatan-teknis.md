@@ -11,6 +11,8 @@
 - **Satu Durable Object dengan SQLite menyimpan semua data, menggantikan D1 dan R2.** Auction butuh satu tempat yang menentukan urutan bid. Menaruh data lain di tempat yang sama membuat perubahan selalu utuh dan pemasangan lebih sederhana. Gambar dikecilkan di HP sebelum diunggah.
 - **`@cloudflare/vite-plugin` dipertahankan di versi 1**, karena versi 2 mengganti format konfigurasi sementara panduan resmi masih memakai `wrangler.jsonc`.
 
+- **Login Google hanya memakai ID token, tanpa client secret.** Tanda tangan, penerima, masa berlaku, dan nonce diperiksa di server. Lebih sedikit rahasia yang harus dijaga.
+
 ## Perilaku penting
 - Klien mengirim niat, server memutuskan. Bid membawa ID pemain dan jumlah yang terlihat di layar.
 - Server mati saat lelang berjalan: setelah menyala, lelang dijeda dengan waktu minimal 10 detik.

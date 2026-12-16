@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 P = 8801; U = f'http://localhost:{P}'; S = 'rahasia-uji-yang-panjangnya-lebih-dari-32-huruf'
 subprocess.run(f'rm -rf /tmp/plp-{P}', shell=True)
 def nyala():
-    q = subprocess.Popen(['test/e2e/jalan.sh', str(P), '--var', 'MODE:asli', '--var', f'SESSION_SECRET:{S}', '--var', 'GOOGLE_CLIENT_ID:uji', '--var', 'GOOGLE_CLIENT_SECRET:uji', '--var', 'SUPER_ADMIN_EMAILS:reza@contoh.id'], start_new_session=True)
+    q = subprocess.Popen(['test/e2e/jalan.sh', str(P), '--var', 'MODE:asli', '--var', f'SESSION_SECRET:{S}', '--var', 'GOOGLE_CLIENT_ID:uji', '--var', 'SUPER_ADMIN_EMAILS:reza@contoh.id'], start_new_session=True)
     for _ in range(40):
         try: urllib.request.urlopen(U + '/api/status', timeout=2); return q
         except Exception: time.sleep(.5)
@@ -31,8 +31,13 @@ try:
     assert minta('/api/berkas?jenis=foto', budi, 'POST', b'<svg onload=alert(1)>', O)[0] == 415 and minta('/api/berkas?jenis=foto', budi, 'POST', png[:8] + b'0' * 950000, O)[0] == 413
     foto = json.loads(minta('/api/berkas?jenis=foto', budi, 'POST', png, O)[1])['id']; bukti = json.loads(minta('/api/berkas?jenis=bukti', budi, 'POST', png, O)[1])['id']
     assert minta('/api/berkas/' + foto, asep)[0] == 200 and minta('/api/berkas/' + bukti, asep)[0] == 404 and minta('/api/berkas/' + bukti, budi)[0] == 200 and minta('/api/berkas/' + bukti, reza)[0] == 200 and minta('/api/berkas/' + foto)[0] == 401
-    s, _, h = minta('/api/masuk/google'); assert s == 302 and 'code_challenge=' in h['Location'] and 'state=' in h['Location'] and 'HttpOnly; Secure; SameSite=Lax' in h['Set-Cookie']
-    s, _, h = minta('/api/masuk/google/selesai?code=x&state=palsu'); assert s == 302 and h['Location'] == '/?gagal=1'
+    s, _, h = minta('/api/masuk/google'); assert s == 302 and 'nonce=' in h['Location'] and 'response_type=id_token' in h['Location'] and 'state=' in h['Location'] and 'HttpOnly; Secure; SameSite=Lax' in h['Set-Cookie']
+    state = h['Location'].split('state=')[1].split('&')[0]; ko = h['Set-Cookie'].split(';')[0]; F = {**O, 'Content-Type': 'application/x-www-form-urlencoded'}
+    assert b'location.hash' in minta('/api/masuk/google/selesai')[1]
+    palsu = b64(b'{"alg":"none","kid":"x"}') + '.' + b64(json.dumps(dict(iss='https://accounts.google.com', aud='uji', sub='1', email='reza@contoh.id', email_verified=True, exp=9e9)).encode()) + '.'
+    for c, isi in ((ko, f'state={state}&id_token={palsu}'), (ko, f'state=salah&id_token={palsu}'), ('', f'state={state}&id_token={palsu}'), (ko, '')):
+        s, _, h = minta('/api/masuk/google/selesai', None, 'POST', isi.encode(), {**F, 'Cookie': c}); assert s == 400 and '__Host-plp=' not in str(h)
+    assert minta('/api/masuk/google/selesai', None, 'POST', b'x', {'Origin': 'https://jahat.example'})[0] == 403
     assert minta('/')[2]['X-Frame-Options'] == 'DENY'
     with sync_playwright() as p:
         b = p.chromium.launch(); err = []
