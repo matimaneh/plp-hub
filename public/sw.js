@@ -1,5 +1,5 @@
 // Hanya menyimpan berkas tampilan. Data dan gambar pribadi (/api/) tidak pernah disimpan di HP.
-const N = "plp-hub-2", DASAR = ["/offline", "/logo.webp", "/ikon-192.png"];
+const N = "plp-hub-3", DASAR = ["/offline", "/logo.webp", "/logo-terang.webp", "/ikon-192.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(N).then((c) => c.addAll(DASAR)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== N).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
