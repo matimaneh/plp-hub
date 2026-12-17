@@ -110,3 +110,7 @@ Halaman Coming soon.
 - Larangan pemain menjadi caster di pertandingannya sendiri
 - Penguncian profil setelah pendaftaran ditutup
 - Notifikasi push dan pemasangan sebagai PWA
+
+## Tampilan (18 Desember 2026)
+
+- Reza meminta tema cerah dan elegan menggantikan tema gelap: dasar putih hangat, teks navy, aksen emas dari logo. Tulisan emas memakai emas tua (`--em`) supaya terbaca.

@@ -57,7 +57,7 @@ export async function rute(req: Request, env: Env, u: URL): Promise<Response | n
   return Response.json({ ok: true }, { headers: h });
 }
 
-const HALAMAN = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PLP HUB</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;background:#010c1e;color:#fff;font:17px system-ui,sans-serif}</style></head><body><p>Memeriksa login</p><script>const t=location.hash.slice(1);history.replaceState(null,"",location.pathname);fetch(location.pathname,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:t}).then(r=>location.replace(r.ok?"/":"/?gagal=1"),()=>location.replace("/?gagal=1"))</script></body></html>`;
+const HALAMAN = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PLP HUB</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;background:#faf8f4;color:#0b1c38;font:17px system-ui,sans-serif}</style></head><body><p>Memeriksa login</p><script>const t=location.hash.slice(1);history.replaceState(null,"",location.pathname);fetch(location.pathname,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:t}).then(r=>location.replace(r.ok?"/":"/?gagal=1"),()=>location.replace("/?gagal=1"))</script></body></html>`;
 
 type Kunci = JsonWebKey & { kid?: string };
 type Klaim = { sub: string; email: string; name?: string };

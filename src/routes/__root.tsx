@@ -6,10 +6,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width,initial-scale=1,viewport-fit=cover" },
-      { name: "theme-color", content: "#010c1e" },
+      { name: "theme-color", content: "#ffffff" },
       { name: "description", content: "Auction, squad, dan kegiatan komunitas Pak Login Pak." },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "PLP HUB" },
       { title: "PLP HUB" },
     ],
