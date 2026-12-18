@@ -796,8 +796,8 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),
   traktir: (g, k) => {
     const T = g.TK, ad = bisa(g, k, "umum"); if (!T || k.peran.includes("tayang") || (!T.aktif && !ad)) return { aktif: false };
-    const bln = new Date(k.now + 7 * 36e5).toISOString().slice(0, 7), V = T.list.filter((x: Apa) => ad || !x.sembunyi);
-    return { aktif: T.aktif, link: T.link, ajak: T.ajak, list: V.slice(0, ad ? 400 : 50), bulan: V.filter((x: Apa) => !x.sembunyi && new Date(x.t + 7 * 36e5).toISOString().slice(0, 7) === bln).reduce((n: number, x: Apa) => n + x.nominal, 0) };
+    const V = T.list.filter((x: Apa) => ad || !x.sembunyi);
+    return { aktif: T.aktif, link: T.link, ajak: T.ajak, list: V.slice(0, ad ? 400 : 50) };
   },
 
   turnamen: (g, k) => {

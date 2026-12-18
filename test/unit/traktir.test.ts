@@ -15,7 +15,7 @@ test("traktiran dari Sociabuzz tercatat tanpa email dan tidak dobel", () => {
   assert.equal(g.TK.list.length, 1);
   assert.ok(!JSON.stringify(g).includes("rahasia@contoh.com"), "email pentraktir tidak boleh disimpan");
   const t = BAGIAN.traktir(g, k("member"));
-  assert.equal(t.list[0].nama, "Pak Yusuf"); assert.equal(t.list[0].nominal, 25000); assert.equal(t.bulan, 25000);
+  assert.equal(t.list[0].nama, "Pak Yusuf"); assert.equal(t.list[0].nominal, 25000); assert.equal(t.bulan, undefined, "total terkumpul tidak ditampilkan");
 });
 
 test("traktiran anonim dan isi aneh", () => {

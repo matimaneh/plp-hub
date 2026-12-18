@@ -305,12 +305,11 @@ const imporTraktir=async file=>{if(file.size>2e6){say('File terlalu besar.');ret
   const bersih=v=>(v||'').replace(/\ufffd/g,'').replace(/\?{2,}/g,'').replace(/\s+/g,' ').trim();rows.push({nama:bersih(r[iN]),t,nominal,pesan:bersih(iP>=0?r[iP]:'')})}
  if(!rows.length){say('File tidak berisi traktiran.');return}if(!confirmDulu(rows))return;
  for(let i=0;i<rows.length;i+=40){say(`Mengimpor ${Math.min(i+40,rows.length)} dari ${rows.length}.`);if(!await kirim('traktir.impor',{rows:rows.slice(i,i+40)}))return}
- say(`Selesai. ${rows.length} baris riwayat diperiksa, total ${rp(rows.reduce((s,r)=>s+r.nominal,0))}.`);setTimeout(()=>act.tkall(),200)};
-const confirmDulu=rows=>window.confirm(`Impor ${rows.length} traktiran lama dengan total ${rp(rows.reduce((s,r)=>s+r.nominal,0))}? Semuanya langsung tampil di kartu Traktir admin.`);
+ say(`Selesai. ${rows.length} baris riwayat diperiksa.`);setTimeout(()=>act.tkall(),200)};
+const confirmDulu=rows=>window.confirm(`Impor ${rows.length} traktiran lama? Semuanya langsung tampil di kartu Traktir admin.`);
 const traktir=()=>{const ad=can('umum');if(!TK.aktif&&!ad)return'';const L=(TK.list||[]).filter(x=>!x.sembunyi);
  return`<section class="card tk"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="tk-ik" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M11 3v2M14 3v2"/></svg></span><div style="margin-right:auto"><h2>Traktir admin</h2><p class="mu">${h(TK.ajak||'')}</p></div>${ad?`<button data-a="tkform">Atur</button>`:''}</div>
  ${!TK.aktif?'<p class="mu" style="margin-top:10px">Kartu ini sedang disembunyikan dari member.</p>':''}
- ${TK.bulan?`<p style="margin-top:12px">Terkumpul bulan ini <b class="au">${rp(TK.bulan)}</b></p>`:''}
  <ul class="tk-l">${L.slice(0,5).map(x=>barisTk(x,false)).join('')||'<li><span class="mu">Belum ada traktiran. Jadilah yang pertama.</span></li>'}</ul>
  <div class="row" style="margin-top:12px">${TK.link?`<a class="tombol-aksi tk-go" href="${h(TK.link)}" target="_blank" rel="noopener">Traktir lewat Sociabuzz</a>`:''}${(TK.list||[]).length>5||ad&&(TK.list||[]).length?`<button data-a="tkall">${ad?'Kelola traktiran':'Lihat semua'}</button>`:''}</div></section>`};
 P.beranda=()=>{const u=aku(),p=role==='member'?A.pl(S,u.fid):null,x=p&&saleOf(p),sid=role==='pic'?me:x?.sid,q=sid&&A.sq(S,sid),O=q?A.owned(S,sid):[],G=tugas(),N=evs().filter(e=>!['draf','selesai'].includes(e.status)&&e.tgl>=hariIni()).slice(0,4),J=M.produk.filter(bisaPesan);

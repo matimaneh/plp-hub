@@ -65,7 +65,7 @@
 - Webhook TRIBE Sociabuzz mengirim `POST /api/traktir/sociabuzz` dengan header `sb-webhook-token`. Token dibandingkan waktu-konstan dengan Workers secret `SOCIABUZZ_TOKEN`. Tanpa secret, webhook menjawab 503. Rute ini hanya aktif di mode asli.
 - Worker meneruskan ke DO `asli` di `/traktir-masuk` dengan `X-Orang` sistem yang hanya dibuat Worker.
 - `traktirMasuk` menyimpan id, nama (atau "Anonim"), nominal, pesan (maks 140), waktu. Email dan data pembayaran tidak disimpan. ID yang sama tidak dicatat dua kali. Disimpan maksimal 300 terakhir di `g.TK`.
-- Nominal tampil ke semua anggota (keputusan Reza 18 Des 2026). Tidak ada target dana.
+- Nominal per traktiran tampil ke semua anggota, tapi total terkumpul tidak ditampilkan (keputusan Reza 18 Des 2026). Tidak ada target dana.
 - Admin dengan izin `umum` bisa mengubah link, kalimat ajakan, menyembunyikan kartu, dan menyembunyikan traktiran tertentu (`traktir.atur`, `traktir.sembunyi`). Link wajib halaman sociabuzz.com/.../tribe.
 - Uji: test/unit/traktir.test.ts, test/e2e/traktir.py.
 - Riwayat lama: admin mengunggah CSV ekspor Sociabuzz (PENDUKUNG, TANGGAL, NOMINAL, PESAN) di jendela Kelola traktiran. Dibaca di browser, dikirim 40 baris per perintah `traktir.impor`. ID dibuat dari waktu, nominal, dan hash nama+pesan, jadi impor ulang tidak dobel. Ditandai `riwayat: true`. Daftar disimpan sampai 1000; admin melihat 400 terbaru, member 50.
