@@ -55,3 +55,9 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 - Overall rating format satu desimal (contoh 9.6), dihitung otomatis dari rata-rata atribut, admin boleh mengoreksi angka akhirnya (koreksi tercatat di Log).
 - Rating dan nilai kemampuan terlihat oleh semua anggota, tampil seperti kartu pemain.
 - Template file contoh disediakan untuk diunduh.
+
+## 10. Broadcast
+- Admin Caster mendapat **ruang kendali siaran**: satu halaman untuk mengendalikan semua tayangan tanpa membuka tab lain, dengan tampilan khusus yang nyaman dan profesional.
+- Alat siaran: OBS/Streamlabs. Disediakan link tayangan khusus untuk Browser Source (16:9, 1920x1080, tanpa menu, latar bisa transparan). Isi tayangan berganti mengikuti pilihan di ruang kendali secara langsung, tanpa caster menyentuh OBS. Tetap bisa dipakai lewat share screen.
+- Adegan: Auction langsung; Pertandingan (Tim A vs Tim B, lineup, skor seri BO, bracket); Klasemen dan jadwal; Layar jeda (segera dimulai, istirahat, MVP, terima kasih, dengan hitung mundur).
+- Link tayangan bersifat rahasia (bisa diganti bila bocor) dan tidak menampilkan data pribadi.
