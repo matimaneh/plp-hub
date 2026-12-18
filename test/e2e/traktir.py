@@ -41,8 +41,9 @@ try:
                     assert 'dari riwayat' in g.inner_text('#dlg'); g.screenshot(path='/tmp/tk-impor.png')
                     g.set_input_files('#tkimp', '/mnt/user-data/uploads/d4bcf86f-Transactions_20261218_200524in.csv'); time.sleep(10)
                     assert g.locator('#dlg .tk-l li').count() == 183, 'impor ulang dobel'
-                    g.click('#dlg [data-a=tutup]'); g.click('.tk [data-a=tkform]'); g.fill('#tl', 'https://contoh.com/x'); g.click('#tkf button.go'); time.sleep(.5)
+                    g.click('#dlg [data-a=tutup]'); g.click(".tk [data-a=tkform]"); g.fill('#tl', 'https://contoh.com/x'); g.click('#tkf button.go'); time.sleep(.5)
                     assert g.locator('#dlg[open]').count() == 1, 'link bukan Sociabuzz seharusnya ditolak'
+                    g.click('#dlg [data-a=tutup]'); g.set_viewport_size({'width': 360, 'height': 1100}); time.sleep(.5); g.locator('.tk').screenshot(path='/tmp/tk-hp-admin.png')
                     g.screenshot(path='/tmp/tk-atur.png')
                 assert not err, err; ctx.close()
         br.close()
