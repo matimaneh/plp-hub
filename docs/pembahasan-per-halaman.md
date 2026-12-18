@@ -23,3 +23,8 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 - Peserta: pendaftaran bebas per turnamen (tim mendaftar sendiri, admin menyetujui), lengkap dengan roster, seeding, dan preview bracket sebelum dimulai.
 - Skor: kapten/perwakilan tim melapor (boleh unggah screenshot hasil), Admin Turnamen mengesahkan sebelum bracket maju.
 - Tambahan: jadwal per pertandingan (tanggal, jam, link siaran, tampil di Broadcast); klasemen dan statistik per musim; Best of per babak (contoh BO1 grup, BO3 semifinal, BO5 final); tampilan bracket layar penuh untuk siaran.
+
+## 4. Lineup
+- Menampilkan lineup turnamen yang sedang berlangsung. Turnamen selesai pindah ke **Riwayat** (hanya lihat). Jika lebih dari satu berjalan bersamaan, tampil tab, turnamen terdekat dibuka lebih dulu.
+- Lineup utama dikunci saat turnamen dimulai. PIC boleh menukar inti dan cadangan per pertandingan sampai batas waktu sebelum laga; setiap pergantian tercatat.
+- Setelah transfer disahkan, lineup ikut diperbarui otomatis: pemain keluar hilang dari squad lama, pemain masuk menempati slot yang ditinggalkan, PIC kedua squad diberi tahu dan masih bisa mengatur ulang. Lineup yang sudah diarsip tidak berubah.
