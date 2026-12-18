@@ -28,3 +28,6 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 - Menampilkan lineup turnamen yang sedang berlangsung. Turnamen selesai pindah ke **Riwayat** (hanya lihat). Jika lebih dari satu berjalan bersamaan, tampil tab, turnamen terdekat dibuka lebih dulu.
 - Lineup utama dikunci saat turnamen dimulai. PIC boleh menukar inti dan cadangan per pertandingan sampai batas waktu sebelum laga; setiap pergantian tercatat.
 - Setelah transfer disahkan, lineup ikut diperbarui otomatis: pemain keluar hilang dari squad lama, pemain masuk menempati slot yang ditinggalkan, PIC kedua squad diberi tahu dan masih bisa mengatur ulang. Lineup yang sudah diarsip tidak berubah.
+
+## 5. Squad
+- Siapkan tempat logo tim per squad (diunggah PIC atau admin). Detail aturannya dibahas nanti.
