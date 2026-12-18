@@ -177,10 +177,10 @@ export function buatTurnamenUI(c) {
     tmform: (i) => formTm(+i), tmlaga: lagaDialog, tmdaftar: (i) => formDaftar(+i), tmroster: (i) => formDaftar(sel, tm(sel).peserta.find((p) => p.id === +i)),
     tmputus: (v) => { const [i, y] = v.split(":"); return c.kirim("tm.putus", { tm: sel, pid: +i, ya: y === "ya" }); }, tmmundur: (i) => c.kirim("tm.mundur", { tm: sel, pid: +i }),
     tmacak: () => c.kirim("tm.seed", { tm: sel, acak: true }), tmnaik: (i) => geser(i, -1), tmturun: (i) => geser(i, 1),
-    tmmulai: async () => { if (c.yakin(document.querySelector("#tmmb"), "Tekan lagi. Bracket dikunci")) { if (await c.kirim("tm.mulai", { tm: sel })) tab = "bracket"; } },
-    tmlanjut: () => c.kirim("tm.lanjut", { tm: sel }), tmhapus: async (i) => { if (c.yakin(document.querySelector("#tmhb"), "Tekan lagi untuk menghapus")) if (c.tutupDlg(await c.kirim("tm.hapus", { id: +i }))) { sel = null; c.go(); } },
+    tmmulai: async () => { if (await c.yakin("Mulai turnamen?", "Bracket dikunci dan susunan peserta tidak bisa diubah lagi.", "Mulai")) { if (await c.kirim("tm.mulai", { tm: sel })) tab = "bracket"; } },
+    tmlanjut: () => c.kirim("tm.lanjut", { tm: sel }), tmhapus: async (i) => { if (await c.yakin("Hapus turnamen ini?", "Turnamen yang dihapus tidak bisa dikembalikan.", "Hapus", true)) if (c.tutupDlg(await c.kirim("tm.hapus", { id: +i }))) { sel = null; c.go(); } },
     tmsah: async (v) => { const [i, y] = v.split(":"); if (await c.kirim("tm.sahkan", { tm: sel, laga: +i, ya: y === "ya" })) lagaDialog(i); },
-    tmkoreksi: async (i) => { if (c.yakin(document.querySelector("#tmkb"), "Tekan lagi. Hasil sesudahnya ikut dihitung ulang")) if (await c.kirim("tm.koreksi", { tm: sel, laga: +i })) lagaDialog(i); },
+    tmkoreksi: async (i) => { if (await c.yakin("Koreksi hasil laga ini?", "Hasil laga sesudahnya ikut dihitung ulang.", "Koreksi")) if (await c.kirim("tm.koreksi", { tm: sel, laga: +i })) lagaDialog(i); },
     tmmvp: (i) => { const x = tm(sel).laga.find((z) => z.id === +i); c.buka(`<form id="tmvf" data-id="${x.id}"><h2 style="margin-bottom:12px">MVP pertandingan</h2><label>Nama MVP, kosongkan untuk menghapus<input id="tmv" maxlength="30" value="${h(x.mvp ?? "")}"></label>${c.KAKI}</form>`); },
   };
   const FORM = {

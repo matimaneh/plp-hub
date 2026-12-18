@@ -36,10 +36,10 @@ try:
                 if nama == 'super' and w == 1280:
                     kirim({'id': 'sb-778', 'amount': 20000, 'supporter': 'Om Rendi', 'message': 'Mantap'}); g.wait_for_function("document.querySelector('.tk').innerText.includes('Om Rendi')", timeout=5000)
                     g.click('.tk [data-a=tkall]'); g.click('#dlg [data-a=tksem]'); time.sleep(.6); g.screenshot(path='/tmp/tk-kelola.png')
-                    g.on('dialog', lambda d: d.accept()); g.set_input_files('#tkimp', '/mnt/user-data/uploads/d4bcf86f-Transactions_20261218_200524in.csv')
+                    g.set_input_files('#tkimp', '/mnt/user-data/uploads/d4bcf86f-Transactions_20261218_200524in.csv'); g.click('#konf [data-jawab="1"]')
                     g.wait_for_function("document.querySelectorAll('#dlg .tk-l li').length >= 183", timeout=60000)
                     assert 'dari riwayat' in g.inner_text('#dlg'); g.screenshot(path='/tmp/tk-impor.png')
-                    g.set_input_files('#tkimp', '/mnt/user-data/uploads/d4bcf86f-Transactions_20261218_200524in.csv'); time.sleep(10)
+                    g.set_input_files('#tkimp', '/mnt/user-data/uploads/d4bcf86f-Transactions_20261218_200524in.csv'); g.click('#konf [data-jawab="1"]'); time.sleep(10)
                     assert g.locator('#dlg .tk-l li').count() == 183, 'impor ulang dobel'
                     g.click('#dlg [data-a=tutup]'); g.click(".tk [data-a=tkform]"); g.fill('#tl', 'https://contoh.com/x'); g.click('#tkf button.go'); time.sleep(.5)
                     assert g.locator('#dlg[open]').count() == 1, 'link bukan Sociabuzz seharusnya ditolak'

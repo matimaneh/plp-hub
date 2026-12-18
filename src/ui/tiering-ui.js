@@ -88,8 +88,8 @@ export function buatTieringUI(c) {
     tttab: (k) => { tab = k; c.go(); },
     ttedit: (i) => formulir(i),
     ttpakai: (i) => c.kirim('tier.terapkan', { pid: [+i] }),
-    ttsemua: (_, b) => c.yakin(b, 'Tekan lagi untuk menerapkan semua saran') && c.kirim('tier.terapkan', {}),
-    tthapus: async (i, b) => { if (!c.yakin(b, 'Tekan lagi untuk menghapus')) return; c.tutupDlg(await c.kirim('profil.hapus', { pid: +i })); },
+    ttsemua: async () => (await c.yakin('Terapkan semua saran tier?', 'Tier pemain yang berbeda dari saran akan diganti. Pemain yang sudah dilelang tidak berubah.', 'Terapkan')) && c.kirim('tier.terapkan', {}),
+    tthapus: async (i) => { if (!(await c.yakin('Hapus profil tiering?', 'Nilai pentagon, statistik, dan skill pemain ini akan dihapus.', 'Hapus', true))) return; c.tutupDlg(await c.kirim('profil.hapus', { pid: +i })); },
   };
   const FORM = {
     ttf: (fm, v) => {
