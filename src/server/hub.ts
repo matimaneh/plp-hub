@@ -6,7 +6,7 @@ import { segel } from "./masuk.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: isi pesan diperiksa oleh tiap perintah
 type Apa = any;
-type Orang = { uid: string; nama: string; email: string; demo: boolean; latihan?: boolean; peran?: string; me?: number };
+type Orang = { uid: string; nama: string; email: string; demo: boolean; latihan?: boolean; tayang?: string; peran?: string; me?: number };
 type Simpanan = { orang: Orang };
 
 const MAKS_PESAN = 16_000;
@@ -66,6 +66,8 @@ export class Hub extends DurableObject<Env> {
 
   private konteks(o: Orang): Konteks {
     const now = Date.now();
+    // layar tayangan OBS: hanya menonton, tanpa data pribadi dan tanpa izin apa pun
+    if (o.tayang) return { uid: "tayang", kunci: "tayang", nama: "Tayangan", peran: ["tayang"], pid: null, sid: null, demo: o.demo, now };
     if (o.demo) {
       const pic = o.peran === "pic", q = pic ? A.sq(this.g.S, o.me) : null;
       return { uid: o.uid, kunci: pic ? `s${o.me}` : o.peran === "member" ? "p1" : `demo-${o.peran}`, nama: pic && q ? `PIC ${q.name}` : ({ super: "Pengurus Utama", turnamen: "Admin Turnamen", caster: "Admin Caster", merch: "Admin Merch", member: A.pl(this.g.S, 1)?.nick ?? "Member" } as Apa)[o.peran ?? "member"], peran: [o.peran ?? "member"], pid: o.peran === "member" ? 1 : null, sid: pic && q ? (o.me as number) : null, demo: true, now };
@@ -99,7 +101,9 @@ export class Hub extends DurableObject<Env> {
     for (const ws of this.ctx.getWebSockets()) this.kirim(ws, bagian, kelas);
   }
   private kirim(ws: WebSocket, bagian?: string[], kelas?: Map<string, string>) {
-    const o = (ws.deserializeAttachment() as Simpanan).orang, k = this.konteks(o), dulu = this.terkirim.get(ws) ?? new Map<string, string>();
+    const o = (ws.deserializeAttachment() as Simpanan).orang;
+    if (o.tayang && o.tayang !== this.g.SIAR?.token) { try { ws.close(4003, "Link tayangan diganti"); } catch {} return; }
+    const k = this.konteks(o), dulu = this.terkirim.get(ws) ?? new Map<string, string>();
     const potong: string[] = [];
     for (const b of bagian ?? Object.keys(BAGIAN)) {
       // bagian lelang sama untuk semua orang dengan izin yang sama, jadi cukup dihitung sekali
@@ -117,7 +121,8 @@ export class Hub extends DurableObject<Env> {
     const u = new URL(req.url), o = JSON.parse(decodeURIComponent(req.headers.get("X-Orang") ?? "null")) as Orang | null;
     if (!o) return new Response("Belum masuk", { status: 401 });
     this.mulai(o.demo);
-    if (!o.demo) {
+    if (o.tayang) { rawat(this.g, Date.now()); if (!this.g.SIAR?.token || o.tayang !== this.g.SIAR.token) return new Response("Link tayangan tidak valid", { status: 403 }); }
+    else if (!o.demo) {
       const x = (this.g.users[o.uid] ??= { nama: o.nama, admin: [], sid: null, pid: null, member_id: null, dibuat: Date.now() });
       if (x.email !== o.email) { x.email = o.email; this.simpan(["users"]); }
     }
@@ -132,7 +137,7 @@ export class Hub extends DurableObject<Env> {
       await this.jadwalkan();
       return new Response(null, { status: 101, webSocket: p[0] });
     }
-    if (u.pathname === "/berkas" && req.method === "POST") return this.unggah(req, u, k);
+    if (u.pathname === "/berkas" && req.method === "POST") { if (o.tayang) return new Response("Tidak punya akses", { status: 403 }); return this.unggah(req, u, k); }
     if (u.pathname.startsWith("/berkas/")) return this.ambil(u.pathname.slice(8), k);
     if (u.pathname === "/cadangan") {
       if (!k.peran.includes("super")) return new Response("Tidak punya akses", { status: 403 });
@@ -169,7 +174,9 @@ export class Hub extends DurableObject<Env> {
     let p: Apa;
     try { p = JSON.parse(m); } catch { return; }
     if (!p || typeof p.c !== "string") return;
-    const s = ws.deserializeAttachment() as Simpanan, jawab = (ok: boolean, pesan = "") => { try { ws.send(JSON.stringify({ t: "jawab", i: p.i, ok, pesan })); } catch {} };
+    const s = ws.deserializeAttachment() as Simpanan;
+    if (s.orang.tayang) return;
+    const jawab = (ok: boolean, pesan = "") => { try { ws.send(JSON.stringify({ t: "jawab", i: p.i, ok, pesan })); } catch {} };
     if (p.c === "demo.peran" && s.orang.demo) {
       s.orang.peran = ["super", "turnamen", "caster", "merch", "pic", "member"].includes(p.a?.peran) ? p.a.peran : "member"; s.orang.me = Number(p.a?.me) || 1;
       ws.serializeAttachment(s); this.kirim(ws); jawab(true); return;

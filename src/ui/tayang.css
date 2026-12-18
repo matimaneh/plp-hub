@@ -1,0 +1,45 @@
+/* Tayangan siaran 1920x1080. Diskalakan supaya pas di jendela mana pun, termasuk Browser Source OBS. */
+.tyg{--n:#071630;--n2:#0e2447;--g:#dea659;--g2:#f3d29b;--w:#fff;--m:#a9b6cc;--r:#ff6b55;position:relative;width:1920px;height:1080px;overflow:hidden;color:var(--w);font-family:"DM Sans",system-ui,sans-serif;background:var(--n)}
+.tyg *{box-sizing:border-box}
+.tyg h1,.tyg h2,.tyg b,.tyg-harga,.tyg-tier{font-family:"Chakra Petch","DM Sans",sans-serif}
+.tyg-latar{position:absolute;inset:0;background:radial-gradient(1200px 700px at 80% -10%,#1d3f73 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#3a2a12 0%,transparent 60%),linear-gradient(160deg,#081a38,#050f22)}
+.tyg-latar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff06 0 2px,transparent 2px 40px)}
+.tyg>*:not(.tyg-latar){position:relative}
+.tyg-merek{position:absolute!important;right:56px;top:40px;display:flex;align-items:center;gap:14px;font:700 22px "Chakra Petch",sans-serif;letter-spacing:.18em;color:var(--g2)}
+.tyg-merek img{width:64px;height:64px;border-radius:16px}
+.tyg-kepala{position:absolute!important;left:64px;top:48px;display:flex;align-items:center;gap:20px;font:700 34px "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tyg-kepala span:first-child{padding:10px 22px;border-left:8px solid var(--g);background:#ffffff10}
+.tyg .t{display:inline-block;padding:8px 18px;border-radius:8px;background:#3a4d6c;color:#fff;font:700 34px/1 "Chakra Petch",sans-serif}.tyg .t.SSS{background:var(--g);color:#1c1204}.tyg .t.S{background:#fff;color:var(--n)}.tyg .t.A{background:#6fa8ea;color:#03142b}
+.tyg-tengah{position:absolute!important;inset:0;display:grid;place-content:center;text-align:center;gap:16px}.tyg-tengah h1{margin:0;font-size:96px}.tyg-tengah p{margin:0;font-size:36px;color:var(--m)}
+/* auction */
+.tyg-auc{position:absolute!important;left:64px;right:64px;top:150px;height:690px;display:grid;grid-template-columns:600px 1fr;gap:56px}
+.tyg-wajah{position:relative;border-radius:28px;overflow:hidden;background:#ffffff12;box-shadow:0 30px 80px #0008,0 0 0 4px #ffffff14}
+.tyg-wajah svg,.tyg-wajah img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tyg-info{display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0}
+.tyg-role{margin:0;font:700 36px "Chakra Petch",sans-serif;color:var(--g)}.tyg-role em{font:400 28px "DM Sans",sans-serif;color:var(--m)}
+.tyg-info h1{margin:0;font-size:120px;line-height:.95;overflow-wrap:anywhere}
+.tyg-hero{margin:0;font-size:30px;color:var(--m)}
+.tyg-harga{display:flex;align-items:baseline;gap:18px;margin-top:16px}.tyg-harga span{font-size:28px;letter-spacing:.14em;color:var(--m)}.tyg-harga b{font-size:170px;line-height:.9;color:var(--g);font-variant-numeric:tabular-nums}.tyg-harga em{font:700 34px "Chakra Petch",sans-serif;color:var(--g2);font-style:normal}
+.tyg-pimpin{display:flex;align-items:center;gap:20px;font-size:40px}.tyg-pimpin span{display:grid}.tyg-pimpin i{font-size:26px;color:var(--m);font-style:normal}
+.tyg-sold{margin-left:auto;padding:10px 26px;border-radius:12px;background:var(--g);color:#1c1204;font:700 56px "Chakra Petch",sans-serif;transform:rotate(-4deg)}
+.tyg-waktu{display:flex;align-items:center;gap:24px;margin-top:10px}.tyg-waktu b{min-width:110px;font-size:72px;font-variant-numeric:tabular-nums}.tyg-waktu i{flex:1;height:22px;border-radius:11px;background:#ffffff1a;overflow:hidden}.tyg-waktu u{display:block;height:100%;background:var(--g);transition:width .1s linear}.tyg-waktu .panas,.tyg-waktu b.panas{color:var(--r)}.tyg-waktu i.panas u{background:var(--r)}
+.tyg-strip{position:absolute!important;left:0;right:0;bottom:0;height:150px;display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:75px;background:#030a18e6;border-top:3px solid var(--g)}
+.tyg-strip>div{display:flex;align-items:center;gap:12px;padding:0 16px;border-right:1px solid #ffffff12;border-bottom:1px solid #ffffff12;min-width:0}.tyg-strip span{display:grid;min-width:0}.tyg-strip b{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tyg-strip i{font:700 20px "Chakra Petch",sans-serif;color:var(--g);font-style:normal}.tyg-strip .on{background:#dea65933}
+.tyg .logo-sq{flex:none;display:inline-grid;place-items:center;border-radius:14px;object-fit:cover;background:#ffffff1f;color:#fff;font-family:"Chakra Petch",sans-serif;font-weight:700}
+/* jadwal */
+.tyg-jadwal{position:absolute!important;left:64px;right:64px;top:170px;display:grid;gap:18px}
+.tyg-jadwal>div{display:flex;align-items:center;gap:32px;padding:22px 32px;border-radius:20px;background:#ffffff0d;border-left:8px solid var(--g)}
+.tyg-tgl{display:grid;place-items:center;width:110px;height:110px;border-radius:18px;background:var(--g);color:#1c1204}.tyg-tgl b{font-size:56px;line-height:1}.tyg-tgl i{font:700 22px "Chakra Petch",sans-serif;font-style:normal;text-transform:uppercase}
+.tyg-jadwal span:last-child{display:grid;gap:6px}.tyg-jadwal span:last-child b{font-size:48px}.tyg-jadwal span:last-child i{font-size:28px;color:var(--m);font-style:normal}
+/* jeda */
+.tyg-jeda{position:absolute!important;inset:0;display:flex;align-items:center;justify-content:center;gap:90px;padding:0 140px;text-align:left}
+.tyg-jeda>div:last-child{display:grid;gap:18px;max-width:1100px}.tyg-label{margin:0;font:700 34px "Chakra Petch",sans-serif;letter-spacing:.3em;color:var(--g)}.tyg-jeda h1{margin:0;font-size:120px;line-height:1}.tyg-jeda h2{margin:0;font-size:72px;color:var(--g2)}.tyg-jeda h2 em{font:400 40px "DM Sans",sans-serif;color:var(--m)}
+.tyg-sub{margin:0;font-size:40px;color:var(--m)}.tyg-mundur{margin:10px 0 0;font:700 150px/1 "Chakra Petch",sans-serif;color:var(--g);font-variant-numeric:tabular-nums}
+.tyg-logo-besar{width:420px;height:420px;border-radius:60px;box-shadow:0 30px 60px #0009}
+.tyg-jeda .tyg-wajah{width:560px;height:700px;flex:none}
+/* latar transparan untuk OBS: panel tetap terbaca, latar belakang hilang */
+.tyg.bening{background:transparent}.tyg.bening .tyg-latar{display:none}
+html.tayang,html.tayang body{margin:0;padding:0;background:#050f22;overflow:hidden;height:100%}html.tyg-bening,html.tyg-bening body{background:transparent!important}
+.tyg-bingkai{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#tyg-pesan{position:fixed;left:20px;bottom:20px;margin:0;padding:12px 18px;border-radius:10px;background:#fff;color:#0b1c38;font:700 16px system-ui,sans-serif}
+.tyg-ovr{margin-left:18px;padding:4px 14px;border-radius:10px;background:#ffffff1a;color:#fff;font:700 30px "Chakra Petch",sans-serif}

@@ -94,3 +94,35 @@ test("pendaftaran mengikuti event, kuota event, dan logo squad hanya oleh yang b
   perintah["squad.logo"](g, K.turnamen, { sid: 3, file: id }); assert.equal(g.S.squads[2].logo, id);
   assert.ok(!JSON.stringify(BAGIAN.squad(g, K.member)).includes(g.S.squads[4].wa));
 });
+
+test("rating: hanya admin turnamen, cocok lewat ID bukan nickname, gagal satu baris batal semua", () => {
+  const g = baru(), p = g.S.players[5], q = g.S.players[6];
+  for (const r of ["caster", "merch", "pic", "member"]) { tolak(g, K[r], "rating.simpan", { pid: p.id, nilai: { farm: 9 } }); tolak(g, K[r], "rating.impor", { rows: [{ id: p.id, nilai: { farm: 9 } }] }); }
+  perintah["rating.simpan"](g, K.turnamen, { pid: p.id, nilai: { farm: 9.04, fight: 8, mek: 7, rot: 6 }, ovr: null });
+  assert.deepEqual(p.nilai, { farm: 9, fight: 8, mek: 7, rot: 6 }); assert.equal(p.ovr, undefined);
+  perintah["rating.simpan"](g, K.turnamen, { pid: p.id, nilai: {}, ovr: 9.6 }); assert.equal(p.ovr, 9.6);
+  tolak(g, K.turnamen, "rating.simpan", { pid: p.id, nilai: { farm: 11 } });
+  const sebelum = JSON.stringify(g.S.players);
+  tolak(g, K.turnamen, "rating.impor", { rows: [{ id: p.id, nilai: { farm: 5 } }, { nick: q.nick, nilai: { farm: 5 } }] });
+  tolak(g, K.turnamen, "rating.impor", { rows: [{ id: p.id, nilai: { farm: 5 } }, { gid: q.gid, nilai: { mek: 12 } }] });
+  tolak(g, K.turnamen, "rating.impor", { rows: [{ id: p.id, nilai: { farm: 5 } }, { id: p.id, nilai: { farm: 6 } }] });
+  assert.equal(JSON.stringify(g.S.players), sebelum, "impor gagal tidak boleh mengubah sebagian data");
+  perintah["rating.impor"](g, K.turnamen, { rows: [{ id: p.id, nilai: { farm: 5 } }, { gid: q.gid, nilai: { mek: 7.25 }, ovr: 8 }] });
+  assert.equal(p.nilai.farm, 5); assert.equal(q.nilai.mek, 7.3); assert.equal(q.ovr, 8);
+  const lihat = BAGIAN.pemain(g, K.member).find((x) => x.id === q.id); assert.equal(lihat.ovr, 8); assert.equal(lihat.wa, undefined);
+});
+
+test("siaran: hanya pemegang izin siaran mengganti adegan, token tidak bocor, layar tayangan tanpa data pribadi", () => {
+  const g = baru(); rawat(g, now);
+  for (const p of ["merch", "pic", "member"]) tolak(g, K[p], "siar.atur", { adegan: "jadwal" });
+  for (const p of ["turnamen", "merch", "pic", "member"]) tolak(g, K[p], "siar.token", {});
+  perintah["siar.atur"](g, K.caster, { adegan: "jeda", jeda: { jenis: "mvp", judul: "", sub: "", menit: 5, mvp: 3 } });
+  assert.equal(g.SIAR.adegan, "jeda"); assert.equal(g.SIAR.jeda.mvp, 3); assert.equal(g.SIAR.jeda.sampai, now + 5 * 6e4);
+  perintah["siar.atur"](g, K.turnamen, { adegan: "auction" }); assert.equal(g.SIAR.adegan, "auction");
+  const lama = g.SIAR.token; perintah["siar.token"](g, K.caster, {}); assert.notEqual(g.SIAR.token, lama); assert.match(g.SIAR.token, /^[a-f0-9]{36}$/);
+  for (const p of ["merch", "pic", "member"]) assert.equal(BAGIAN.siar(g, K[p]), null);
+  const tay = { kunci: "tayang", uid: "tayang", nama: "Tayangan", peran: ["tayang"], pid: null, sid: null, demo: true, now };
+  const semua = JSON.stringify(Object.fromEntries(Object.entries(BAGIAN).map(([b, f]) => [b, f(g, tay)])));
+  assert.ok(!semua.includes(g.SIAR.token)); assert.ok(!semua.includes(g.S.players[1].wa)); assert.ok(!semua.includes(g.S.squads[3].wa)); assert.ok(!semua.includes("Jl. Contoh"));
+  for (const c of ["bid", "siar.atur", "kabar.simpan", "lelang.mulai"]) tolak(g, tay, c, { adegan: "jadwal", pid: 1 });
+});

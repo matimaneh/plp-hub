@@ -19,19 +19,23 @@ async function api(req: Request, env: Env, u: URL): Promise<Response> {
   const s = asli ? await sesi(req, env) : null;
   if (u.pathname === "/api/status") return Response.json({ mode: asli ? "asli" : "demo", masuk: !asli || !!s, siap: !asli || siap(env) }, { headers: { "Cache-Control": "no-store" } });
   let ruang = "asli", orang: object | null = s && { uid: s.uid, nama: s.nama, email: s.email, demo: false };
+  // layar tayangan OBS tidak login; aksesnya diperiksa lewat token tayangan di dalam ruang data
+  const tayang = u.searchParams.get("tayang");
+  if (tayang && !/^[a-f0-9]{36}$/.test(tayang)) return new Response("Link tayangan tidak valid", { status: 400 });
   // ruang latihan: data contoh di aplikasi asli, hanya lewat link bertanda tangan dari admin
   const lat = asli ? u.searchParams.get("latihan") : null;
   if (lat && u.pathname !== "/api/status") {
-    if (!s) return new Response("Belum masuk", { status: 401 });
+    if (!s && !tayang) return new Response("Belum masuk", { status: 401 });
     const x = lat.length < 400 ? await bacaSegel<{ r: string; jenis: string }>(lat, env.SESSION_SECRET as string) : null;
     if (!x || x.jenis !== "latihan" || typeof x.r !== "string" || !/^[a-z0-9]{10,32}$/.test(x.r)) return new Response("Link latihan tidak valid atau sudah kedaluwarsa", { status: 400 });
     ruang = `latihan:${x.r}`;
-    orang = { uid: s.uid, nama: s.nama, email: s.email, demo: true, latihan: true, peran: u.searchParams.get("peran") ?? "member", me: Number(u.searchParams.get("me")) || 1 };
+    orang = s && !tayang ? { uid: s.uid, nama: s.nama, email: s.email, demo: true, latihan: true, peran: u.searchParams.get("peran") ?? "member", me: Number(u.searchParams.get("me")) || 1 } : { uid: "tayang", nama: "Tayangan", email: "", demo: true, tayang };
   }
+  if (tayang && asli && !lat) orang = { uid: "tayang", nama: "Tayangan", email: "", demo: false, tayang };
   if (!asli) {
     ruang = u.searchParams.get("ruang") ?? "";
     if (!/^[a-z0-9]{6,32}$/.test(ruang)) return new Response("Ruang demo tidak valid", { status: 400 });
-    orang = { uid: crypto.randomUUID(), nama: "Demo", email: "", demo: true, peran: u.searchParams.get("peran") ?? "member", me: Number(u.searchParams.get("me")) || 1 };
+    orang = tayang ? { uid: "tayang", nama: "Tayangan", email: "", demo: true, tayang } : { uid: crypto.randomUUID(), nama: "Demo", email: "", demo: true, peran: u.searchParams.get("peran") ?? "member", me: Number(u.searchParams.get("me")) || 1 };
   }
   if (!orang) return new Response("Belum masuk", { status: 401 });
   const tuju = ["/api/ws", "/api/berkas", "/api/cadangan"].includes(u.pathname) || /^\/api\/berkas\/[a-f0-9-]{36}$/.test(u.pathname);

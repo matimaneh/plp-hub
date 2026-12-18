@@ -42,7 +42,7 @@ with sync_playwright() as p:
                 assert 'undefined' not in t(g) and 'NaN' not in t(g) and '[object' not in t(g), (q, hal)
     # caster
     peran(m, 'member', 'broadcast'); m.click('[data-a=cdaftar] >> nth=0'); m.fill('#ax', 'Uji'); m.click('#capf .go'); m.wait_for_function("document.querySelector('#main').innerText.includes('menunggu jawaban')")
-    peran(a, 'caster'); a.wait_for_function("document.querySelector('#nav .nb').textContent==='5'"); a.click('[data-a=evsel] >> nth=0'); a.locator('.app', has_text='Uji').locator('[data-a=capp].go').click(); m.wait_for_function("document.querySelector('#main').innerText.includes('Kamu terpilih')")
+    peran(a, 'caster'); a.wait_for_function("document.querySelector('#nav .nb').textContent==='5'"); pilih(a, 'broadcast'); a.wait_for_selector('#prev .tyg'); a.click('[data-a=btab][data-id=caster]'); a.click('[data-a=evsel] >> nth=0'); a.locator('.app', has_text='Uji').locator('[data-a=capp].go').click(); m.wait_for_function("document.querySelector('#main').innerText.includes('Kamu terpilih')")
     # event
     peran(a, 'turnamen', 'event'); a.click('[data-a=evform][data-id="0"]'); a.fill('#en', 'Laga Uji'); a.fill('#et', '2027-02-13'); a.click('#evf .go'); a.wait_for_function("document.querySelector('#main').innerText.includes('Laga Uji')"); m.wait_for_function("document.querySelector('#main').innerText.includes('Laga Uji')")
     # merch penuh

@@ -39,3 +39,8 @@
 - Pendaftaran milik event: `event.daftar = { buka, batas, kuota }`. Perintah `daftar.atur`. Event auction lama tanpa `daftar` dianggap tertutup.
 - Ruang latihan: link `/?latihan=<kode>`. Kode adalah nilai bertanda tangan `{ jenis: "latihan", r, exp }` (45 hari) dengan SESSION_SECRET, dibuat lewat perintah `latihan.buat` oleh Pengurus Utama atau pemegang izin kendali. Router memeriksa tanda tangan lalu membuka Durable Object `latihan:<r>` berisi data contoh. Wajib login. Sesi menolak nilai bertanda tangan yang punya `jenis`, jadi link latihan tidak bisa dipakai sebagai cookie sesi.
 - Logo squad: `squad.logo` disimpan sebagai berkas foto, diubah oleh PIC squad itu atau pemegang izin `setuju`.
+
+## Tahap 2 (18 Desember 2026)
+- Rating pemain: `p.nilai = { farm, fight, mek, rot }` 0.0 sampai 10.0, `p.ovr` hanya ada bila admin mengoreksi. Overall = rata-rata. Perintah `rating.simpan` dan `rating.impor` (izin `tier`). Impor memeriksa semua baris dulu baru menyimpan. Baris dicocokkan lewat `id` pemain HUB, `gid` (ID game), atau `member_id` web lama, tidak pernah lewat nickname.
+- File Excel dibaca di browser dengan `read-excel-file` (dimuat hanya saat dipakai). CSV dibaca sendiri, mendukung pemisah koma dan titik koma serta koma desimal.
+- Tayangan OBS: route `/tayang?k=<token>` (1920x1080). Token 36 karakter hex di `g.SIAR.token`, diganti lewat `siar.token`; sambungan tayangan dengan token lama ditutup (kode 4003). Konteks tayangan berperan `tayang`: tanpa izin, tanpa data pribadi, tidak bisa mengirim perintah atau mengunggah. Adegan diatur lewat `siar.atur` (izin `siaran`). Satu fungsi `gambarAdegan` (src/ui/adegan.js) dipakai tayangan dan pratinjau ruang kendali.
