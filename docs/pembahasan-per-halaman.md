@@ -16,3 +16,10 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 - Koreksi ditunda. Reza ingin mencoba dulu.
 - Siapkan **ruang latihan** di aplikasi asli: data contoh (pemain, squad, Gold), terpisah dari data asli, berlabel "Latihan" di setiap layar, bisa diulang dari awal. Dibuka oleh Pengurus Utama dan admin; PIC diajak lewat link undangan agar bisa bid dari HP sendiri. Dipakai juga untuk gladi resik.
 - Ruang latihan dikerjakan lebih dulu dari daftar lain, supaya koreksi Auction bisa masuk.
+
+## 3. Event
+- Event jenis turnamen dibuat selengkap penyedia turnamen, dengan acuan Challonge (challonge.com).
+- Format (semua yang ada di Challonge): Single Elimination, Double Elimination, Round Robin, Swiss, Group Stage / dua tahap (grup lalu bracket gugur), Leaderboard poin, dan Free For All. Free For All dan leaderboard poin dicatat terutama untuk MCGG (8 pemain per laga). Time Trial, Single Race, dan Grand Prix adalah format balapan; disediakan hanya jika tetap diminta.
+- Peserta: pendaftaran bebas per turnamen (tim mendaftar sendiri, admin menyetujui), lengkap dengan roster, seeding, dan preview bracket sebelum dimulai.
+- Skor: kapten/perwakilan tim melapor (boleh unggah screenshot hasil), Admin Turnamen mengesahkan sebelum bracket maju.
+- Tambahan: jadwal per pertandingan (tanggal, jam, link siaran, tampil di Broadcast); klasemen dan statistik per musim; Best of per babak (contoh BO1 grup, BO3 semifinal, BO5 final); tampilan bracket layar penuh untuk siaran.
