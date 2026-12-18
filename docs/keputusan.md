@@ -121,7 +121,8 @@ Halaman Coming soon.
 ## Tiering dan kartu pemain (18 Des 2026)
 
 - Tier lelang menjadi 5 tingkat: SSS, S, A, B, N. Urutan lelang SSS, S, A, B, N. Batas 1 SSS per squad tetap.
-- Usul harga (menunggu konfirmasi akhir Reza): auction SSS 450, S 200, A 80, B 50, N 30, cadangan 10. Bursa SSS 100, S 60, A 30, B 20, N 10.
+- Harga awal auction: SSS 300, S 200, A 80, B 50, N 30, cadangan 10. Bursa: SSS 100, S 60, A 30, B 20, N 10. Batas tetap hanya 1 SSS per squad.
+- Kelipatan bid berjenjang: SSS 25, S 25, A 10, B 10, N 10, cadangan 5. Jual murah memakai kelipatan umum (10). Semua bisa diubah di Pengaturan auction.
 - Panel Tiering khusus Pengurus Utama dan Admin Turnamen: impor Excel S3, pencocokan IGN ke member_id oleh admin, detektor duplikat dengan snapshot dampak, mesin skor 5 kelompok peran (metode analis S3), tingkat keyakinan, saran tier, simulasi keseimbangan, kunci dan versi. Peran Panelis disiapkan tetapi disembunyikan.
 - Pentagon menggantikan 4 atribut lama. Sumbu: Farming, Damage, Teamfight, Ketahanan, Objektif. Nilai 0-100 dibanding pemain di peran yang sama, dengan garis rata-rata peran.
 - Spesial skill (Shotcaller, Initiator, dll.) diisi admin, tampil di samping pentagon.

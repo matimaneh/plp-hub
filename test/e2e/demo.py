@@ -24,8 +24,8 @@ with sync_playwright() as p:
     # dua PIC di perangkat berbeda
     x, y = buka(375, 812), buka(375, 812); peran(x, 'pic', 'auction', 3); peran(y, 'pic', 'auction', 5)
     x.click('#bidb'); a.wait_for_function("document.querySelector('#stage').innerText.includes('Gas Melon')", timeout=3000); assert 'Memimpin' in x.inner_text('#bidb')
-    y.click('#k50'); y.click('#bidb'); x.wait_for_function("document.querySelector('.price').innerText==='510'", timeout=3000); assert x.is_enabled('#bidb'); x.screenshot(path='/tmp/u2.png')
-    a.click('[data-a=sold]'); a.wait_for_function("document.querySelector('#stage').innerText.includes('SOLD ke')"); y.wait_for_function("document.querySelector('#mygold').textContent==='490'")
+    y.click('#k50'); y.click('#bidb'); x.wait_for_function("document.querySelector('.price').innerText==='375'", timeout=3000); assert x.is_enabled('#bidb'); x.screenshot(path='/tmp/u2.png')
+    a.click('[data-a=sold]'); a.wait_for_function("document.querySelector('#stage').innerText.includes('SOLD ke')"); y.wait_for_function("document.querySelector('#mygold').textContent==='625'")
     a.wait_for_timeout(3400); assert 'sudah punya 1 pemain SSS' in y.inner_text('#bwarn'); a.click('[data-a=undo]'); y.wait_for_function("document.querySelector('#mygold').textContent==='1000'"); a.click('[data-a=start]')
     # ketikan tidak hilang saat lelang berjalan
     m = buka(); peran(m, 'member', 'daftar')

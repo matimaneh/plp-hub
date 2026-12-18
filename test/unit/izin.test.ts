@@ -68,7 +68,7 @@ test("aplikasi asli: mendaftar, disetujui menjadi PIC, lelang, dan pemain mundur
   const P = g.S.players; for (const p of P.slice(0, 2)) perintah["daftar.putus"](g, adm, { jenis: "inti", id: p.id, ya: true }); tolak(g, adm, "lelang.mulai"); for (const p of P) perintah.tier(g, adm, { id: p.id, tier: "A" });
   tolak(g, u(2), "profil.ubah", { ...profil(2), nick: "Ganti" });
   perintah["lelang.kunci"](g, adm, { ya: true }); tolak(g, adm, "tier", { id: P[0].id, tier: "S" }); tolak(g, adm, "lelang.kunci", { ya: false });
-  perintah["lelang.mulai"](g, adm, {}); const pid = g.S.lot.pid; tolak(g, u(1), "bid", { pid: 999, amt: 60 }); perintah.bid(g, u(1), { pid, amt: 60 }); tolak(g, u(1), "bid", { pid, amt: 60 }); perintah["lelang.sold"](g, adm, { pid }); tolak(g, adm, "lelang.sold", { pid: 999 });
+  perintah["lelang.mulai"](g, adm, {}); const pid = g.S.lot.pid; const h0 = g.S.lot.price; tolak(g, u(1), "bid", { pid: 999, amt: h0 }); perintah.bid(g, u(1), { pid, amt: h0 }); tolak(g, u(1), "bid", { pid, amt: h0 }); perintah["lelang.sold"](g, adm, { pid }); tolak(g, adm, "lelang.sold", { pid: 999 });
   perintah["daftar.putus"](g, adm, { jenis: "inti", id: P[2].id, ya: true }); assert.equal(P[2].status, "tunggu");
   for (let i = 0; i < 400 && g.S.status !== "selesai"; i++) { A.tick(g.S, 5); if (g.S.status === "putusan") A.decide(g.S, "undi", "x"); if (g.S.status === "siap") { g.S.status = "selesai"; } }
   const dulu = A.gold(g.S, 1); perintah.mundur(g, adm, { id: pid, ganti: P[2].id }); assert.ok(g.S.sales.some((x) => x.pid === P[2].id && x.sid === 1)); assert.equal(A.gold(g.S, 1), dulu); assert.equal(P.find((x) => x.id === pid).status, "mundur");
@@ -170,7 +170,7 @@ test("turnamen squad Season 4: transfer memperbarui lineup tanpa bolong, arsip t
   const x = t.laga.find((z) => z.status === "siap"), q = x.a, P = BAGIAN.turnamen(g, K.turnamen).at(-1).peserta.find((p) => p.id === q);
   const inti = P.roster.filter((r) => r.inti).map((r) => r.i); perintah["tm.lineup"](g, orang("pic", { sid: q, kunci: `s${q}` }), { tm: t.id, laga: x.id, inti });
   // tukar pemain inti squad q dengan squad lain
-  const lain = g.S.squads.find((s) => s.id !== q && s.id !== x.b).id, keluar = inti[0], masuk = A.owned(g.S, lain, "inti").find((y) => A.pl(g.S, y.pid).role === A.pl(g.S, keluar).role)?.pid ?? A.owned(g.S, lain, "inti")[0].pid;
+  const lain = g.S.squads.find((s) => s.id !== q && s.id !== x.b).id, keluar = inti.find((i) => A.pl(g.S, i).tier !== "SSS"), bisa = A.owned(g.S, lain, "inti").filter((y) => A.pl(g.S, y.pid).tier !== "SSS"), masuk = (bisa.find((y) => A.pl(g.S, y.pid).role === A.pl(g.S, keluar).role) ?? bisa[0]).pid;
   g.TR.list.push({ id: 999, from: q, to: lain, want: masuk, give: keluar, gold: 0, st: "admin", win: g.TR.win[0].id });
   perintah["bursa.sahkan"](g, K.turnamen, { id: 999, ya: true });
   assert.ok(x.lineup[q].inti.includes(masuk) && !x.lineup[q].inti.includes(keluar), "lineup pertandingan memakai pemain baru");
@@ -214,4 +214,16 @@ test("merch: isian per produk, nomor punggung unik, stok, ambil di event, batas 
   perintah["merch.pesan"](g, K.member, { pid: t.id, qty: 2, nama: "Uji", hp: "08001234567", alamat: "Jl", kel: "a", kec: "b", kota: "c", prov: "Bali", opsi: {} });
   const q = g.M.pesanan.at(-1); q.status = "lunas"; rawat(g, Date.parse("2027-02-02T05:00:00Z")); assert.equal(q.status, "batal"); assert.equal(q.refund, true); assert.equal(t.po.tercapai, false);
   assert.ok(!JSON.stringify(BAGIAN.merch(g, K.caster)).includes("Jl"), "alamat pemesan lain tidak terlihat");
+});
+
+test("tier B dan kelipatan bid berjenjang", () => {
+  const g = baru(); rawat(g, now);
+  assert.deepEqual([g.S.cfg.SSS, g.S.cfg.S, g.S.cfg.A, g.S.cfg.B, g.S.cfg.N], [300, 200, 80, 50, 30]);
+  const p = g.S.players.find((x) => x.tier === "SSS"); g.S.lot = { pid: p.id, price: 300, by: null, left: 20, bids: [] }; g.S.status = "jalan";
+  assert.equal(A.stepOf(g.S), 25); assert.equal(A.nextBid(g.S), 300);
+  g.S.lot.by = 1; assert.equal(A.nextBid(g.S), 325); assert.match(A.check(g.S, 2, 335) ?? "", /kelipatan 25/);
+  const a = g.S.players.find((x) => x.tier === "A"); g.S.lot = { pid: a.id, price: 80, by: 1, left: 20, bids: [] }; assert.equal(A.nextBid(g.S), 90);
+  tolak(g, K.super, "lelang.atur", { SSS: 310 });
+  const lama = dataBaru(false, now); delete lama.S.cfg.B; delete lama.S.cfg.langkahSSS; delete lama.TR.harga.B; rawat(lama, now);
+  assert.equal(lama.S.cfg.B, 50); assert.equal(lama.S.cfg.langkahSSS, 25); assert.equal(lama.TR.harga.B, 20);
 });

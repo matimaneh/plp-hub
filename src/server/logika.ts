@@ -1,5 +1,5 @@
 // Semua perintah dan hak akses PLP HUB. Murni: tidak menyentuh jaringan atau penyimpanan, jadi bisa diuji langsung.
-import { Auction as A, CFG, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
+import { Auction as A, CFG, LANGKAH, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
 import { makeBroadcast, makeData, makeKabar, makeMerch, makeTimnas, POSISI, PROVINSI } from "../shared/contoh.js";
 import { bagiGrup, buatDE, buatRR, buatSE, cekSkor, FORMAT, hapusSkor, hitungUlang, juara, KOSONG, klasemen, POIN_FFA, rondeFFA, rondeSwiss, skorAliansi, terapkanSkor } from "../shared/turnamen.js";
 
@@ -59,14 +59,14 @@ export function dataBaru(demo: boolean, now: number): Data {
     R: {}, AV: {}, NOTE: [], KB: [], SIAR: siarBaru(), TM: [], migrasi: ["izin-turnamen"], TN: { skuad: [], seleksi: [], daftar: [] }, n: 1000, dibuat: now, robot: { on: false, cepat: 1 },
     B: { events: [], apps: [], tpl: makeBroadcast(makeData().players).tpl },
     M: { produk: [], pesanan: [], rek: { bank: "", no: "", an: "" }, n: 0 },
-    TR: { win: [], max: 2, bonus: 100, harga: { SSS: 100, S: 60, A: 30, N: 10 }, list: [], bid: [], beli: [], n: 0 },
+    TR: { win: [], max: 2, bonus: 100, harga: { SSS: 100, S: 60, A: 30, B: 20, N: 10 }, list: [], bid: [], beli: [], n: 0 },
   };
   if (demo) {
     Object.assign(g, { B: makeBroadcast(S.players), M: makeMerch(S.players), TN: makeTimnas(), KB: makeKabar() });
     const jam = 36e5; g.TK = { ...traktirBaru(), list: [["Bang Dika", 50000, "Gas Season 4!", 2], ["Anonim", 20000, "", 9], ["Pak Yusuf", 25000, "Buat kopi admin yang begadang", 30], ["Om Rendi", 100000, "Semoga makin rame", 75]].map(([nama, nominal, pesan, j], i) => ({ id: `contoh-${i + 1}`, nama, nominal, pesan, t: now - (j as number) * jam, sembunyi: false })) };
     g.TR.win.push({ id: 1, mulai: "2027-02-15", selesai: "2027-02-21" });
     A.fill(S); for (const e of g.B.events) if (e.auction) e.daftar = daftarBaru(true);
-    const dasar: Apa = { SSS: 9, S: 8, A: 6.8, N: 5.6 };
+    const dasar: Apa = { SSS: 9, S: 8, A: 6.8, B: 6.2, N: 5.6 };
     for (const p of S.players) if (p.tier) p.nilai = Object.fromEntries(ATRIBUT.map(([k], i) => [k, Math.max(0, Math.min(10, Math.round((dasar[p.tier] + (((p.id * 7 + i * 5) % 13) - 6) / 10) * 10) / 10))]));
     turnamenContoh(g, now);
   } else {
@@ -155,6 +155,10 @@ export function rawat(g: Data, now: number) {
     if (!p.po.tercapai) for (const o of L) { o.refund = ["cek", "lunas"].includes(o.status); o.status = "batal"; o.catatan = `Kuota pre-order ${p.po.min} pcs tidak tercapai.${o.refund ? " Dana akan dikembalikan admin." : ""}`; }
     A.note(g.S, "Sistem", `Pre-order ${p.nama} ${p.po.tercapai ? "tercapai" : "tidak tercapai, pesanan dibatalkan"}`);
   }
+  // tier B ditambahkan 18 Des 2026: data lama belum punya harga B
+  if (g.S.cfg.B == null) g.S.cfg.B = 50;
+  for (const [k, v] of Object.entries(LANGKAH)) g.S.cfg[k] ??= v;
+  g.TR.harga.B ??= 20;
   if (!g.migrasi.includes("izin-turnamen")) { if (g.acc.turnamen && !g.acc.turnamen.includes("turnamen")) g.acc.turnamen.push("turnamen"); g.migrasi.push("izin-turnamen"); }
   for (const e of g.B.events) if (e.auction && !e.daftar) e.daftar = daftarBaru(!!g.demo);
   const w = jendela(g, now);
@@ -235,9 +239,10 @@ export const perintah: Record<string, P> = {
   "lelang.atur": (g, k, a) => {
     wajib(g, k, "atur");
     const lama = g.S.cfg, c = { ...lama };
-    for (const f of Object.keys(CFG)) if (a[f] !== undefined && !["inti", "cad", "akhir"].includes(f)) c[f] = angka(a[f], "Nilai pengaturan", ["budget", "step", "detik", "maks"].includes(f) ? 1 : 0, 100000);
+    for (const f of Object.keys(CFG)) if (a[f] !== undefined && !["inti", "cad", "akhir"].includes(f)) c[f] = angka(a[f], "Nilai pengaturan", ["budget", "step", "detik", "maks"].includes(f) || f.startsWith("langkah") ? 1 : 0, 100000);
     if (c.maks < c.detik) tolak("Batas hitungan tidak boleh di bawah detik per pemain.");
-    if (["SSS", "S", "A", "N", "cadangan", "murah"].some((f) => c[f] % c.step)) tolak(`Semua harga harus kelipatan ${c.step}.`);
+    for (const [t, l] of [["SSS", "langkahSSS"], ["S", "langkahS"], ["A", "langkahA"], ["B", "langkahB"], ["N", "langkahN"], ["cadangan", "langkahCad"]]) { if (!c[l]) tolak("Kelipatan bid tidak boleh 0."); if (c[t] % c[l]) tolak(`Harga awal ${t === "cadangan" ? "cadangan" : t} harus kelipatan ${c[l]}.`); }
+    if (c.murah % c.step) tolak(`Harga jual murah harus kelipatan ${c.step}.`);
     const l = g.S.lot;
     for (const q of g.S.squads) { const sisa = A.gold(g.S, q.id) + c.budget - lama.budget - (l?.by === q.id && g.S.status !== "hasil" ? l.price : 0); if (sisa < 0) tolak(`Modal terlalu kecil. ${q.name} sudah memakai lebih dari itu.`); }
     g.S.cfg = c; catat(g, k, "Pengaturan auction diubah"); return "Pengaturan disimpan.";

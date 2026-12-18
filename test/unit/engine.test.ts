@@ -8,7 +8,7 @@ test("aturan auction dan transfer", () => {
 
 const mk = (seed, c = PERTIER) => { const d = makeData(); return A.create(d.players, d.squads, c, seed); };
 assert.equal(new Set(makeData().players.map(p => p.nick)).size, 117, 'nick unik');
-for (const [nm, C] of [['nol', NOL], ['SSS 450 saja', SSSSAJA], ['per tier', PERTIER]]) {
+for (const [nm, C] of [['nol', NOL], ['SSS 300 saja', SSSSAJA], ['per tier', PERTIER]]) {
 let stat = [];
 for (let seed = 1; seed <= 60; seed++) {
   const s = mk(seed, C); let t = 0, undi = 0;
@@ -25,16 +25,16 @@ const m = i => { const a = stat.map(x => x[i]); return [Math.min(...a), Math.rou
 console.log(nm, '[min, rata, maks] menit', m(0), 'undian', m(1), 'terisi/112', m(2), 'sisa', m(3), 'rata sisa gold', m(4), 'SSS termurah', m(5), 'termahal', m(6)); }
 // aturan satu per satu
 const s = mk(3); A.start(s, 'adm'); assert.equal(A.pl(s, s.lot.pid).tier, 'SSS');
-assert(A.check(s, 1, 440)); assert(A.check(s, 1, 455)); assert(A.check(s, 1, 1010)); assert(A.sold(s, 'a'));
-assert.equal(A.bid(s, 1, 450), null); assert(A.check(s, 1, 460)); assert(A.check(s, 2, 450));
-s.lot.left = 4; A.bid(s, 2, 460); assert.equal(s.lot.left, 9); s.lot.left = 28; A.bid(s, 1, 470); assert.equal(s.lot.left, 30);
-const pid = s.lot.pid; A.sold(s, 'a'); assert.equal(A.gold(s, 1), 530); A.advance(s); assert(/SSS/.test(A.check(s, 1, 450)));
+assert(A.check(s, 1, 275)); assert(A.check(s, 1, 310)); assert(A.check(s, 1, 1025)); assert(A.sold(s, 'a'));
+assert.equal(A.bid(s, 1, 300), null); assert(A.check(s, 1, 325)); assert(A.check(s, 2, 300)); assert(A.check(s, 2, 310));
+s.lot.left = 4; A.bid(s, 2, 325); assert.equal(s.lot.left, 9); s.lot.left = 28; A.bid(s, 1, 350); assert.equal(s.lot.left, 30);
+const pid = s.lot.pid; A.sold(s, 'a'); assert.equal(A.gold(s, 1), 650); A.advance(s); assert(/SSS/.test(A.check(s, 1, 450)));
 assert.equal(A.correct(s, 1, 500, 'a'), null); assert.equal(A.gold(s, 1), 500); assert(A.correct(s, 1, 1001, 'a'));
 const next = s.lot.pid; A.undo(s, 'a'); assert.equal(s.lot.pid, pid); assert.equal(s.queue[0], next); assert.equal(A.gold(s, 1), 1000); assert.equal(s.status, 'jeda');
 assert(A.check(s, 1, 450)); A.start(s, 'a'); assert.equal(A.check(s, 1, 450), null);
 assert(A.warn(s, 1, 950).length === 1 && A.warn(s, 1, 450).length === 0);
 const z = mk(5); z.players[0].tier = null; assert(/tier/.test(A.start(z, 'a')));
-const o = mk(4, NOL); A.start(o, 'a'); assert.equal(o.lot.price, 0); assert(A.check(o, 1, 0)); assert.equal(A.bid(o, 1, 10), null);
+const o = mk(4, NOL); A.start(o, 'a'); assert.equal(o.lot.price, 0); assert(A.check(o, 1, 0)); assert(A.check(o, 1, 10)); assert.equal(A.bid(o, 1, 25), null);
 // transfer
 { const s = mk(9); while (s.status !== 'selesai') { if (s.status === 'siap') A.start(s, 'x'); if (s.status === 'putusan') A.decide(s, 'undi', 'x'); A.tick(s, .25); A.bots(s, .25); }
   const sum = () => s.squads.reduce((a, q) => a + A.gold(s, q.id), 0), tot = sum(); let ok = 0, no = 0, r = 5; const rnd = n => (r = (r * 1103515245 + 12345) % 2147483648) && (r >>> 9) % n;

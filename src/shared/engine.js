@@ -1,9 +1,10 @@
 // Mesin aturan auction dan transfer PLP HUB. Murni: tanpa DOM, tanpa jaringan.
 // Dipakai server sebagai penentu, dan dipakai tampilan hanya untuk menghitung.
-export const TIERS = ['SSS', 'S', 'A', 'N'], ROLES = ['EXP', 'Jungle', 'Mid', 'Gold Lane', 'Roam'];
-export const NOL = { SSS: 0, S: 0, A: 0, N: 0, cadangan: 0, murah: 0 }, SSSSAJA = { SSS: 450, S: 0, A: 0, N: 0, cadangan: 0, murah: 0 }, PERTIER = { SSS: 450, S: 200, A: 60, N: 30, cadangan: 10, murah: 10 };
-const PASAR = { SSS: 450, S: 200, A: 60, N: 30 }; // perkiraan nilai untuk PIC simulasi
-export const CFG = { budget: 1000, ...PERTIER, detik: 20, akhir: 5, tambah: 5, maks: 30, step: 10, inti: 5, cad: 2 };
+export const TIERS = ['SSS', 'S', 'A', 'B', 'N'], ROLES = ['EXP', 'Jungle', 'Mid', 'Gold Lane', 'Roam'];
+export const NOL = { SSS: 0, S: 0, A: 0, B: 0, N: 0, cadangan: 0, murah: 0 }, SSSSAJA = { SSS: 300, S: 0, A: 0, B: 0, N: 0, cadangan: 0, murah: 0 }, PERTIER = { SSS: 300, S: 200, A: 80, B: 50, N: 30, cadangan: 10, murah: 10 };
+export const LANGKAH = { langkahSSS: 25, langkahS: 25, langkahA: 10, langkahB: 10, langkahN: 10, langkahCad: 5 };
+const PASAR = { SSS: 450, S: 200, A: 80, B: 50, N: 30 }; // perkiraan nilai untuk PIC simulasi
+export const CFG = { budget: 1000, ...PERTIER, detik: 20, akhir: 5, tambah: 5, maks: 30, step: 10, ...LANGKAH, inti: 5, cad: 2 };
 
 export const Auction = {
   create(players, squads, cfg = {}, seed = 7) {
@@ -21,7 +22,9 @@ export const Auction = {
   empty(s, sid, kind = s.kind) { return (kind === 'inti' ? s.cfg.inti : s.cfg.cad) - this.owned(s, sid, kind).length; },
   hasSSS(s, sid) { return this.owned(s, sid).some(x => this.pl(s, x.pid).tier === 'SSS'); },
   base(s, p) { return s.phase === 'murah' ? s.cfg.murah : s.kind === 'cadangan' ? s.cfg.cadangan : s.cfg[p.tier]; },
-  nextBid(s) { return s.lot.by ? s.lot.price + s.cfg.step : Math.max(s.lot.price, s.cfg.step); },
+  // kelipatan bid berjenjang: tier atas naik lebih besar supaya perebutan cepat selesai
+  stepOf(s, p = s.lot && this.pl(s, s.lot.pid)) { if (s.phase === 'murah') return s.cfg.step; const k = s.kind === 'cadangan' ? 'langkahCad' : p ? `langkah${p.tier}` : ''; return s.cfg[k] || s.cfg.step; },
+  nextBid(s) { const st = this.stepOf(s); return s.lot.by ? s.lot.price + st : Math.max(s.lot.price, st); },
 
   // null jika bid boleh, atau alasan penolakannya
   check(s, sid, amt) {
@@ -29,7 +32,7 @@ export const Auction = {
     if (l.by === sid) return 'Squad ini sudah menjadi penawar tertinggi.';
     if (this.empty(s, sid) <= 0) return 'Slot squad untuk sesi ini sudah penuh.';
     if (this.pl(s, l.pid).tier === 'SSS' && this.hasSSS(s, sid)) return 'Squad ini sudah punya 1 pemain SSS.';
-    if (!Number.isInteger(amt) || amt % s.cfg.step) return `Bid harus kelipatan ${s.cfg.step}.`;
+    if (!Number.isInteger(amt) || amt % this.stepOf(s)) return `Bid harus kelipatan ${this.stepOf(s)}.`;
     if (amt < this.nextBid(s)) return `Bid minimal ${this.nextBid(s)} Gold.`;
     if (amt > this.gold(s, sid)) return 'PLP Gold tidak cukup.';
     return null;
@@ -198,10 +201,10 @@ export const Auction = {
   bots(s, dt, human) {
     if (s.status !== 'jalan' || this.rnd(s) > dt * 1.1) return;
     const l = s.lot, p = this.pl(s, l.pid), q = s.squads[Math.floor(this.rnd(s) * s.squads.length)]; if (q.id === human) return;
-    const amt = this.nextBid(s) + (p.tier === 'SSS' || p.tier === 'S' ? Math.floor(this.rnd(s) * 2) * s.cfg.step : 0); if (this.check(s, q.id, amt)) return;
+    const amt = this.nextBid(s) + (p.tier === 'SSS' || p.tier === 'S' ? Math.floor(this.rnd(s) * 2) * this.stepOf(s) : 0); if (this.check(s, q.id, amt)) return;
     const h = ((q.id * 7919 + p.id * 104729) % 101) / 100, slots = this.empty(s, q.id), min = Math.max(s.cfg.step, s.kind === 'inti' ? s.cfg.N : s.cfg.cadangan);
     const room = this.gold(s, q.id) - (slots - 1) * min;
-    let val = PASAR[p.tier] * (1 + h * { SSS: .4, S: .6, A: 1.5, N: 2.5 }[p.tier]);
+    let val = PASAR[p.tier] * (1 + h * { SSS: .4, S: .6, A: 1.5, B: 2, N: 2.5 }[p.tier]);
     if (s.kind === 'cadangan') val = 10 + h * 60;
     if (s.phase === 'utama' && s.kind === 'inti' && this.owned(s, q.id, 'inti').some(x => this.pl(s, x.pid).role === p.role)) val *= .55;
     if (amt <= val && amt <= room) this.bid(s, q.id, amt);
