@@ -12,11 +12,12 @@ export async function readPlpPlayers(endpoint: string, token: string, request = 
   url.searchParams.set("limit", "200");
   url.searchParams.delete("cursor");
 
+  const signal = AbortSignal.timeout(10000);
   for (let page = 0; page < 100; page++) {
     const response = await request(url.toString(), {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
       redirect: "error",
-      signal: AbortSignal.timeout(5000),
+      signal,
     });
     if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json")) {
       throw new Error("Invalid PLP API response");
@@ -42,10 +43,12 @@ export async function readPlpPlayers(endpoint: string, token: string, request = 
 }
 
 export function summarizePlpPlayers(players: PlpPlayer[], linkedMemberIds: ReadonlySet<string>) {
-  const summary = { matched: 0, unmatched: 0, ineligible: 0 };
+  const summary = { matched: 0, unmatched: 0, ineligible: 0, missingFromFeed: linkedMemberIds.size };
   for (const player of players) {
-    if (linkedMemberIds.has(player.member_id)) summary.matched++;
-    else summary.unmatched++;
+    if (linkedMemberIds.has(player.member_id)) {
+      summary.matched++;
+      summary.missingFromFeed--;
+    } else summary.unmatched++;
     if (!player.eligible) summary.ineligible++;
   }
   return summary;

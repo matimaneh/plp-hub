@@ -14,8 +14,8 @@ test("reads all pages and matches by member ID without returning private fields"
       : Response.json({ data: [{ ...player, email: "private@example.test" }], next_cursor: "next" });
   });
   assert.deepEqual(players[0], player);
-  assert.deepEqual(summarizePlpPlayers(players, new Set(["member-1"])), {
-    matched: 1, unmatched: 1, ineligible: 1,
+  assert.deepEqual(summarizePlpPlayers(players, new Set(["member-1", "member-no-longer-in-feed"])), {
+    matched: 1, unmatched: 1, ineligible: 1, missingFromFeed: 1,
   });
 });
 
