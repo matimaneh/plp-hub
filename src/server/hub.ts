@@ -1,3 +1,4 @@
+import { readPlpPlayers, summarizePlpPlayers } from "./plp-players.ts";
 import { DurableObject } from "cloudflare:workers";
 import { Auction as A } from "../shared/engine.js";
 import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak } from "./logika.ts";
@@ -123,6 +124,28 @@ export class Hub extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     const u = new URL(req.url), o = JSON.parse(decodeURIComponent(req.headers.get("X-Orang") ?? "null")) as Orang | null;
     if (!o) return new Response("Belum masuk", { status: 401 });
+    if (u.pathname === "/plp-player-preview") {
+      const headers = { "Cache-Control": "no-store" };
+      if (req.method !== "POST" || o.demo || o.tayang || !this.superAdmin(o.email)) {
+        return Response.json({ error: "Akses ditolak" }, { status: 403, headers });
+      }
+      const { PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN } = this.env;
+      if (!PLP_PLAYERS_URL || !PLP_PLAYERS_TOKEN) {
+        return Response.json({ error: "Integrasi PLP belum dikonfigurasi" }, { status: 503, headers });
+      }
+      try {
+        const players = await readPlpPlayers(PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN);
+        const linked = new Set<string>();
+        for (const user of Object.values(this.g?.users ?? {}) as Apa[]) {
+          if (user.pid != null && typeof user.member_id === "string" && A.pl(this.g.S, user.pid)) {
+            linked.add(user.member_id);
+          }
+        }
+        return Response.json(summarizePlpPlayers(players, linked), { headers });
+      } catch {
+        return Response.json({ error: "Data pemain PLP gagal dimuat" }, { status: 502, headers });
+      }
+    }
     this.mulai(o.demo);
     if (o.tayang) { rawat(this.g, Date.now()); if (!this.g.SIAR?.token || o.tayang !== this.g.SIAR.token) return new Response("Link tayangan tidak valid", { status: 403 }); }
     else if (!o.demo) {

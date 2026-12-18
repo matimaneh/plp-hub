@@ -38,7 +38,7 @@ async function api(req: Request, env: Env, u: URL): Promise<Response> {
     orang = tayang ? { uid: "tayang", nama: "Tayangan", email: "", demo: true, tayang } : { uid: crypto.randomUUID(), nama: "Demo", email: "", demo: true, peran: u.searchParams.get("peran") ?? "member", me: Number(u.searchParams.get("me")) || 1 };
   }
   if (!orang) return new Response("Belum masuk", { status: 401 });
-  const tuju = ["/api/ws", "/api/berkas", "/api/cadangan"].includes(u.pathname) || /^\/api\/berkas\/[a-f0-9-]{36}$/.test(u.pathname);
+  const tuju = ["/api/ws", "/api/berkas", "/api/cadangan", "/api/plp-player-preview"].includes(u.pathname) || /^\/api\/berkas\/[a-f0-9-]{36}$/.test(u.pathname);
   if (!tuju) return new Response("Tidak ditemukan", { status: 404 });
   const h = new Headers(req.headers);
   h.set("X-Orang", encodeURIComponent(JSON.stringify(orang)));
