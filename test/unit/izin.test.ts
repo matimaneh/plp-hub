@@ -12,7 +12,7 @@ const baru = () => dataBaru(true, now);
 
 test("perintah admin ditolak untuk peran yang tidak berhak", () => {
   const boleh = {
-    turnamen: ["lelang.mulai", "lelang.jeda", "lelang.sold", "lelang.lewat", "lelang.batal", "lelang.putus", "lelang.koreksi", "lelang.atur", "lelang.preset", "lelang.kunci", "bidUntuk", "daftar.putus", "tier", "tag", "mundur", "event.simpan", "event.hapus", "nilai", "bursa.jadwal", "bursa.atur", "bursa.sahkan", "bebas.putus", "bebas.menang", "timnas.pemain", "timnas.sparring", "timnas.seleksi", "timnas.nilai", "kabar.simpan", "kabar.hapus"],
+    turnamen: ["lelang.mulai", "lelang.jeda", "lelang.sold", "lelang.lewat", "lelang.batal", "lelang.putus", "lelang.koreksi", "lelang.atur", "lelang.preset", "lelang.kunci", "bidUntuk", "daftar.putus", "tier", "tag", "mundur", "event.simpan", "event.hapus", "nilai", "bursa.jadwal", "bursa.atur", "bursa.sahkan", "bebas.putus", "bebas.menang", "timnas.pemain", "timnas.sparring", "timnas.seleksi", "timnas.nilai", "kabar.simpan", "kabar.hapus", "traktir.atur", "traktir.sembunyi"],
     caster: ["event.siaran", "caster.putus", "caster.pesan"], merch: ["merch.proses", "merch.rek", "merch.produk"], super: ["akses", "pengguna.peran"],
   };
   for (const [punya, daftar] of Object.entries(boleh)) for (const c of daftar) for (const p of ["turnamen", "caster", "merch", "pic", "member"]) if (p !== punya) { const g = baru(), s = JSON.stringify(g); tolak(g, K[p], c, { id: 1, pid: 1, ev: 1 }); assert.equal(JSON.stringify(g), s, `${p} mengubah data lewat ${c}`); }

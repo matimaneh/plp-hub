@@ -11,6 +11,8 @@ const AMAN: Record<string, string> = {
 
 async function api(req: Request, env: Env, u: URL): Promise<Response> {
   const asli = env.MODE === "asli";
+  // webhook Sociabuzz datang dari server mereka, tanpa login dan tanpa Origin, jadi diperiksa lewat token rahasia
+  if (u.pathname === "/api/traktir/sociabuzz") return sociabuzz(req, env, asli);
   // permintaan dari situs lain ditolak
   const asal = req.headers.get("Origin");
   if ((req.method !== "GET" || u.pathname === "/api/ws") && asal !== u.origin) return new Response("Asal tidak diizinkan", { status: 403 });
@@ -44,6 +46,25 @@ async function api(req: Request, env: Env, u: URL): Promise<Response> {
   h.set("X-Orang", encodeURIComponent(JSON.stringify(orang)));
   const t = new URL(u); t.pathname = u.pathname.slice(4);
   return env.HUB.get(env.HUB.idFromName(asli ? ruang : `demo:${ruang}`)).fetch(new Request(t, new Request(req, { headers: h })));
+}
+
+const samaRahasia = async (a: string, b: string) => {
+  const e = new TextEncoder(), [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", e.encode(a)), crypto.subtle.digest("SHA-256", e.encode(b))]);
+  return (crypto.subtle as SubtleCrypto & { timingSafeEqual(a: ArrayBuffer, b: ArrayBuffer): boolean }).timingSafeEqual(x, y);
+};
+async function sociabuzz(req: Request, env: Env, asli: boolean): Promise<Response> {
+  const nc = { "Cache-Control": "no-store" };
+  if (req.method !== "POST") return new Response("Gunakan POST", { status: 405, headers: nc });
+  if (!asli) return new Response("Hanya untuk aplikasi asli", { status: 404, headers: nc });
+  if (!env.SOCIABUZZ_TOKEN) return new Response("Webhook belum dikonfigurasi", { status: 503, headers: nc });
+  const tk = req.headers.get("sb-webhook-token") ?? "";
+  if (!tk || tk.length > 200 || !(await samaRahasia(tk, env.SOCIABUZZ_TOKEN))) return new Response("Token tidak valid", { status: 401, headers: nc });
+  if (Number(req.headers.get("Content-Length") ?? 0) > 16_000) return new Response("Terlalu besar", { status: 413, headers: nc });
+  const isi = await req.text();
+  if (isi.length > 16_000) return new Response("Terlalu besar", { status: 413, headers: nc });
+  let x: unknown; try { x = JSON.parse(isi); } catch { return new Response("Isi bukan JSON", { status: 400, headers: nc }); }
+  const h = new Headers({ "Content-Type": "application/json", "X-Orang": encodeURIComponent(JSON.stringify({ uid: "sociabuzz", nama: "Sociabuzz", email: "", demo: false, sistem: true })) });
+  return env.HUB.get(env.HUB.idFromName("asli")).fetch(new Request("https://hub/traktir-masuk", { method: "POST", headers: h, body: JSON.stringify(x) }));
 }
 
 export default {

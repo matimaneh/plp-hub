@@ -63,6 +63,7 @@ export function dataBaru(demo: boolean, now: number): Data {
   };
   if (demo) {
     Object.assign(g, { B: makeBroadcast(S.players), M: makeMerch(S.players), TN: makeTimnas(), KB: makeKabar() });
+    const jam = 36e5; g.TK = { ...traktirBaru(), list: [["Bang Dika", 50000, "Gas Season 4!", 2], ["Anonim", 20000, "", 9], ["Pak Yusuf", 25000, "Buat kopi admin yang begadang", 30], ["Om Rendi", 100000, "Semoga makin rame", 75]].map(([nama, nominal, pesan, j], i) => ({ id: `contoh-${i + 1}`, nama, nominal, pesan, t: now - (j as number) * jam, sembunyi: false })) };
     g.TR.win.push({ id: 1, mulai: "2027-02-15", selesai: "2027-02-21" });
     A.fill(S); for (const e of g.B.events) if (e.auction) e.daftar = daftarBaru(true);
     const dasar: Apa = { SSS: 9, S: 8, A: 6.8, N: 5.6 };
@@ -123,8 +124,28 @@ const cekT = (g: Data, t: Apa, now: number) => {
 export const tokenBaru = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), (x) => x.toString(16).padStart(2, "0")).join("");
 export const ADEGAN = ["auction", "jadwal", "jeda", "laga", "bracket", "klasemen"];
 const siarBaru = () => ({ token: tokenBaru(), adegan: "jeda", jeda: { jenis: "mulai", judul: "", sub: "Pak Login Pak", sampai: 0, mvp: null }, tm: null, laga: null, v: 0 });
+/* traktir admin lewat Sociabuzz. Uang tidak lewat HUB; HUB hanya mencatat kabar traktiran yang dikirim Sociabuzz. */
+export const LINK_TRAKTIR = "https://sociabuzz.com/pakloginpak/tribe";
+const LINK_SB = /^https:\/\/(www\.)?sociabuzz\.com\/[a-z0-9_.-]{2,40}\/tribe\/?$/i;
+const traktirBaru = () => ({ aktif: true, link: LINK_TRAKTIR, ajak: "Biar admin makin semangat ngurus turnamen dan event PLP.", list: [] as Apa[] });
+const rapi = (v: Apa, n: number) => (typeof v === "string" || typeof v === "number" ? String(v) : "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+/** Mencatat satu traktiran dari webhook Sociabuzz. Email dan data pembayaran tidak pernah disimpan. Kembali false kalau sudah pernah tercatat. */
+export function traktirMasuk(g: Data, x: Apa, now: number): boolean {
+  g.TK ??= traktirBaru();
+  const idT = rapi(x?.id, 80), nominal = Math.round(Number(x?.amount_settled ?? x?.amount));
+  if (!idT) tolak("ID traktiran kosong.");
+  if (!Number.isFinite(nominal) || nominal < 1 || nominal > 100_000_000) tolak("Nominal traktiran tidak valid.");
+  if (g.TK.list.some((t: Apa) => t.id === idT)) return false;
+  const anonim = x?.is_anonymous === true || x?.anonymous === true || x?.is_anonymous === 1;
+  const nama = (!anonim && rapi(x?.supporter ?? x?.supporter_name ?? x?.name, 40)) || "Anonim";
+  const t = Date.parse(rapi(x?.created_at, 40)), waktuT = Number.isFinite(t) && t <= now + 864e5 ? t : now;
+  g.TK.list.unshift({ id: idT, nama, nominal, pesan: rapi(x?.message ?? x?.supporter_message, 140), t: waktuT, sembunyi: false });
+  g.TK.list.sort((a: Apa, b: Apa) => b.t - a.t); g.TK.list.length = Math.min(g.TK.list.length, 300);
+  A.note(g.S, "Sociabuzz", `Traktiran masuk dari ${nama}: Rp${nominal.toLocaleString("id-ID")}`);
+  return true;
+}
 export function rawat(g: Data, now: number) {
-  g.SIAR ??= siarBaru(); g.TM ??= []; g.migrasi ??= [];
+  g.SIAR ??= siarBaru(); g.TM ??= []; g.migrasi ??= []; g.TK ??= traktirBaru();
   for (const p of g.M.produk) { if (!p.opsi) p.opsi = opsiLama(p); p.fotos ??= p.foto ? [p.foto] : []; }
   for (const o of g.M.pesanan) { o.opsi ??= { size: o.size }; o.kirim ??= "kirim"; if (o.status === "bayar" && o.batasBayar && now > o.batasBayar) { o.status = "batal"; o.catatan = "Dibatalkan otomatis karena melewati batas bayar."; A.note(g.S, "Sistem", `Pesanan ${o.id} batal otomatis, lewat batas bayar`); } }
   // pre-order: setelah batas, kuota tercapai atau semua pesanan dibatalkan dan dana dikembalikan
@@ -517,6 +538,18 @@ export const perintah: Record<string, P> = {
   },
   "kabar.hapus": (g, k, a) => { wajib(g, k, "umum"); g.KB = g.KB.filter((x: Apa) => x.id !== a.id); catat(g, k, "Kabar dihapus"); return "Kabar dihapus."; },
 
+  /* traktir admin */
+  "traktir.atur": (g, k, a) => {
+    wajib(g, k, "umum"); g.TK ??= traktirBaru();
+    const link = rapi(a.link, 120); if (link && !LINK_SB.test(link)) tolak("Link harus halaman Sociabuzz, contoh https://sociabuzz.com/namakamu/tribe");
+    const aktif = a.aktif === true; if (aktif && !link) tolak("Isi link Sociabuzz dulu.");
+    Object.assign(g.TK, { aktif, link, ajak: teks(a.ajak, "Kalimat ajakan", 120) }); catat(g, k, `Kartu traktir ${aktif ? "ditampilkan" : "disembunyikan"}`); return "Kartu traktir disimpan.";
+  },
+  "traktir.sembunyi": (g, k, a) => {
+    wajib(g, k, "umum"); const x = (g.TK?.list ?? []).find((t: Apa) => t.id === String(a.id)) ?? tolak("Traktiran tidak ditemukan.");
+    x.sembunyi = !x.sembunyi; catat(g, k, `Traktiran dari ${x.nama} ${x.sembunyi ? "disembunyikan" : "ditampilkan lagi"}`); return x.sembunyi ? "Disembunyikan dari Beranda." : "Tampil lagi di Beranda.";
+  },
+
   /* hak akses, khusus Pengurus Utama */
   akses: (g, k, a) => { if (!k.peran.includes("super")) tolak("Hanya Pengurus Utama."); const p = pilih(a.peran, "Peran", Object.keys(AKSES)), i = pilih(a.izin, "Izin", IZIN); if (i === "bid" && p !== "pic") tolak("Izin bid hanya untuk PIC."); g.acc[p] = a.ya === true ? [...new Set([...g.acc[p], i])] : g.acc[p].filter((x: string) => x !== i); catat(g, k, `Akses ${p}: ${i} ${a.ya === true ? "diberikan" : "dicabut"}`); },
   "pengguna.peran": (g, k, a) => { if (!k.peran.includes("super")) tolak("Hanya Pengurus Utama."); const u = g.users[a.uid] ?? tolak("Pengguna tidak ditemukan."); const p = Array.isArray(a.peran) ? a.peran.map((x: Apa) => pilih(x, "Peran", ["super", "turnamen", "caster", "merch"])) : tolak("Peran tidak valid."); if (a.uid === k.uid && !p.includes("super")) tolak("Kamu tidak bisa mencabut akses Pengurus Utama milikmu sendiri."); u.admin = [...new Set(p)]; catat(g, k, `Peran ${u.nama} diubah`); return "Peran disimpan."; },
@@ -744,6 +777,12 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   kabar: (g, k) => g.KB.filter((x: Apa) => bisa(g, k, "umum") || ((!x.sampai || x.sampai >= hariIni(k.now)) && (!x.terbit || x.terbit <= k.now))).map((x: Apa) => ({ ...x, reaksi: Object.fromEntries(REAKSI.map((e) => [e, x.reaksi?.[e]?.length ?? 0])), saya: REAKSI.filter((e) => x.reaksi?.[e]?.includes(k.kunci)) })),
   umum: (g, k) => ({ latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid })) : [] }),
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),
+  traktir: (g, k) => {
+    const T = g.TK, ad = bisa(g, k, "umum"); if (!T || k.peran.includes("tayang") || (!T.aktif && !ad)) return { aktif: false };
+    const bln = new Date(k.now + 7 * 36e5).toISOString().slice(0, 7), V = T.list.filter((x: Apa) => ad || !x.sembunyi);
+    return { aktif: T.aktif, link: T.link, ajak: T.ajak, list: V.slice(0, ad ? 100 : 20), bulan: V.filter((x: Apa) => !x.sembunyi && new Date(x.t + 7 * 36e5).toISOString().slice(0, 7) === bln).reduce((n: number, x: Apa) => n + x.nominal, 0) };
+  },
+
   turnamen: (g, k) => {
     const adm = bisa(g, k, "turnamen");
     return (g.TM ?? []).filter((t: Apa) => adm || ev(g, t.ev)?.status !== "draf").map((t: Apa) => ({ ...t, peserta: pesertaTm(g, t).map((p: Apa) => {

@@ -120,3 +120,8 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .ops-baris{border:1px solid #e8e1d3;border-radius:12px;padding:12px;margin-bottom:10px;background:#fffdf9}
 .po{display:grid;gap:4px}.po i{height:8px;border-radius:4px;background:#ece6da;overflow:hidden}.po u{display:block;height:100%;background:var(--au)}
 .tabel-ukuran{white-space:pre-wrap;font:15px/1.6 "DM Sans",sans-serif;margin:0;padding:10px 12px;background:var(--p2);border-radius:10px}.prod-foto{width:100%;aspect-ratio:4/3;min-height:0}
+
+/* traktir admin */
+.tk{margin-top:16px}.tk h2{font-size:19px}.tk-ik{width:40px;height:40px;border-radius:50%;background:#f6ead0;color:#7a5410;display:grid;place-items:center;flex:none;margin-right:12px}.tk-ik svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tk-l{list-style:none;margin:12px 0 0;padding:0}.tk-l li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--p2)}.tk-l li>div{flex:1;min-width:0;overflow-wrap:anywhere}.tk-l li>b{flex:none}.tk-l li.redup{opacity:.55}.tk-l button{flex:none;padding:6px 10px;font-size:14px}
+.tk-go{flex:1;justify-content:center}

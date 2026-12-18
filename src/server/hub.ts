@@ -1,12 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
 import { Auction as A } from "../shared/engine.js";
-import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak } from "./logika.ts";
+import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak, traktirMasuk } from "./logika.ts";
 import type { Env } from "./env.ts";
 import { segel } from "./masuk.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: isi pesan diperiksa oleh tiap perintah
 type Apa = any;
-type Orang = { uid: string; nama: string; email: string; demo: boolean; latihan?: boolean; tayang?: string; peran?: string; me?: number };
+type Orang = { uid: string; nama: string; email: string; demo: boolean; latihan?: boolean; tayang?: string; peran?: string; me?: number; sistem?: boolean };
 type Simpanan = { orang: Orang };
 
 const MAKS_PESAN = 16_000;
@@ -123,6 +123,16 @@ export class Hub extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     const u = new URL(req.url), o = JSON.parse(decodeURIComponent(req.headers.get("X-Orang") ?? "null")) as Orang | null;
     if (!o) return new Response("Belum masuk", { status: 401 });
+    // kabar traktiran dari webhook Sociabuzz; X-Orang hanya bisa dibuat oleh Worker, tidak oleh pengunjung
+    if (o.sistem) {
+      if (o.uid !== "sociabuzz" || u.pathname !== "/traktir-masuk" || req.method !== "POST") return new Response("Tidak ditemukan", { status: 404 });
+      this.mulai(false); rawat(this.g, Date.now());
+      try {
+        const baru = traktirMasuk(this.g, await req.json(), Date.now());
+        if (baru) { this.simpan(["TK", "S.log"]); this.kirimSemua(["traktir", "log"]); }
+        return Response.json({ ok: true, baru }, { headers: { "Cache-Control": "no-store" } });
+      } catch (e) { return Response.json({ ok: false, pesan: e instanceof Tolak ? e.message : "Isi tidak valid" }, { status: 400 }); }
+    }
     this.mulai(o.demo);
     if (o.tayang) { rawat(this.g, Date.now()); if (!this.g.SIAR?.token || o.tayang !== this.g.SIAR.token) return new Response("Link tayangan tidak valid", { status: 403 }); }
     else if (!o.demo) {

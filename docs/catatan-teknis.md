@@ -58,3 +58,13 @@
 - Timnas: `TN.tamu` (anggota yang belum terdaftar di HUB), `TN.tim` (squad seleksi), `TN.riwayat` (perombakan roster, dicatat otomatis saat pemain masuk atau keluar). Pertandingan Timnas tetap event kategori Sparring Timnas; lawan bisa squad seleksi. Kabar jenis `timnas` tampil di halaman Timnas.
 - Merch: isian pesanan per produk (`produk.opsi`: pilihan dengan tambahan harga dan stok, teks, atau angka dengan pilihan tidak boleh kembar). Produk lama tanpa `opsi` diubah otomatis menjadi isian Size. Pesanan bisa diambil di event (ongkir 0, langsung menunggu pembayaran). Batas bayar otomatis (`bayarJam`) dan pre-order (`po.min`) diputuskan di `rawat`: lewat batas bayar batal, pre-order yang tidak mencapai kuota dibatalkan semua dan yang sudah bayar ditandai `refund`. Rekap Excel dibuat di browser dengan `write-excel-file`.
 - MCGG: halaman berisi turnamen MCGG dan leaderboard poin per musim dari semua turnamen Free For All.
+
+## Traktir admin (Sociabuzz)
+
+- Kartu "Traktir admin" di Beranda. Uang tidak lewat HUB: tombol membuka https://sociabuzz.com/pakloginpak/tribe.
+- Webhook TRIBE Sociabuzz mengirim `POST /api/traktir/sociabuzz` dengan header `sb-webhook-token`. Token dibandingkan waktu-konstan dengan Workers secret `SOCIABUZZ_TOKEN`. Tanpa secret, webhook menjawab 503. Rute ini hanya aktif di mode asli.
+- Worker meneruskan ke DO `asli` di `/traktir-masuk` dengan `X-Orang` sistem yang hanya dibuat Worker.
+- `traktirMasuk` menyimpan id, nama (atau "Anonim"), nominal, pesan (maks 140), waktu. Email dan data pembayaran tidak disimpan. ID yang sama tidak dicatat dua kali. Disimpan maksimal 300 terakhir di `g.TK`.
+- Nominal tampil ke semua anggota (keputusan Reza 18 Des 2026). Tidak ada target dana.
+- Admin dengan izin `umum` bisa mengubah link, kalimat ajakan, menyembunyikan kartu, dan menyembunyikan traktiran tertentu (`traktir.atur`, `traktir.sembunyi`). Link wajib halaman sociabuzz.com/.../tribe.
+- Uji: test/unit/traktir.test.ts, test/e2e/traktir.py.
