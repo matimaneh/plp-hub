@@ -39,3 +39,12 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 - Setiap pendaftaran terikat ke satu event. Saat membuka pendaftaran, admin memilih untuk turnamen yang mana.
 - Beberapa pendaftaran boleh buka bersamaan (misalnya dua turnamen berformat sama), masing-masing dengan batas tanggal dan kuota sendiri.
 - Anggota melihat kartu pendaftaran yang buka (nama turnamen, format, jadwal, sisa kuota) lalu memilih. Admin melihat pendaftar terpisah per turnamen.
+
+## 7. Timnas
+- Halaman menjadi pusat kabar Timnas: berita/pembaruan, event, dan pertandingan Timnas.
+- Roster tanpa kuota maksimal (saat ini sekitar 15-20 orang) dan bisa bertambah.
+- Perombakan roster tercatat (masuk/keluar/tanggal).
+- Squad seleksi: beberapa tim calon Timnas dengan daftar pemainnya, dijadwalkan sparring melawan Timnas saat ini.
+- Jadwal dan hasil pertandingan Timnas (vs squad seleksi atau komunitas lain), bisa tampil di Broadcast.
+- Kabar khusus Timnas memakai fitur kabar yang sama dengan Beranda (foto, tautan, reaksi).
+- Reza akan mengirim daftar Timnas saat ini dan squad seleksi saat halaman dikerjakan, untuk dimasukkan langsung.
