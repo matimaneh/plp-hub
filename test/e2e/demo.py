@@ -1,5 +1,8 @@
 import re, sys
 from playwright.sync_api import sync_playwright
+def pilih(g, hal):
+    if not g.is_visible('#nav'): g.click('#menub')
+    g.click(f'#nav [data-p={hal}]')
 U = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8799'
 import random; R = 'uji%08d' % random.randrange(10**8)
 LAMA = 'lama' in sys.argv  # meniru iPhone sebelum iOS 17
@@ -15,7 +18,7 @@ with sync_playwright() as p:
     def peran(g, r, hal=None, me=None):
         g.select_option('#role', r); g.wait_for_timeout(120)
         if me: g.select_option('#me', str(me)); g.wait_for_timeout(120)
-        if hal: g.click(f'#nav [data-p={hal}]'); g.wait_for_timeout(60)
+        if hal: pilih(g, hal); g.wait_for_timeout(60)
     assert 'Halo' in t(a); a.screenshot(path='/tmp/u1.png')
     peran(a, 'turnamen', 'auction'); a.click('[data-a=start]'); a.wait_for_selector('#bar')
     # dua PIC di perangkat berbeda
@@ -35,7 +38,7 @@ with sync_playwright() as p:
         for q in ('super', 'turnamen', 'caster', 'merch', 'pic', 'member'):
             peran(g, q)
             for hal in g.eval_on_selector_all('#nav button', 'a=>a.map(x=>x.dataset.p)'):
-                g.click(f'#nav [data-p={hal}]'); assert g.locator('#main h1').count(), (q, hal); assert g.evaluate('document.documentElement.scrollWidth<=innerWidth'), (q, hal)
+                pilih(g, hal); assert g.locator('#main h1').count(), (q, hal); assert g.evaluate('document.documentElement.scrollWidth<=innerWidth'), (q, hal)
                 assert 'undefined' not in t(g) and 'NaN' not in t(g) and '[object' not in t(g), (q, hal)
     # caster
     peran(m, 'member', 'broadcast'); m.click('[data-a=cdaftar] >> nth=0'); m.fill('#ax', 'Uji'); m.click('#capf .go'); m.wait_for_function("document.querySelector('#main').innerText.includes('menunggu jawaban')")
@@ -50,9 +53,9 @@ with sync_playwright() as p:
     m.set_input_files('#bk7', 'public/ikon-512.png'); m.wait_for_function("document.querySelector('#main').innerText.includes('sedang dicek')"); a.wait_for_selector('[data-a=lihat][data-id="7"]'); a.click('[data-a=lihat][data-id="7"]'); assert a.locator('.bukti').evaluate('i=>i.complete&&i.naturalWidth>0||new Promise(r=>{i.onload=()=>r(true);i.onerror=()=>r(false)})'); a.click('#dlg [data-a=tutup]')
     a.click('[data-a=olunas][data-id="7"]'); a.fill('[data-resi="7"] input', 'UJI1'); a.click('[data-resi="7"] button'); m.wait_for_function("document.querySelector('#main').innerText.includes('UJI1')")
     # kabar, tag, pengaturan, akses
-    peran(a, 'turnamen'); a.click('[data-a=kbform][data-id="0"]'); a.select_option('#kj', 'rumor'); a.fill('#kt', 'Rumor <i>uji'); a.fill('#ki', 'Isi'); a.check('#kn'); a.click('#kbf .go'); m.click('#nav [data-p=beranda]'); m.wait_for_function("document.querySelector('#main').innerText.includes('Rumor <i>uji')")
-    a.click('#nav [data-p=pemain]'); a.click('[data-a=tag] >> nth=0'); a.fill('#nt', 'Raja'); a.click('#newtag button'); a.wait_for_selector('#dlg .go:has-text("Raja")'); a.click('[data-a=tutup]')
-    a.click('#nav [data-p=atur]'); a.fill('#c-detik', '25'); a.click('#cfg button.go'); a.wait_for_function("document.querySelector('#toast').textContent.includes('disimpan')")
+    peran(a, 'turnamen'); a.click('[data-a=kbform][data-id="0"]'); a.select_option('#kj', 'rumor'); a.fill('#kt', 'Rumor <i>uji'); a.fill('#ki', 'Isi'); a.check('#kn'); a.click('#kbf .go'); pilih(m, 'beranda'); m.wait_for_function("document.querySelector('#main').innerText.includes('Rumor <i>uji')")
+    pilih(a, 'pemain'); a.click('[data-a=tag] >> nth=0'); a.fill('#nt', 'Raja'); a.click('#newtag button'); a.wait_for_selector('#dlg .go:has-text("Raja")'); a.click('[data-a=tutup]')
+    pilih(a, 'atur'); a.fill('#c-detik', '25'); a.click('#cfg button.go'); a.wait_for_function("document.querySelector('#toast').textContent.includes('disimpan')")
     peran(a, 'super', 'akses'); a.uncheck('[data-acc="turnamen:kendali"]'); a.wait_for_timeout(200); peran(a, 'turnamen', 'auction'); assert a.locator('[data-a=sold],[data-a=start],[data-a=pause]').count() == 0; peran(a, 'super', 'akses'); a.check('[data-acc="turnamen:kendali"]'); a.wait_for_timeout(150)
     # lineup fun match oleh admin
     peran(a, 'turnamen', 'lineup'); a.select_option('#lev', '3'); a.wait_for_timeout(80)

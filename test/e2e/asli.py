@@ -1,6 +1,9 @@
 # Mode asli dengan sesi buatan (login Google sendiri tidak bisa diuji tanpa kredensial Google).
 import base64, hashlib, hmac, json, os, subprocess, time, urllib.request, urllib.error, sys
 from playwright.sync_api import sync_playwright
+def pilih(g, hal):
+    if not g.is_visible('#nav'): g.click('#menub')
+    g.click(f'#nav [data-p={hal}]')
 P = 8801; U = f'http://localhost:{P}'; S = 'rahasia-uji-yang-panjangnya-lebih-dari-32-huruf'
 subprocess.run(f'rm -rf /tmp/plp-{P}', shell=True)
 def nyala():
@@ -51,23 +54,23 @@ try:
         nav = lambda g: g.eval_on_selector_all('#nav button', 'a=>a.map(x=>x.dataset.p)')
         assert 'auction' not in nav(bd) and 'akses' in nav(r) and not bd.is_visible('#demo')
         # terbitkan event, beri Asep peran Admin Turnamen
-        r.click('#nav [data-p=event]'); r.click('[data-a=evform][data-id="1"]'); r.select_option('#es', 'terbit'); r.click('#evf .go'); bd.wait_for_selector('#nav [data-p=daftar]')
-        r.click('#nav [data-p=akses]'); r.check('[data-usr="g3:turnamen"]'); ap.wait_for_function("document.querySelector('#peranku').value==='turnamen'")
+        pilih(r, 'event'); r.click('[data-a=evform][data-id="1"]'); r.select_option('#es', 'terbit'); r.click('#evf .go'); bd.wait_for_selector('#nav [data-p=daftar]', state='attached')
+        pilih(r, 'akses'); r.check('[data-usr="g3:turnamen"]'); ap.wait_for_function("document.querySelector('#peranku').value==='turnamen'")
         # Budi mendaftar PIC dan disetujui: langsung menjadi PIC tanpa login ulang
-        bd.click('#nav [data-p=daftar]'); bd.click('[data-a=form][data-id=pic]'); bd.fill('#rn', 'Pak Budi'); bd.fill('#rs', 'Tim Budi'); bd.fill('#rw', '08001234567'); bd.click('#reg button.go'); ada(bd, 'menunggu persetujuan')
-        ap.click('#nav [data-p=daftar]'); ap.click('[data-a=form][data-id=pic]'); ap.click('[data-a=yes]'); bd.wait_for_function("document.querySelector('#peranku').value==='pic'"); bd.screenshot(path='/tmp/a2.png')
+        pilih(bd, 'daftar'); bd.click('[data-a=form][data-id=pic]'); bd.fill('#rn', 'Pak Budi'); bd.fill('#rs', 'Tim Budi'); bd.fill('#rw', '08001234567'); bd.click('#reg button.go'); ada(bd, 'menunggu persetujuan')
+        pilih(ap, 'daftar'); ap.click('[data-a=form][data-id=pic]'); ap.click('[data-a=yes]'); bd.wait_for_function("document.querySelector('#peranku').value==='pic'"); bd.screenshot(path='/tmp/a2.png')
         # Reza mendaftar sebagai pemain, diberi tier, dilelang
-        r.select_option('#peranku', 'member'); r.click('#nav [data-p=daftar]'); r.click('[data-a=form][data-id=inti]')
+        r.select_option('#peranku', 'member'); pilih(r, 'daftar'); r.click('[data-a=form][data-id=inti]')
         for k, v in dict(rn='PakReza', rg='123456', rv='2001', rh='Chou, Ling, Yve', rw='08009998888').items(): r.fill('#' + k, v)
         r.set_input_files('#rf', 'public/ikon-512.png'); r.click('#reg button.go'); ada(r, 'menunggu persetujuan'); r.click('[data-a=profil]'); r.fill('#qn', 'PakRezaB'); r.click('#pff .go'); ada(r, 'PakRezaB')
-        ap.click('[data-a=form][data-id=inti]'); ap.click('[data-a=yes]'); ap.click('#nav [data-p=pemain]'); ap.select_option('[data-tier]', 'S')
-        ap.click('#nav [data-p=auction]'); ap.click('[data-a=start]'); bd.click('#nav [data-p=auction]'); bd.wait_for_selector('#bar'); bd.click('#bidb'); ada(ap, 'Tim Budi')
+        ap.click('[data-a=form][data-id=inti]'); ap.click('[data-a=yes]'); pilih(ap, 'pemain'); ap.select_option('[data-tier]', 'S')
+        pilih(ap, 'auction'); ap.click('[data-a=start]'); pilih(bd, 'auction'); bd.wait_for_selector('#bar'); bd.click('#bidb'); ada(ap, 'Tim Budi')
         # server mati mendadak di tengah lelang
         mati(q); bd.wait_for_selector('#putus', state='visible', timeout=10000); time.sleep(22); q = nyala(); bd.wait_for_selector('#putus', state='hidden', timeout=25000)
         ap.wait_for_selector('#putus', state='hidden', timeout=25000); ap.wait_for_selector('[data-a=start]', timeout=6000); assert 'Jeda' in ap.inner_text('#stage') and 'Tim Budi' in ap.inner_text('#stage') and '200' in ap.inner_text('#stage')
-        ap.click('[data-a=start]'); ap.click('[data-a=sold]'); ada(ap, 'SOLD ke'); bd.click('#nav [data-p=squad]'); ada(bd, 'PakRezaB')
+        ap.click('[data-a=start]'); ap.click('[data-a=sold]'); ada(ap, 'SOLD ke'); pilih(bd, 'squad'); ada(bd, 'PakRezaB')
         # cabut peran: menu langsung hilang
-        r.select_option('#peranku', 'super'); r.click('#nav [data-p=akses]'); r.uncheck('[data-usr="g3:turnamen"]'); ap.wait_for_function("!document.querySelector('#nav [data-p=atur]')"); 
+        r.select_option('#peranku', 'super'); pilih(r, 'akses'); r.uncheck('[data-usr="g3:turnamen"]'); ap.wait_for_function("!document.querySelector('#nav [data-p=atur]')"); 
         ap.evaluate('1'); d = json.loads(minta('/api/cadangan', reza)[1]); assert len(d['S']['sales']) == 1 and d['S']['sales'][0]['price'] == 200
         # pasang sebagai aplikasi
         man = z.evaluate("fetch('/manifest.webmanifest').then(r=>r.json())"); assert man['display'] == 'standalone'; assert z.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)")

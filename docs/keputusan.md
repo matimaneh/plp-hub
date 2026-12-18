@@ -114,3 +114,5 @@ Halaman Coming soon.
 ## Tampilan (18 Desember 2026)
 
 - Reza meminta tema cerah dan elegan menggantikan tema gelap: dasar putih hangat, teks navy, aksen emas dari logo. Tulisan emas memakai emas tua (`--em`) supaya terbaca.
+
+- Menu: di laptop menjadi menu samping berkelompok (Turnamen, Komunitas, Admin) dengan ikon. Di HP menjadi bar bawah berisi 4 menu utama dan tombol Menu yang membuka laci (18 Desember 2026).
