@@ -3,7 +3,7 @@ import base64, hashlib, hmac, json, os, subprocess, time, urllib.request, urllib
 from playwright.sync_api import sync_playwright
 def pilih(g, hal):
     if not g.is_visible('#nav'): g.click('#menub')
-    g.click(f'#nav [data-p={hal}]')
+    g.click(f'#nav [data-p={hal}]'); g.mouse.move(1, 1)
 P = 8801; U = f'http://localhost:{P}'; S = 'rahasia-uji-yang-panjangnya-lebih-dari-32-huruf'
 subprocess.run(f'rm -rf /tmp/plp-{P}', shell=True)
 def nyala():

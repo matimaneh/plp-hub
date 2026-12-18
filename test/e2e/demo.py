@@ -2,7 +2,7 @@ import re, sys
 from playwright.sync_api import sync_playwright
 def pilih(g, hal):
     if not g.is_visible('#nav'): g.click('#menub')
-    g.click(f'#nav [data-p={hal}]')
+    g.click(f'#nav [data-p={hal}]'); g.mouse.move(1, 1)
 U = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8799'
 import random; R = 'uji%08d' % random.randrange(10**8)
 LAMA = 'lama' in sys.argv  # meniru iPhone sebelum iOS 17

@@ -53,10 +53,23 @@ body.tamu header,body.tamu #demo,body.tamu #tab{display:none}.masuk{min-height:8
 #akun{display:grid;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid #e8e1d3}#akun button{width:100%}
 #tab{display:none}
 @media(min-width:900px){
- div:has(>#side){display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto auto 1fr;min-height:100vh}
- #demo{grid-column:1/-1}#side{grid-column:1;grid-row:2/4;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;background:var(--p);border-right:1px solid #e8e1d3;padding:20px 12px;display:flex;flex-direction:column}
- #side .brand{padding:0 8px 8px}#laci{display:flex;flex-direction:column;flex:1}#akun{margin-top:auto}#putus{grid-column:2;grid-row:2}main.w{grid-column:2;grid-row:3;width:100%;padding-inline:32px}
+ div:has(>#side){display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto 1fr;min-height:100vh}
+ #demo{grid-column:1/-1}#putus{grid-column:2;grid-row:2}main.w{grid-column:2;grid-row:3;width:100%;padding-inline:16px 40px}
  body.cast div:has(>#side),body.tamu div:has(>#side){display:block}
+ /* bilah ikon mengambang; melebar saat disorot dan menutupi konten, tidak mendorongnya */
+ #side{grid-column:1;grid-row:2/4;position:sticky;top:16px;align-self:start;margin:16px 0 16px 16px;width:68px;height:calc(100vh - 32px);z-index:10;background:var(--p);border-radius:22px;box-shadow:0 0 0 1px #ebe5d8,0 12px 32px #0b1c3814;padding:14px 10px;display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none;transition:width .2s ease,box-shadow .2s}
+ #side::-webkit-scrollbar{display:none}
+ #side:hover,#side:has(:focus-visible){width:236px;box-shadow:0 0 0 1px #ebe5d8,0 20px 48px #0b1c3826}
+ #side .brand{padding:0 4px 10px;gap:12px}.brand img{width:40px;height:40px;flex:none}
+ #laci{display:flex;flex-direction:column;flex:1}
+ #nav button{padding:0 14px;min-height:44px;white-space:nowrap}#nav button span:not(.nb),#side .brand .f,#akun label{opacity:0;transition:opacity .15s}
+ #side:hover :is(#nav button span:not(.nb),.brand .f,#akun label),#side:has(:focus-visible) :is(#nav button span:not(.nb),.brand .f,#akun label){opacity:1;transition-delay:.06s}
+ #nav .gk{height:1px;margin:10px 12px;background:#ebe5d8;font-size:0;color:transparent;overflow:hidden}
+ #side:hover #nav .gk,#side:has(:focus-visible) #nav .gk{height:auto;background:none;font-size:12px;color:#5f687c;margin:14px 12px 4px;white-space:nowrap}
+ #nav .nb{position:absolute;left:30px;top:4px;margin:0;font-size:11px;padding:0 6px;line-height:17px}
+ #side:hover #nav .nb,#side:has(:focus-visible) #nav .nb{position:static;margin-left:auto;font-size:14px;padding:1px 8px}
+ #akun{margin-top:auto;border:0;padding-top:12px;gap:6px}#akun label{white-space:nowrap}#side:not(:hover):not(:has(:focus-visible)) #akun label{height:0;overflow:hidden}
+ #keluar{display:flex;align-items:center;gap:12px;padding:0 14px;border:0;background:none;color:var(--mu);font-weight:500;white-space:nowrap;text-align:left}#keluar:hover{background:#fbe9e5;color:var(--red)}#keluar svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
 @media(max-width:899px){
  #side{position:sticky;top:0;z-index:6;background:var(--p);border-bottom:1px solid #e8e1d3;padding:10px 16px}.brand img{width:34px;height:34px}.brand .f{font-size:19px}
@@ -67,3 +80,4 @@ body.tamu header,body.tamu #demo,body.tamu #tab{display:none}.masuk{min-height:8
  #tab button{flex-direction:column;gap:3px;font-size:12px;padding:7px 2px;min-height:56px;justify-content:center;text-align:center}#tab button[aria-current=page]{color:var(--em);font-weight:700}#tab .nb{position:absolute;top:4px;left:calc(50% + 6px);margin:0;font-size:11px;padding:0 6px}
  main{padding-bottom:110px}#ctl.pic{bottom:calc(72px + env(safe-area-inset-bottom))}body.cast main{padding-bottom:64px}
 }
+@media(max-width:899px){#keluar svg{display:none}}
