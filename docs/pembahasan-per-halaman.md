@@ -71,3 +71,10 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 - Batas waktu bayar otomatis dengan pengingat, lalu batal.
 - Varian dan stok; stok berkurang otomatis, tanda habis.
 - Laporan penjualan: pemasukan, pesanan per produk, yang belum lunas.
+
+## 12. MCGG
+- Tidak lagi "segera hadir". Tiga format:
+  1. Free For All solo: 8 pemain per laga, peringkat menjadi poin (bawaan 1st=8 ... 8th=1, bisa diatur), dijumlah beberapa ronde.
+  2. Leaderboard poin kumulatif per musim.
+  3. Tim 4v4 (mode Alliance Battle di game): 8 pemain dibagi dua aliansi berisi 4; tiap pemain main papan sendiri; poin peringkat dijumlah per aliansi, total terbanyak menang. Laga 4v4 bisa dipakai di semua format bracket Event (SE/DE/Swiss/grup) dengan Best of per babak. Contoh referensi: turnamen TOC Malaysia memakai 4v4 Draft Pick, 16 tim, Double Elimination, BO1 dan Grand Final BO3.
+- Lapor skor: kapten melapor peringkat tiap pemain + screenshot, admin mengesahkan.
