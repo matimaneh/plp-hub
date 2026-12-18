@@ -129,3 +129,7 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .tk-l li>div>b{display:block}.tk-p{display:block;color:var(--ink);font-size:15px;margin-top:2px;overflow-wrap:anywhere}.tk-w{display:block;font-size:13px;margin-top:2px}
 .tk>.tk-l .tk-p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 .tk-bawah button{padding-left:8px;padding-right:8px}
+
+.tk.card{padding:14px 16px}.tk h2{font-size:17px}.tk .mu{font-size:14px}.tk-ik{width:34px;height:34px;margin-right:10px}.tk-ik svg{width:19px;height:19px}
+.tk-ringkas{margin-top:8px}.tk-ringkas li{padding:6px 0;gap:8px}.tk-ringkas li>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.tk-ringkas li>b:first-child{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.tk-ringkas li>b.au{flex:none;font-size:15px}
+.tk .tk-go{margin-top:10px;min-height:42px}.tk-bawah{margin-top:8px}.tk-bawah button{min-height:40px;padding-top:6px;padding-bottom:6px;font-size:15px}
