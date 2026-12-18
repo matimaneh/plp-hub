@@ -10,6 +10,10 @@
   // MODE "demo": siapa pun bisa mencoba semua peran di ruang data contoh.
   // MODE "asli": wajib login Google, data sungguhan.
   // GOOGLE_CLIENT_ID bukan rahasia. Yang rahasia (SESSION_SECRET, SUPER_ADMIN_EMAILS) disimpan di Cloudflare.
+  "previews": {
+    "vars": { "MODE": "demo" },
+    "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] }
+  },
   "vars": {
     "MODE": "asli",
     "GOOGLE_CLIENT_ID": "395164109139-a8u59o694fto2njf8fmbv8ie9aagqqb6.apps.googleusercontent.com"
