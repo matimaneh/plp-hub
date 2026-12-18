@@ -48,3 +48,10 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 - Jadwal dan hasil pertandingan Timnas (vs squad seleksi atau komunitas lain), bisa tampil di Broadcast.
 - Kabar khusus Timnas memakai fitur kabar yang sama dengan Beranda (foto, tautan, reaksi).
 - Reza akan mengirim daftar Timnas saat ini dan squad seleksi saat halaman dikerjakan, untuk dimasukkan langsung.
+
+## 8. Pemain
+- Pengurus Utama dan Admin Turnamen dapat mengunggah data ranking dari CSV atau Excel (dengan pratinjau dan laporan baris yang gagal sebelum disimpan). Penilaian manual per pemain tetap tersedia. Pencocokan pemain memakai member_id, bukan nickname.
+- Atribut (skala 0.0-10.0): Farming & laning, Partisipasi teamfight, Mekanik & hero pool, Rotasi/objektif/komunikasi. Atribut lain boleh ditambah admin.
+- Overall rating format satu desimal (contoh 9.6), dihitung otomatis dari rata-rata atribut, admin boleh mengoreksi angka akhirnya (koreksi tercatat di Log).
+- Rating dan nilai kemampuan terlihat oleh semua anggota, tampil seperti kartu pemain.
+- Template file contoh disediakan untuk diunduh.
