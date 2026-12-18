@@ -42,3 +42,13 @@ test("hanya admin kabar yang bisa mengatur dan menyembunyikan", () => {
   assert.deepEqual(BAGIAN.traktir(g, k("member")), { aktif: false });
   assert.deepEqual(BAGIAN.traktir(g, { ...k("tayang"), peran: ["tayang"] }), { aktif: false });
 });
+
+test("impor riwayat: hanya admin, tidak dobel, isi dicek", () => {
+  const g = asli(), t = Date.UTC(2026, 6, 14, 14, 41), rows = [{ nama: "Pak budi", t, nominal: 10000, pesan: "Semangat" }, { nama: "", t: t + 6e4, nominal: 5000, pesan: "" }];
+  assert.throws(() => perintah["traktir.impor"](g, k("member"), { rows }), Tolak);
+  perintah["traktir.impor"](g, k("super"), { rows });
+  perintah["traktir.impor"](g, k("super"), { rows });
+  assert.equal(g.TK.list.length, 2, "impor ulang tidak boleh dobel");
+  assert.equal(g.TK.list.find((x) => x.nominal === 5000).nama, "Anonim");
+  for (const bad of [[], Array(51).fill(rows[0]), [{ ...rows[0], t: "kemarin" }], [{ ...rows[0], nominal: 0 }], [{ ...rows[0], t: now + 9e9 }]]) assert.throws(() => perintah["traktir.impor"](g, k("super"), { rows: bad }), Tolak);
+});

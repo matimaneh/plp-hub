@@ -140,7 +140,7 @@ export function traktirMasuk(g: Data, x: Apa, now: number): boolean {
   const nama = (!anonim && rapi(x?.supporter ?? x?.supporter_name ?? x?.name, 40)) || "Anonim";
   const t = Date.parse(rapi(x?.created_at, 40)), waktuT = Number.isFinite(t) && t <= now + 864e5 ? t : now;
   g.TK.list.unshift({ id: idT, nama, nominal, pesan: rapi(x?.message ?? x?.supporter_message, 140), t: waktuT, sembunyi: false });
-  g.TK.list.sort((a: Apa, b: Apa) => b.t - a.t); g.TK.list.length = Math.min(g.TK.list.length, 300);
+  g.TK.list.sort((a: Apa, b: Apa) => b.t - a.t); g.TK.list.length = Math.min(g.TK.list.length, 1000);
   A.note(g.S, "Sociabuzz", `Traktiran masuk dari ${nama}: Rp${nominal.toLocaleString("id-ID")}`);
   return true;
 }
@@ -545,6 +545,23 @@ export const perintah: Record<string, P> = {
     const aktif = a.aktif === true; if (aktif && !link) tolak("Isi link Sociabuzz dulu.");
     Object.assign(g.TK, { aktif, link, ajak: teks(a.ajak, "Kalimat ajakan", 120) }); catat(g, k, `Kartu traktir ${aktif ? "ditampilkan" : "disembunyikan"}`); return "Kartu traktir disimpan.";
   },
+  // riwayat lama dari file ekspor Sociabuzz; dikirim bertahap karena satu pesan dibatasi 16 ribu huruf
+  "traktir.impor": (g, k, a) => {
+    wajib(g, k, "umum"); g.TK ??= traktirBaru();
+    if (!Array.isArray(a.rows) || !a.rows.length || a.rows.length > 50) tolak("Kirim 1 sampai 50 baris sekali jalan.");
+    const ada = new Set(g.TK.list.map((t: Apa) => t.id)), baru: Apa[] = [];
+    for (const [i, r] of a.rows.entries()) {
+      const nominal = Math.round(Number(r?.nominal)), t = Number(r?.t), nama = rapi(r?.nama, 40) || "Anonim", pesan = rapi(r?.pesan, 140);
+      if (!Number.isFinite(nominal) || nominal < 1 || nominal > 100_000_000) tolak(`Baris ${i + 1}: nominal tidak valid.`);
+      if (!Number.isInteger(t) || t < Date.UTC(2020, 0, 1) || t > k.now + 864e5) tolak(`Baris ${i + 1}: tanggal tidak valid.`);
+      let hs = 2166136261; for (const c of `${nama}|${pesan}`) hs = Math.imul(hs ^ c.charCodeAt(0), 16777619) >>> 0;
+      const idT = `riwayat-${t}-${nominal}-${hs.toString(36)}`;
+      if (ada.has(idT)) continue; ada.add(idT); baru.push({ id: idT, nama, nominal, pesan, t, sembunyi: false, riwayat: true });
+    }
+    g.TK.list.push(...baru); g.TK.list.sort((x: Apa, y: Apa) => y.t - x.t); g.TK.list.length = Math.min(g.TK.list.length, 1000);
+    if (baru.length) catat(g, k, `Riwayat traktir diimpor: ${baru.length} baris`);
+    return `${baru.length} traktiran ditambahkan${a.rows.length - baru.length ? `, ${a.rows.length - baru.length} sudah ada` : ""}.`;
+  },
   "traktir.sembunyi": (g, k, a) => {
     wajib(g, k, "umum"); const x = (g.TK?.list ?? []).find((t: Apa) => t.id === String(a.id)) ?? tolak("Traktiran tidak ditemukan.");
     x.sembunyi = !x.sembunyi; catat(g, k, `Traktiran dari ${x.nama} ${x.sembunyi ? "disembunyikan" : "ditampilkan lagi"}`); return x.sembunyi ? "Disembunyikan dari Beranda." : "Tampil lagi di Beranda.";
@@ -780,7 +797,7 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   traktir: (g, k) => {
     const T = g.TK, ad = bisa(g, k, "umum"); if (!T || k.peran.includes("tayang") || (!T.aktif && !ad)) return { aktif: false };
     const bln = new Date(k.now + 7 * 36e5).toISOString().slice(0, 7), V = T.list.filter((x: Apa) => ad || !x.sembunyi);
-    return { aktif: T.aktif, link: T.link, ajak: T.ajak, list: V.slice(0, ad ? 100 : 20), bulan: V.filter((x: Apa) => !x.sembunyi && new Date(x.t + 7 * 36e5).toISOString().slice(0, 7) === bln).reduce((n: number, x: Apa) => n + x.nominal, 0) };
+    return { aktif: T.aktif, link: T.link, ajak: T.ajak, list: V.slice(0, ad ? 400 : 50), bulan: V.filter((x: Apa) => !x.sembunyi && new Date(x.t + 7 * 36e5).toISOString().slice(0, 7) === bln).reduce((n: number, x: Apa) => n + x.nominal, 0) };
   },
 
   turnamen: (g, k) => {

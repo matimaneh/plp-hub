@@ -68,3 +68,4 @@
 - Nominal tampil ke semua anggota (keputusan Reza 18 Des 2026). Tidak ada target dana.
 - Admin dengan izin `umum` bisa mengubah link, kalimat ajakan, menyembunyikan kartu, dan menyembunyikan traktiran tertentu (`traktir.atur`, `traktir.sembunyi`). Link wajib halaman sociabuzz.com/.../tribe.
 - Uji: test/unit/traktir.test.ts, test/e2e/traktir.py.
+- Riwayat lama: admin mengunggah CSV ekspor Sociabuzz (PENDUKUNG, TANGGAL, NOMINAL, PESAN) di jendela Kelola traktiran. Dibaca di browser, dikirim 40 baris per perintah `traktir.impor`. ID dibuat dari waktu, nominal, dan hash nama+pesan, jadi impor ulang tidak dobel. Ditandai `riwayat: true`. Daftar disimpan sampai 1000; admin melihat 400 terbaru, member 50.

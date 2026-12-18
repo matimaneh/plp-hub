@@ -27,7 +27,7 @@ try:
         for nama, c in (('member', sesi('g2', 'Budi', 'budi@contoh.id')), ('super', sesi('g1', 'Reza', 'reza@contoh.id'))):
             for w in (375, 1280):
                 ctx = br.new_context(viewport={'width': w, 'height': 900}); ctx.add_cookies([{'name': '__Host-plp', 'value': c, 'domain': 'localhost', 'path': '/', 'secure': True, 'httpOnly': True, 'sameSite': 'Lax'}])
-                g = ctx.new_page(); err = []; g.on('pageerror', lambda e: err.append(str(e)))
+                g = ctx.new_page(); err = []; g.on("pageerror", lambda e: err.append(str(e)))
                 g.goto(U); g.wait_for_selector('.tk', timeout=15000)
                 t = g.inner_text('.tk'); assert 'Bang Dika' in t and 'Rp50.000' in t and 'dika@rahasia.id' not in g.content(), t
                 assert g.get_attribute('.tk-go', 'href') == 'https://sociabuzz.com/pakloginpak/tribe'
@@ -36,6 +36,11 @@ try:
                 if nama == 'super' and w == 1280:
                     kirim({'id': 'sb-778', 'amount': 20000, 'supporter': 'Om Rendi', 'message': 'Mantap'}); g.wait_for_function("document.querySelector('.tk').innerText.includes('Om Rendi')", timeout=5000)
                     g.click('.tk [data-a=tkall]'); g.click('#dlg [data-a=tksem]'); time.sleep(.6); g.screenshot(path='/tmp/tk-kelola.png')
+                    g.on('dialog', lambda d: d.accept()); g.set_input_files('#tkimp', '/mnt/user-data/uploads/d4bcf86f-Transactions_20261218_200524in.csv')
+                    g.wait_for_function("document.querySelectorAll('#dlg .tk-l li').length >= 183", timeout=60000)
+                    assert 'dari riwayat' in g.inner_text('#dlg'); g.screenshot(path='/tmp/tk-impor.png')
+                    g.set_input_files('#tkimp', '/mnt/user-data/uploads/d4bcf86f-Transactions_20261218_200524in.csv'); time.sleep(10)
+                    assert g.locator('#dlg .tk-l li').count() == 183, 'impor ulang dobel'
                     g.click('#dlg [data-a=tutup]'); g.click('.tk [data-a=tkform]'); g.fill('#tl', 'https://contoh.com/x'); g.click('#tkf button.go'); time.sleep(.5)
                     assert g.locator('#dlg[open]').count() == 1, 'link bukan Sociabuzz seharusnya ditolak'
                     g.screenshot(path='/tmp/tk-atur.png')
