@@ -57,18 +57,18 @@ body.tamu header,body.tamu #demo,body.tamu #tab{display:none}.masuk{min-height:8
  #demo{grid-column:1/-1}#putus{grid-column:2;grid-row:2}main.w{grid-column:2;grid-row:3;width:100%;padding-inline:16px 40px}
  body.cast div:has(>#side),body.tamu div:has(>#side){display:block}
  /* bilah ikon mengambang; melebar saat disorot dan menutupi konten, tidak mendorongnya */
- #side{grid-column:1;grid-row:2/4;position:sticky;top:16px;align-self:start;margin:16px 0 16px 16px;width:68px;height:calc(100vh - 32px);z-index:10;background:var(--p);border-radius:22px;box-shadow:0 0 0 1px #ebe5d8,0 12px 32px #0b1c3814;padding:14px 10px;display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none;transition:width .2s ease,box-shadow .2s}
- #side::-webkit-scrollbar{display:none}
+ #side{grid-column:1;grid-row:2/4;position:sticky;top:16px;align-self:start;margin:16px 0 16px 16px;width:68px;height:calc(100vh - 32px);z-index:10;background:var(--p);border-radius:22px;box-shadow:0 0 0 1px #ebe5d8,0 12px 32px #0b1c3814;padding:14px 10px;display:flex;flex-direction:column;overflow:hidden;transition:width .2s ease,box-shadow .2s}
+ #nav{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none}#nav>*{flex:none}#nav::-webkit-scrollbar{display:none}
  #side:hover,#side:has(:focus-visible){width:236px;box-shadow:0 0 0 1px #ebe5d8,0 20px 48px #0b1c3826}
  #side .brand{padding:0 4px 10px;gap:12px}.brand img{width:40px;height:40px;flex:none}
- #laci{display:flex;flex-direction:column;flex:1}
- #nav button{padding:0 14px;min-height:44px;white-space:nowrap}#nav button span:not(.nb),#side .brand .f,#akun label{opacity:0;transition:opacity .15s}
- #side:hover :is(#nav button span:not(.nb),.brand .f,#akun label),#side:has(:focus-visible) :is(#nav button span:not(.nb),.brand .f,#akun label){opacity:1;transition-delay:.06s}
- #nav .gk{height:1px;margin:10px 12px;background:#ebe5d8;font-size:0;color:transparent;overflow:hidden}
- #side:hover #nav .gk,#side:has(:focus-visible) #nav .gk{height:auto;background:none;font-size:12px;color:#5f687c;margin:14px 12px 4px;white-space:nowrap}
+ #laci{display:flex;flex-direction:column;flex:1;min-height:0}
+ #nav button,#keluar{padding:0 14px;min-height:40px;white-space:nowrap}#nav button span:not(.nb),#side .brand .f,#akun label,#keluar span{opacity:0;transition:opacity .15s}
+ #side:hover :is(#nav button span:not(.nb),.brand .f,#akun label,#keluar span),#side:has(:focus-visible) :is(#nav button span:not(.nb),.brand .f,#akun label,#keluar span){opacity:1;transition-delay:.06s}
+ #nav .gk{height:1px;margin:8px 12px;background:#ebe5d8;font-size:0;color:transparent;overflow:hidden}
+ #side:hover #nav .gk,#side:has(:focus-visible) #nav .gk{height:auto;background:none;font-size:11px;color:#5f687c;margin:10px 12px 2px;white-space:nowrap}
  #nav .nb{position:absolute;left:30px;top:4px;margin:0;font-size:11px;padding:0 6px;line-height:17px}
  #side:hover #nav .nb,#side:has(:focus-visible) #nav .nb{position:static;margin-left:auto;font-size:14px;padding:1px 8px}
- #akun{margin-top:auto;border:0;padding-top:12px;gap:6px}#akun label{white-space:nowrap}#side:not(:hover):not(:has(:focus-visible)) #akun label{height:0;overflow:hidden}
+ #akun{margin-top:0;flex:none;border-top:1px solid #ebe5d8;padding-top:10px;gap:4px}#akun label{display:grid;gap:6px;padding:4px 6px 2px;font-size:13px;color:var(--mu)}#akun label>select{margin:0;width:100%;min-width:190px;font-size:15px;color:var(--ink)}#side:not(:hover):not(:has(:focus-visible)) #akun label{height:0;overflow:hidden}
  #keluar{display:flex;align-items:center;gap:12px;padding:0 14px;border:0;background:none;color:var(--mu);font-weight:500;white-space:nowrap;text-align:left}#keluar:hover{background:#fbe9e5;color:var(--red)}#keluar svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
 @media(max-width:899px){
