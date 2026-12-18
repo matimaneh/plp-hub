@@ -126,3 +126,70 @@ test("siaran: hanya pemegang izin siaran mengganti adegan, token tidak bocor, la
   assert.ok(!semua.includes(g.SIAR.token)); assert.ok(!semua.includes(g.S.players[1].wa)); assert.ok(!semua.includes(g.S.squads[3].wa)); assert.ok(!semua.includes("Jl. Contoh"));
   for (const c of ["bid", "siar.atur", "kabar.simpan", "lelang.mulai"]) tolak(g, tay, c, { adegan: "jadwal", pid: 1 });
 });
+
+test("turnamen: daftar tim, seeding, lapor skor oleh kapten, disahkan admin, sampai juara", () => {
+  const g = dataBaru(false, now); rawat(g, now);
+  const adm = { ...K.turnamen, demo: false }, kap = (i) => ({ uid: `u${i}`, kunci: `k${i}`, nama: `Kapten ${i}`, peran: ["member"], pid: null, sid: null, demo: false, now });
+  const tm = { nama: "Piala Bapak", game: "ML", format: "se", sumber: "daftar", tgl: "2027-02-10", jam: "20:00", status: "terbit", kuota: 4, bo: { utama: 1, semifinal: 3, final: 3 } };
+  tolak(g, kap(1), "tm.simpan", tm); perintah["tm.simpan"](g, adm, tm); const t = g.TM[0];
+  assert.equal(g.B.events.find((e) => e.id === t.ev).nama, "Piala Bapak");
+  const roster = (i) => Array.from({ length: 6 }, (_, j) => ({ nick: `P${i}${j}`, gid: String(5000 + i * 10 + j), role: ["EXP", "Jungle", "Mid", "Gold Lane", "Roam", "EXP"][j], inti: j < 5 }));
+  const daftar = (i) => perintah["tm.daftar"](g, kap(i), { tm: t.id, nama: `Tim ${i}`, wa: "08001234567", roster: roster(i) });
+  assert.throws(() => daftar(1), Tolak, "pendaftaran belum dibuka");
+  perintah["tm.daftaratur"](g, adm, { tm: t.id, buka: true, batas: "", kuota: 4 });
+  for (const i of [1, 2, 3, 4, 5]) daftar(i);
+  assert.throws(() => daftar(1), Tolak, "satu kapten satu tim");
+  tolak(g, kap(9), "tm.daftar", { tm: t.id, nama: "Curang", wa: "08001234567", roster: roster(1) });
+  tolak(g, kap(9), "tm.daftar", { tm: t.id, nama: "Kurang", wa: "08001234567", roster: roster(9).slice(0, 4) });
+  for (const p of t.peserta.slice(0, 4)) perintah["tm.putus"](g, adm, { tm: t.id, pid: p.id, ya: true });
+  tolak(g, adm, "tm.putus", { tm: t.id, pid: 5, ya: true });
+  const lihat = JSON.stringify(BAGIAN.turnamen(g, kap(2))); assert.ok(!lihat.includes("5010"), "ID game tim lain tidak terlihat"); assert.ok(lihat.includes("5020"), "roster sendiri terlihat lengkap"); assert.equal((lihat.match(/08001234567/g) || []).length, 1, "WA tim lain tidak terlihat");
+  perintah["tm.seed"](g, adm, { tm: t.id, urut: [4, 3, 2, 1] }); perintah["tm.mulai"](g, adm, { tm: t.id });
+  assert.equal(t.status, "jalan"); assert.equal(t.laga.length, 3);
+  const L1 = t.laga.find((x) => x.babak === 1 && [x.a, x.b].includes(1)), lawan = L1.a === 1 ? L1.b : L1.a;
+  tolak(g, kap(lawan === 2 ? 3 : 2), "tm.lapor", { tm: t.id, laga: L1.id, skor: [2, 0] });
+  assert.equal(L1.bo, 3, "babak pertama dari 4 tim adalah semifinal");
+  tolak(g, kap(1), "tm.lapor", { tm: t.id, laga: L1.id, skor: [1, 1] });
+  perintah["tm.lapor"](g, kap(1), { tm: t.id, laga: L1.id, skor: L1.a === 1 ? [2, 0] : [0, 2] }); assert.equal(L1.status, "siap"); assert.ok(L1.lapor);
+  perintah["tm.sahkan"](g, adm, { tm: t.id, laga: L1.id, ya: true }); assert.equal(L1.pemenang, 1);
+  const L2 = t.laga.find((x) => x.babak === 1 && x !== L1); perintah["tm.lapor"](g, adm, { tm: t.id, laga: L2.id, skor: [2, 1] });
+  const F = t.laga.find((x) => x.babak === 2); assert.equal(F.bo, 3); assert.equal(F.status, "siap");
+  perintah["tm.lineup"](g, kap(1), { tm: t.id, laga: F.id, inti: [1, 2, 3, 4, 6] }); assert.deepEqual(F.lineup[1].cad, [5]);
+  tolak(g, kap(1), "tm.lineup", { tm: t.id, laga: F.id, inti: [1, 2, 3, 4] });
+  perintah["tm.lapor"](g, adm, { tm: t.id, laga: F.id, skor: F.a === 1 ? [2, 1] : [1, 2], mvp: "P10" }); assert.equal(t.status, "selesai");
+  perintah["tm.koreksi"](g, adm, { tm: t.id, laga: L1.id }); assert.equal(t.status, "jalan"); assert.equal(F.status, "menunggu");
+});
+
+test("turnamen squad Season 4: transfer memperbarui lineup tanpa bolong, arsip tetap", () => {
+  // hasil lelang contoh memakai benih acak; pilih benih tetap yang membuat semua squad lengkap
+  const k = { ...K.super, now }; let g;
+  for (let s = 1; s < 60; s++) { g = baru(); g.S.seed = s; A.fill(g.S); perintah["demo.bursa"](g, k, {}); if (g.S.squads.every((q) => A.owned(g.S, q.id, "inti").length === 5)) break; }
+  rawat(g, now);
+  perintah["tm.simpan"](g, K.turnamen, { nama: "Liga S4", game: "ML", format: "rr", sumber: "squad", tgl: "2027-02-06", jam: "19:30", status: "terbit" });
+  const t = g.TM.at(-1); perintah["tm.mulai"](g, K.turnamen, { tm: t.id });
+  const x = t.laga.find((z) => z.status === "siap"), q = x.a, P = BAGIAN.turnamen(g, K.turnamen).at(-1).peserta.find((p) => p.id === q);
+  const inti = P.roster.filter((r) => r.inti).map((r) => r.i); perintah["tm.lineup"](g, orang("pic", { sid: q, kunci: `s${q}` }), { tm: t.id, laga: x.id, inti });
+  // tukar pemain inti squad q dengan squad lain
+  const lain = g.S.squads.find((s) => s.id !== q && s.id !== x.b).id, keluar = inti[0], masuk = A.owned(g.S, lain, "inti").find((y) => A.pl(g.S, y.pid).role === A.pl(g.S, keluar).role)?.pid ?? A.owned(g.S, lain, "inti")[0].pid;
+  g.TR.list.push({ id: 999, from: q, to: lain, want: masuk, give: keluar, gold: 0, st: "admin", win: g.TR.win[0].id });
+  perintah["bursa.sahkan"](g, K.turnamen, { id: 999, ya: true });
+  assert.ok(x.lineup[q].inti.includes(masuk) && !x.lineup[q].inti.includes(keluar), "lineup pertandingan memakai pemain baru");
+  assert.equal(x.lineup[q].inti.length, 5);
+  tolak(g, orang("pic", { sid: q, kunci: `s${q}` }), "lineup.buka", { ev: t.ev, sid: q });
+});
+
+test("kabar: foto, tombol aksi, jadwal terbit, dan reaksi tanpa membocorkan siapa", () => {
+  const g = baru(), id = "0123abcd-0123-4567-89ab-0123456789ab";
+  tolak(g, K.member, "kabar.simpan", { jenis: "umum", judul: "x", isi: "y" });
+  tolak(g, K.turnamen, "kabar.simpan", { jenis: "umum", judul: "x", isi: "y", fotos: Array(7).fill(id) });
+  tolak(g, K.turnamen, "kabar.simpan", { jenis: "umum", judul: "x", isi: "y", aksi: { label: "Klik", url: "http://jahat.example" } });
+  perintah["kabar.simpan"](g, K.turnamen, { jenis: "umum", judul: "Nanti", isi: "Rahasia dulu", fotos: [id, id], aksi: { label: "Daftar", hal: "daftar" }, terbit: "2027-01-30T22:00" });
+  const x = g.KB.at(-1); assert.equal(x.terbit, Date.parse("2027-01-30T22:00:00+07:00"));
+  assert.ok(!BAGIAN.kabar(g, K.member).some((z) => z.id === x.id), "belum terbit"); assert.ok(BAGIAN.kabar(g, K.turnamen).some((z) => z.id === x.id), "admin melihat jadwal");
+  tolak(g, K.member, "kabar.reaksi", { id: x.id, e: "suka" });
+  const nanti = { ...K.member, now: x.terbit + 1 }; assert.ok(BAGIAN.kabar(g, nanti).some((z) => z.id === x.id));
+  perintah["kabar.reaksi"](g, nanti, { id: x.id, e: "api" }); perintah["kabar.reaksi"](g, { ...K.pic, now: x.terbit + 1 }, { id: x.id, e: "api" });
+  const v = BAGIAN.kabar(g, nanti).find((z) => z.id === x.id); assert.equal(v.reaksi.api, 2); assert.deepEqual(v.saya, ["api"]); assert.ok(!JSON.stringify(v).includes(K.pic.kunci));
+  perintah["kabar.reaksi"](g, nanti, { id: x.id, e: "api" }); assert.equal(BAGIAN.kabar(g, nanti).find((z) => z.id === x.id).reaksi.api, 1);
+  tolak(g, nanti, "kabar.reaksi", { id: x.id, e: "<b>" });
+});

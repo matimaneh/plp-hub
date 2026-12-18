@@ -40,6 +40,10 @@ with sync_playwright() as p:
             for hal in g.eval_on_selector_all('#nav button', 'a=>a.map(x=>x.dataset.p)'):
                 pilih(g, hal); assert g.locator('#main h1').count(), (q, hal); assert g.evaluate('document.documentElement.scrollWidth<=innerWidth'), (q, hal)
                 assert 'undefined' not in t(g) and 'NaN' not in t(g) and '[object' not in t(g), (q, hal)
+    # turnamen: anggota mendaftar MCGG, admin menerima, admin mengisi skor laga ML
+    peran(m, 'member', 'turnamen'); m.click('.kartu-tm:has-text("MCGG")'); m.click('[data-a=tmdaftar]'); m.fill('#tr-n0', 'Uji<b>'); m.fill('#tr-g0', '99001'); m.click('#tdf .go'); m.wait_for_function("document.querySelector('#main').innerText.includes('Menunggu persetujuan')")
+    peran(a, 'turnamen', 'turnamen'); a.click('.kartu-tm:has-text("MCGG")'); a.click('[data-a=tmtab][data-id=tim]'); a.locator('.tim', has_text='Uji<b>').locator('[data-a=tmputus]').first.click(); m.wait_for_function("document.querySelector('#main').innerText.includes('Seed 7')")
+    a.click('[data-a=tmtutup]'); a.click('.kartu-tm:has-text("Piala")'); a.click('.laga.st-siap >> nth=0'); a.fill('#tsa', '1'); a.fill('#tsb', '0'); a.click('#tskf .go'); a.wait_for_function("document.querySelectorAll('.laga.st-selesai').length===3")
     # caster
     peran(m, 'member', 'broadcast'); m.click('[data-a=cdaftar] >> nth=0'); m.fill('#ax', 'Uji'); m.click('#capf .go'); m.wait_for_function("document.querySelector('#main').innerText.includes('menunggu jawaban')")
     peran(a, 'caster'); a.wait_for_function("document.querySelector('#nav .nb').textContent==='5'"); pilih(a, 'broadcast'); a.wait_for_selector('#prev .tyg'); a.click('[data-a=btab][data-id=caster]'); a.click('[data-a=evsel] >> nth=0'); a.locator('.app', has_text='Uji').locator('[data-a=capp].go').click(); m.wait_for_function("document.querySelector('#main').innerText.includes('Kamu terpilih')")

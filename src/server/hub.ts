@@ -91,6 +91,9 @@ export class Hub extends DurableObject<Env> {
     if (S.status === "jalan") t = now + S.lot.left * 1000;
     if (S.status === "hasil") t = now + S.hasil.left * 1000;
     if (t && this.g.robot.on) t = Math.min(t, now + 400);
+    // kabar terjadwal: bangunkan server saat waktunya terbit supaya langsung tampil
+    const kb = (this.g.KB ?? []).map((x: Apa) => x.terbit).filter((x: number) => x > now).sort((a: number, b: number) => a - b)[0];
+    if (kb) t = t ? Math.min(t, kb) : kb;
     if (!t && this.g.demo) t = now + 3 * HARI;
     if (t) await this.ctx.storage.setAlarm(Math.max(t, now + 20));
   }
@@ -231,6 +234,7 @@ export class Hub extends DurableObject<Env> {
       if (S.status === "putusan" && !this.ctx.getWebSockets().some((w) => bisa(this.g, this.konteks((w.deserializeAttachment() as Simpanan).orang), "kendali"))) A.decide(S, "undi", "Admin simulasi");
       if (["siap", "selesai"].includes(S.status)) this.g.robot.on = false;
     } else this.maju(now);
+    if ((this.g.KB ?? []).some((x: Apa) => x.terbit && x.terbit <= now && x.terbit > now - 6e4)) this.kirimSemua(["kabar"]);
     if (S.v !== v || S.status !== st) { this.simpan(); this.kirimSemua(S.status === "selesai" || S.sales.length ? undefined : ["lelang", "log"]); }
     await this.jadwalkan();
   }

@@ -1,6 +1,6 @@
 // Halaman tayangan untuk OBS: tanpa menu, tanpa tombol, hanya mengikuti adegan yang dipilih caster.
 import { buatWajah } from "./wajah.js";
-import { detak, gambarAdegan } from "./adegan.js";
+import { detak, gambarAdegan, pasPas } from "./adegan.js";
 
 export function pasangTayang(wadah) {
   const q = new URLSearchParams(location.search), k = q.get("k") ?? "", ruang = q.get("ruang"), latihan = q.get("latihan");
@@ -15,7 +15,7 @@ export function pasangTayang(wadah) {
   wadah.innerHTML = `<div class="tyg-bingkai"><div id="tyg"></div></div><p id="tyg-pesan" hidden></p>`;
   if (q.get("latar") === "transparan") document.documentElement.classList.add("tyg-bening");
   const skala = () => { const z = Math.min(innerWidth / 1920, innerHeight / 1080); const b = wadah.querySelector(".tyg-bingkai"); b.style.transform = `scale(${z})`; b.style.left = `${(innerWidth - 1920 * z) / 2}px`; b.style.top = `${(innerHeight - 1080 * z) / 2}px`; };
-  const gambar = () => { if (!SIAR) return; const el = wadah.querySelector("#tyg"); el.innerHTML = gambarAdegan(x()); if (q.get("latar") === "transparan") el.firstElementChild.classList.add("bening"); detak(el, x()); };
+  const gambar = () => { if (!SIAR) return; const el = wadah.querySelector("#tyg"); el.innerHTML = gambarAdegan(x()); if (q.get("latar") === "transparan") el.firstElementChild.classList.add("bening"); detak(el, x()); pasPas(el); };
   const pesan = (t) => { const p = wadah.querySelector("#tyg-pesan"); p.hidden = !t; p.textContent = t; };
   const sambung = () => {
     if (tutup) return;
