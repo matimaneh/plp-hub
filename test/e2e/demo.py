@@ -50,9 +50,9 @@ with sync_playwright() as p:
     # event
     peran(a, 'turnamen', 'event'); a.click('[data-a=evform][data-id="0"]'); a.fill('#en', 'Laga Uji'); a.fill('#et', '2027-02-13'); a.click('#evf .go'); a.wait_for_function("document.querySelector('#main').innerText.includes('Laga Uji')"); m.wait_for_function("document.querySelector('#main').innerText.includes('Laga Uji')")
     # merch penuh
-    peran(m, 'member', 'merch'); m.click('[data-a=pesan][data-id="1"]'); m.select_option('#oz', 'L'); m.select_option('#op', 'Papua Selatan')
+    peran(m, 'member', 'merch'); m.click('[data-a=pesan][data-id="1"]'); m.select_option('#oo-size', 'L'); m.select_option('#oo-lengan', 'Pendek'); m.fill('#oo-nama', 'uji'); m.fill('#oo-nomor', '11'); m.select_option('#op', 'Papua Selatan')
     for k, v in dict(oq='2', on='Uji', oh='08001112222', oa='Jl Uji', okl='K', okc='K', okt='K').items(): m.fill('#' + k, v)
-    m.click('#pesf .go'); m.wait_for_function("document.querySelector('#main').innerText.includes('PLP-0007')")
+    m.click('#pesf .go'); m.wait_for_function("document.querySelector('#toast').textContent.includes('sudah dipakai')"); m.fill('#oo-nomor', '77'); m.click('#pesf .go'); m.wait_for_function("document.querySelector('#main').innerText.includes('PLP-0007')")
     peran(a, 'merch'); a.fill('[data-ongkir="7"] input', '55000'); a.click('[data-ongkir="7"] button'); m.wait_for_function("document.querySelector('#main').innerText.includes('Rp425.000')")
     m.set_input_files('#bk7', 'public/ikon-512.png'); m.wait_for_function("document.querySelector('#main').innerText.includes('sedang dicek')"); a.wait_for_selector('[data-a=lihat][data-id="7"]'); a.click('[data-a=lihat][data-id="7"]'); assert a.locator('.bukti').evaluate('i=>i.complete&&i.naturalWidth>0||new Promise(r=>{i.onload=()=>r(true);i.onerror=()=>r(false)})'); a.click('#dlg [data-a=tutup]')
     a.click('[data-a=olunas][data-id="7"]'); a.fill('[data-resi="7"] input', 'UJI1'); a.click('[data-resi="7"] button'); m.wait_for_function("document.querySelector('#main').innerText.includes('UJI1')")

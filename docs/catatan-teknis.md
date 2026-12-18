@@ -53,3 +53,8 @@
 - Skor: kapten melapor (boleh dengan screenshot), Admin Turnamen mengesahkan. Admin bisa mengisi langsung dan mengoreksi.
 - Lineup: saat turnamen squad dimulai, lineup squad dikunci; PIC mengganti pemain per pertandingan (`tm.lineup`) sampai batas menit sebelum laga. Setelah transfer disahkan, pemain baru langsung menempati slot pemain yang keluar di lineup event dan di pergantian per pertandingan yang belum dimainkan. Lineup event yang sudah selesai tidak diubah.
 - Kabar: sampai 6 foto, tombol aksi (link https atau halaman di aplikasi), jadwal terbit (server dibangunkan lewat alarm saat waktunya), reaksi lima jenis yang hanya dikirim sebagai jumlah.
+
+## Tahap 4 (18 Desember 2026)
+- Timnas: `TN.tamu` (anggota yang belum terdaftar di HUB), `TN.tim` (squad seleksi), `TN.riwayat` (perombakan roster, dicatat otomatis saat pemain masuk atau keluar). Pertandingan Timnas tetap event kategori Sparring Timnas; lawan bisa squad seleksi. Kabar jenis `timnas` tampil di halaman Timnas.
+- Merch: isian pesanan per produk (`produk.opsi`: pilihan dengan tambahan harga dan stok, teks, atau angka dengan pilihan tidak boleh kembar). Produk lama tanpa `opsi` diubah otomatis menjadi isian Size. Pesanan bisa diambil di event (ongkir 0, langsung menunggu pembayaran). Batas bayar otomatis (`bayarJam`) dan pre-order (`po.min`) diputuskan di `rawat`: lewat batas bayar batal, pre-order yang tidak mencapai kuota dibatalkan semua dan yang sudah bayar ditandai `refund`. Rekap Excel dibuat di browser dengan `write-excel-file`.
+- MCGG: halaman berisi turnamen MCGG dan leaderboard poin per musim dari semua turnamen Free For All.

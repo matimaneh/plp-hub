@@ -78,3 +78,6 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
   2. Leaderboard poin kumulatif per musim.
   3. Tim 4v4 (mode Alliance Battle di game): 8 pemain dibagi dua aliansi berisi 4; tiap pemain main papan sendiri; poin peringkat dijumlah per aliansi, total terbanyak menang. Laga 4v4 bisa dipakai di semua format bracket Event (SE/DE/Swiss/grup) dengan Best of per babak. Contoh referensi: turnamen TOC Malaysia memakai 4v4 Draft Pick, 16 tim, Double Elimination, BO1 dan Grand Final BO3.
 - Lapor skor: kapten melapor peringkat tiap pemain + screenshot, admin mengesahkan.
+
+## Status pengerjaan
+- 18 Desember 2026: semua butir di atas dikerjakan dan dipasang dalam empat tahap. Koreksi halaman Auction menunggu Reza mencoba di ruang latihan.

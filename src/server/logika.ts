@@ -109,6 +109,8 @@ const bersih = (g: Data, q: number, pid: number, now: number, alasan: string, ma
     y.inti = y.inti.map((i: number) => (i === pid ? masuk : i)).filter((i: Apa) => i != null); y.cad = y.cad.map((i: number) => (i === pid ? masuk : i)).filter((i: Apa) => i != null);
   }
 };
+/** catatan perombakan roster Timnas: siapa masuk, siapa keluar, kapan */
+const rombak = (g: Data, k: Konteks, jenis: string, nick: string, role: string, ket = "") => { g.TN.riwayat ??= []; g.TN.riwayat.unshift({ t: k.now, jenis, nick, role, ket, oleh: k.nama }); g.TN.riwayat.length = Math.min(g.TN.riwayat.length, 300); catat(g, k, `${nick} ${jenis === "masuk" ? "masuk" : "keluar dari"} Timnas`); };
 const turnamenJalan = (g: Data, e: number) => (g.TM ?? []).some((t: Apa) => t.ev === e && t.status === "jalan");
 export const jendela = (g: Data, now: number) => { const t = hariIni(now); return g.TR.win.find((w: Apa) => w.mulai <= t && t <= w.selesai); };
 const pakai = (g: Data, q: number, now: number) => { const w = jendela(g, now); return w ? g.TR.list.filter((t: Apa) => t.win === w.id && t.st === "sah" && (t.from === q || t.to === q)).length + g.TR.beli.filter((b: Apa) => b.win === w.id && b.sid === q).length : 0; };
@@ -123,6 +125,15 @@ export const ADEGAN = ["auction", "jadwal", "jeda", "laga", "bracket", "klasemen
 const siarBaru = () => ({ token: tokenBaru(), adegan: "jeda", jeda: { jenis: "mulai", judul: "", sub: "Pak Login Pak", sampai: 0, mvp: null }, tm: null, laga: null, v: 0 });
 export function rawat(g: Data, now: number) {
   g.SIAR ??= siarBaru(); g.TM ??= []; g.migrasi ??= [];
+  for (const p of g.M.produk) { if (!p.opsi) p.opsi = opsiLama(p); p.fotos ??= p.foto ? [p.foto] : []; }
+  for (const o of g.M.pesanan) { o.opsi ??= { size: o.size }; o.kirim ??= "kirim"; if (o.status === "bayar" && o.batasBayar && now > o.batasBayar) { o.status = "batal"; o.catatan = "Dibatalkan otomatis karena melewati batas bayar."; A.note(g.S, "Sistem", `Pesanan ${o.id} batal otomatis, lewat batas bayar`); } }
+  // pre-order: setelah batas, kuota tercapai atau semua pesanan dibatalkan dan dana dikembalikan
+  for (const p of g.M.produk) if (p.po && !p.po.diputus && p.batas && p.batas < hariIni(now)) {
+    const L = g.M.pesanan.filter((o: Apa) => o.pid === p.id && o.status !== "batal"), n = L.reduce((s: number, o: Apa) => s + o.qty, 0);
+    p.po.diputus = true; p.po.tercapai = n >= p.po.min;
+    if (!p.po.tercapai) for (const o of L) { o.refund = ["cek", "lunas"].includes(o.status); o.status = "batal"; o.catatan = `Kuota pre-order ${p.po.min} pcs tidak tercapai.${o.refund ? " Dana akan dikembalikan admin." : ""}`; }
+    A.note(g.S, "Sistem", `Pre-order ${p.nama} ${p.po.tercapai ? "tercapai" : "tidak tercapai, pesanan dibatalkan"}`);
+  }
   if (!g.migrasi.includes("izin-turnamen")) { if (g.acc.turnamen && !g.acc.turnamen.includes("turnamen")) g.acc.turnamen.push("turnamen"); g.migrasi.push("izin-turnamen"); }
   for (const e of g.B.events) if (e.auction && !e.daftar) e.daftar = daftarBaru(!!g.demo);
   const w = jendela(g, now);
@@ -161,6 +172,23 @@ export const cocokkan = (g: Data, x: Apa) => {
   if (x?.gid != null && /^\d+$/.test(String(x.gid))) { const p = g.S.players.find((z: Apa) => z.gid === String(x.gid) && ok(z)); return p ?? null; }
   return null;
 };
+
+/* merch: isian pesanan disusun per produk */
+const isiOpsi = (g: Data, p: Apa, v: Apa, qty: number, kecuali = 0) => {
+  const out: Apa = {};
+  for (const x of p.opsi ?? []) {
+    const nilai = v?.[x.id]; if ((nilai === undefined || nilai === null || nilai === "") && !x.wajib) continue;
+    if (x.jenis === "pilihan") { const c = x.pilihan.find((y: Apa) => y.nilai === nilai) ?? tolak(`Pilih ${x.label.toLowerCase()}.`);
+      if (c.stok != null) { const pakai = g.M.pesanan.filter((o: Apa) => o.pid === p.id && o.id !== kecuali && o.status !== "batal" && (o.opsi?.[x.id] ?? o.size) === c.nilai).reduce((s: number, o: Apa) => s + o.qty, 0); if (pakai + qty > c.stok) tolak(c.stok - pakai > 0 ? `${x.label} ${c.nilai} tinggal ${c.stok - pakai}.` : `${x.label} ${c.nilai} habis.`); }
+      out[x.id] = c.nilai; }
+    if (x.jenis === "teks") out[x.id] = teks(nilai, x.label, x.maks ?? 12).toUpperCase();
+    if (x.jenis === "angka") { const n = typeof nilai === "number" ? nilai : /^\d{1,3}$/.test(String(nilai)) ? Number(nilai) : tolak(`${x.label} harus angka.`); out[x.id] = String(angka(n, x.label, x.min ?? 0, x.max ?? 99));
+      if (x.unik && g.M.pesanan.some((o: Apa) => o.pid === p.id && o.id !== kecuali && o.status !== "batal" && o.opsi?.[x.id] === out[x.id])) tolak(`${x.label} ${out[x.id]} sudah dipakai pemesan lain. Pilih angka lain.`); }
+  }
+  return out;
+};
+const hargaSatuan = (p: Apa, pil: Apa) => p.harga + (p.opsi ?? []).filter((x: Apa) => x.jenis === "pilihan").reduce((s: number, x: Apa) => s + (x.pilihan.find((y: Apa) => y.nilai === pil[x.id])?.tambah ?? 0), 0);
+const opsiLama = (p: Apa) => [{ id: "size", label: "Size", jenis: "pilihan", wajib: true, pilihan: (p.size?.length ? p.size : ["All size"]).map((v: string) => ({ nilai: v, tambah: 0, stok: null })) }];
 
 /* lineup */
 const roster = (g: Data, k: Konteks, a: Apa) => {
@@ -343,23 +371,47 @@ export const perintah: Record<string, P> = {
   /* merch */
   "merch.pesan": (g, k, a) => {
     const p = g.M.produk.find((x: Apa) => x.id === a.pid); if (!p || p.status !== "buka" || (p.batas && p.batas < hariIni(k.now))) tolak("Pemesanan produk ini sudah ditutup.");
-    const o = { id: g.M.n + 1, key: k.kunci, pid: p.id, harga: p.harga, size: pilih(a.size, "Size", p.size), qty: angka(a.qty, "Jumlah", 1, 20), nama: teks(a.nama, "Nama lengkap", 80), alamat: teks(a.alamat, "Alamat", 160), kel: teks(a.kel, "Kelurahan", 80), kec: teks(a.kec, "Kecamatan", 80), kota: teks(a.kota, "Kota", 80), prov: pilih(a.prov, "Provinsi", PROVINSI), hp: telp(a.hp), ket: teks(a.ket ?? "", "Keterangan", 160, 0), status: "ongkir", ongkir: null, bukti: null, resi: "", catatan: "" };
-    g.M.n++; g.M.pesanan.push(o); catat(g, k, `Pesanan baru PLP-${String(o.id).padStart(4, "0")}`); return "Pesanan terkirim. Tunggu admin mengisi ongkir.";
+    const qty = angka(a.qty, "Jumlah", 1, 20), pil = isiOpsi(g, p, a.opsi, qty), cara = pilih(a.kirim ?? "kirim", "Pengiriman", p.ambil ? ["kirim", "ambil"] : ["kirim"]);
+    const alamat = cara === "kirim" ? { alamat: teks(a.alamat, "Alamat", 160), kel: teks(a.kel, "Kelurahan", 80), kec: teks(a.kec, "Kecamatan", 80), kota: teks(a.kota, "Kota", 80), prov: pilih(a.prov, "Provinsi", PROVINSI) } : { alamat: "", kel: "", kec: "", kota: "", prov: "" };
+    const o: Apa = { id: g.M.n + 1, key: k.kunci, pid: p.id, harga: hargaSatuan(p, pil), opsi: pil, size: pil.size ?? "", qty, nama: teks(a.nama, "Nama lengkap", 80), ...alamat, hp: telp(a.hp), ket: teks(a.ket ?? "", "Keterangan", 160, 0), kirim: cara, status: "ongkir", ongkir: null, bukti: null, resi: "", catatan: "", t: k.now };
+    if (cara === "ambil") { o.ongkir = 0; o.status = "bayar"; o.batasBayar = k.now + (p.bayarJam ?? 48) * 36e5; }
+    g.M.n++; g.M.pesanan.push(o); catat(g, k, `Pesanan baru PLP-${String(o.id).padStart(4, "0")}`); return cara === "ambil" ? "Pesanan terkirim. Silakan transfer, barang diambil saat event." : "Pesanan terkirim. Tunggu admin mengisi ongkir.";
+  },
+  "merch.ubah": (g, k, a) => {
+    const o = g.M.pesanan.find((x: Apa) => x.id === a.id), p = o && g.M.produk.find((x: Apa) => x.id === o.pid);
+    if (!o || o.key !== k.kunci || ["kirim", "batal"].includes(o.status)) tolak("Pesanan ini tidak bisa diubah."); if (p.batas && p.batas < hariIni(k.now)) tolak("Batas pengubahan pesanan sudah lewat.");
+    const baru = { ...o.opsi }; for (const x of p.opsi.filter((z: Apa) => z.jenis !== "pilihan")) if (a.opsi?.[x.id] !== undefined) baru[x.id] = a.opsi[x.id];
+    o.opsi = isiOpsi(g, p, baru, o.qty, o.id); catat(g, k, `Pesanan ${o.id} diubah`); return "Pesanan diperbarui.";
   },
   "merch.batal": (g, k, a) => { const o = g.M.pesanan.find((x: Apa) => x.id === a.id); if (!o || !["ongkir", "bayar"].includes(o.status) || (o.key !== k.kunci && !bisa(g, k, "merch"))) tolak("Pesanan ini tidak bisa dibatalkan."); o.status = "batal"; o.catatan = ""; catat(g, k, `Pesanan ${o.id} dibatalkan`); return "Pesanan dibatalkan."; },
   "merch.bukti": (g, k, a) => { const o = g.M.pesanan.find((x: Apa) => x.id === a.id); if (!o || o.key !== k.kunci || o.status !== "bayar") tolak("Pesanan ini tidak menunggu pembayaran."); o.bukti = berkas(a.file) ?? tolak("Bukti transfer wajib diunggah."); o.status = "cek"; o.catatan = ""; return "Bukti terkirim, menunggu dicek admin."; },
   "merch.proses": (g, k, a) => {
     wajib(g, k, "merch"); const o = g.M.pesanan.find((x: Apa) => x.id === a.id) ?? tolak("Pesanan tidak ditemukan."), c = pilih(a.aksi, "Tindakan", ["ongkir", "lunas", "ulang", "resi"]);
-    if (c === "ongkir") { if (!["ongkir", "bayar"].includes(o.status)) tolak("Ongkir pesanan ini sudah tidak bisa diubah."); o.ongkir = angka(a.ongkir, "Ongkir", 0, 5e6); o.status = "bayar"; }
+    if (c === "ongkir") { if (!["ongkir", "bayar"].includes(o.status)) tolak("Ongkir pesanan ini sudah tidak bisa diubah."); o.ongkir = angka(a.ongkir, "Ongkir", 0, 5e6); if (o.status === "ongkir") o.batasBayar = k.now + ((g.M.produk.find((x: Apa) => x.id === o.pid)?.bayarJam ?? 48) * 36e5); o.status = "bayar"; }
     else if (c === "resi") { if (o.status !== "lunas") tolak("Pesanan ini belum lunas."); o.resi = teks(a.resi, "Nomor resi", 30); o.status = "kirim"; }
     else { if (o.status !== "cek") tolak("Pesanan ini tidak menunggu pengecekan."); o.status = c === "lunas" ? "lunas" : "bayar"; o.catatan = c === "ulang" ? "Bukti transfer belum sesuai. Silakan unggah ulang." : ""; if (c === "ulang") o.bukti = null; }
     catat(g, k, `Pesanan ${o.id}: ${{ ongkir: "ongkir diisi", lunas: "pembayaran diterima", ulang: "bukti diminta ulang", resi: "dikirim" }[c]}`); return "Pesanan diperbarui.";
   },
   "merch.rek": (g, k, a) => { wajib(g, k, "merch"); g.M.rek = { bank: teks(a.bank, "Bank", 30), no: teks(a.no, "Nomor rekening", 30), an: teks(a.an, "Atas nama", 40) }; catat(g, k, "Rekening pembayaran diubah"); return "Rekening disimpan."; },
   "merch.produk": (g, k, a) => {
-    wajib(g, k, "merch"); const size = Array.isArray(a.size) ? [...new Set(a.size.map((x: Apa) => teks(x, "Size", 12)))] : []; if (!size.length || size.length > 12) tolak("Isi 1 sampai 12 size.");
-    const o: Apa = { nama: teks(a.nama, "Nama produk", 40), harga: angka(a.harga, "Harga", 1000, 1e8), status: pilih(a.status, "Status", ["draf", "segera", "buka", "tutup"]), batas: tanggal(a.batas, "Batas pemesanan", true), info: teks(a.info ?? "", "Keterangan", 120, 0), size }, f = berkas(a.foto), p = g.M.produk.find((x: Apa) => x.id === a.id); if (f) o.foto = f;
-    if (p) Object.assign(p, o); else g.M.produk.unshift({ id: id(g), bentuk: "kaos", warna: "#17345f", foto: null, ...o }); catat(g, k, `Produk ${o.nama} disimpan`); return "Produk disimpan.";
+    wajib(g, k, "merch"); const L = Array.isArray(a.opsi) ? a.opsi : []; if (L.length > 6) tolak("Maksimal 6 isian per produk.");
+    const opsi = L.map((x: Apa, i: number) => {
+      const jenis = pilih(x?.jenis, "Jenis isian", ["pilihan", "teks", "angka"]), o: Apa = { id: x?.id && /^[a-z0-9]{1,12}$/.test(x.id) ? x.id : `o${i + 1}`, label: teks(x?.label, "Nama isian", 24), jenis, wajib: x?.wajib !== false };
+      if (jenis === "pilihan") { const P = Array.isArray(x.pilihan) ? x.pilihan : []; if (!P.length || P.length > 30) tolak(`${o.label}: isi 1 sampai 30 pilihan.`);
+        o.pilihan = P.map((y: Apa) => ({ nilai: teks(y?.nilai, "Pilihan", 20), tambah: y?.tambah ? angka(y.tambah, "Tambahan harga", 0, 1e7) : 0, stok: y?.stok === null || y?.stok === undefined || y?.stok === "" ? null : angka(y.stok, "Stok", 0, 1e5) }));
+        if (new Set(o.pilihan.map((y: Apa) => y.nilai.toLowerCase())).size !== o.pilihan.length) tolak(`${o.label}: ada pilihan ganda.`); }
+      if (jenis === "angka") { o.min = angka(x.min ?? 0, "Angka terkecil", 0, 999); o.max = angka(x.max ?? 99, "Angka terbesar", o.min, 999); o.unik = x.unik === true; }
+      if (jenis === "teks") o.maks = angka(x.maks ?? 12, "Panjang teks", 1, 30);
+      return o;
+    });
+    if (new Set(opsi.map((x: Apa) => x.id)).size !== opsi.length) tolak("Isian ganda.");
+    const fotos = Array.isArray(a.fotos) ? a.fotos.map(berkas).filter(Boolean) : []; if (fotos.length > 6) tolak("Maksimal 6 foto produk.");
+    const o: Apa = { nama: teks(a.nama, "Nama produk", 40), harga: angka(a.harga, "Harga", 1000, 1e8), status: pilih(a.status, "Status", ["draf", "segera", "buka", "tutup"]), batas: tanggal(a.batas, "Batas pemesanan", true), info: teks(a.info ?? "", "Keterangan", 200, 0),
+      opsi, tabel: teks(a.tabel ?? "", "Tabel ukuran", 600, 0), po: a.po ? { min: angka(a.po, "Kuota minimal pre-order", 1, 10000) } : null, ambil: a.ambil === true, ambilInfo: teks(a.ambilInfo ?? "", "Info pengambilan", 120, 0), bayarJam: angka(a.bayarJam ?? 48, "Batas bayar (jam)", 1, 336) };
+    if (o.po && !o.batas) tolak("Pre-order wajib punya batas pemesanan.");
+    o.size = opsi.find((x: Apa) => x.jenis === "pilihan")?.pilihan.map((y: Apa) => y.nilai) ?? ["All size"];
+    const p = g.M.produk.find((x: Apa) => x.id === a.id); if (fotos.length) { o.fotos = fotos; o.foto = fotos[0]; } else if (a.fotos !== undefined && p && a.hapusFoto) { o.fotos = []; o.foto = null; }
+    if (p) { if (p.po?.diputus) o.po = p.po; Object.assign(p, o); } else g.M.produk.unshift({ id: id(g), bentuk: "kaos", warna: "#17345f", foto: null, fotos: [], ...o }); catat(g, k, `Produk ${o.nama} disimpan`); return "Produk disimpan.";
   },
 
   /* lineup dan scouting */
@@ -421,10 +473,25 @@ export const perintah: Record<string, P> = {
   },
 
   /* timnas */
+  "timnas.tamu": (g, k, a) => {
+    wajib(g, k, "timnas"); g.TN.tamu ??= [];
+    if (a.hapus) { const x = g.TN.tamu.find((z: Apa) => z.id === a.hapus) ?? tolak("Pemain tidak ditemukan."); g.TN.tamu = g.TN.tamu.filter((z: Apa) => z !== x); rombak(g, k, "keluar", x.nick, x.role); return `${x.nick} keluar dari Timnas.`; }
+    const o = { nick: teks(a.nick, "Nickname", 18), role: pilih(a.role, "Role", ROLES), kapten: a.kapten === true }, x = a.id ? g.TN.tamu.find((z: Apa) => z.id === a.id) ?? tolak("Pemain tidak ditemukan.") : null;
+    if (o.kapten) { for (const z of g.TN.skuad) z.kapten = false; for (const z of g.TN.tamu) z.kapten = false; }
+    if (x) Object.assign(x, o); else { g.TN.tamu.push({ id: id(g), ...o }); rombak(g, k, "masuk", o.nick, o.role); } return "Timnas diperbarui.";
+  },
+  "timnas.tim": (g, k, a) => {
+    wajib(g, k, "timnas"); g.TN.tim ??= [];
+    if (a.hapus) { g.TN.tim = g.TN.tim.filter((z: Apa) => z.id !== a.hapus); return "Squad seleksi dihapus."; }
+    const L = Array.isArray(a.anggota) ? a.anggota : tolak("Anggota tidak valid."); if (L.length < 1 || L.length > 10) tolak("Isi 1 sampai 10 anggota.");
+    const o = { nama: teks(a.nama, "Nama squad seleksi", 30), info: teks(a.info ?? "", "Keterangan", 140, 0), logo: berkas(a.logo), anggota: L.map((x: Apa) => ({ nick: teks(x?.nick, "Nickname", 18), role: x?.role ? pilih(x.role, "Role", ROLES) : "", pid: x?.pid ? pl(g, x.pid).id : null })) };
+    const x = a.id ? g.TN.tim.find((z: Apa) => z.id === a.id) ?? tolak("Squad seleksi tidak ditemukan.") : null;
+    if (x) { if (!a.logo) delete (o as Apa).logo; Object.assign(x, o); } else g.TN.tim.push({ id: id(g), ...o }); catat(g, k, `Squad seleksi ${o.nama} disimpan`); return "Squad seleksi disimpan.";
+  },
   "timnas.pemain": (g, k, a) => {
     wajib(g, k, "timnas"); const p = pl(g, a.pid), x = g.TN.skuad.find((z: Apa) => z.pid === p.id);
-    if (a.keluar) { g.TN.skuad = g.TN.skuad.filter((z: Apa) => z.pid !== p.id); bersih(g, TIM, p.id, k.now, "keluar dari Timnas"); catat(g, k, `${p.nick} keluar dari Timnas`); return `${p.nick} keluar dari Timnas.`; }
-    const role = pilih(a.role, "Role", ROLES); if (x) { x.role = role; if (a.kapten) for (const z of g.TN.skuad) z.kapten = false; x.kapten = a.kapten === true; } else { if (a.baru !== true) tolak("Pemain ini tidak ada di Timnas."); if (!["disetujui", "bursa"].includes(p.status)) tolak("Pemain ini belum disetujui."); g.TN.skuad.push({ pid: p.id, role, kapten: false }); catat(g, k, `${p.nick} masuk Timnas`); } return "Timnas diperbarui.";
+    if (a.keluar) { g.TN.skuad = g.TN.skuad.filter((z: Apa) => z.pid !== p.id); bersih(g, TIM, p.id, k.now, "keluar dari Timnas"); rombak(g, k, "keluar", p.nick, x?.role ?? p.role); return `${p.nick} keluar dari Timnas.`; }
+    const role = pilih(a.role, "Role", ROLES); if (x) { x.role = role; if (a.kapten) for (const z of g.TN.skuad) z.kapten = false; x.kapten = a.kapten === true; } else { if (a.baru !== true) tolak("Pemain ini tidak ada di Timnas."); if (!["disetujui", "bursa"].includes(p.status)) tolak("Pemain ini belum disetujui."); g.TN.skuad.push({ pid: p.id, role, kapten: false }); rombak(g, k, "masuk", p.nick, role); } return "Timnas diperbarui.";
   },
   "timnas.sparring": (g, k, a) => {
     wajib(g, k, "timnas"); const e = a.id ? evWajib(g, a.id) : null; if (e && e.kat !== "Sparring Timnas") tolak("Event ini bukan sparring Timnas."); const lawan = teks(a.lawan, "Lawan", 40), st = pilih(a.status, "Status", ["draf", "terbit", "selesai"]);
@@ -433,7 +500,7 @@ export const perintah: Record<string, P> = {
   },
   "timnas.seleksi": (g, k, a) => { wajib(g, k, "timnas"); const o = { judul: teks(a.judul, "Judul", 50), role: pilih(a.role, "Role", ["Semua role", ...ROLES]), tgl: tanggal(a.tgl, "Batas pendaftaran"), status: pilih(a.status, "Status", ["draf", "buka", "tutup"]), info: teks(a.info, "Keterangan", 200) }, x = g.TN.seleksi.find((z: Apa) => z.id === a.id); if (x) Object.assign(x, o); else g.TN.seleksi.unshift({ id: id(g), ...o }); catat(g, k, `Info seleksi ${o.judul} disimpan`); return "Info seleksi disimpan."; },
   "timnas.daftar": (g, k, a) => { const x = g.TN.seleksi.find((z: Apa) => z.id === a.id); if (k.pid == null || !["disetujui", "bursa"].includes(A.pl(g.S, k.pid)?.status)) tolak("Daftar dan disetujui sebagai pemain dulu."); if (!x || x.status !== "buka" || x.tgl < hariIni(k.now)) tolak("Seleksi ini sudah ditutup."); if (g.TN.skuad.some((z: Apa) => z.pid === k.pid)) tolak("Kamu sudah di Timnas."); if (g.TN.daftar.some((d: Apa) => d.sel === x.id && d.pid === k.pid)) tolak("Kamu sudah mendaftar."); g.TN.daftar.push({ id: id(g), sel: x.id, pid: k.pid, alasan: teks(a.alasan, "Alasan", 160), status: "menunggu" }); return "Pendaftaran terkirim."; },
-  "timnas.nilai": (g, k, a) => { wajib(g, k, "timnas"); const d = g.TN.daftar.find((z: Apa) => z.id === a.id) ?? tolak("Pendaftar tidak ditemukan."), p = pl(g, d.pid), x = g.TN.seleksi.find((z: Apa) => z.id === d.sel); d.status = pilih(a.st, "Hasil", ["lolos", "belum"]); if (d.status === "lolos" && !g.TN.skuad.some((z: Apa) => z.pid === p.id)) g.TN.skuad.push({ pid: p.id, role: ROLES.includes(x?.role) ? x.role : p.role, kapten: false }); catat(g, k, `Seleksi Timnas ${p.nick}: ${d.status === "lolos" ? "terpilih" : "belum lolos"}`); return d.status === "lolos" ? `${p.nick} masuk Timnas PLP.` : "Hasil seleksi disimpan."; },
+  "timnas.nilai": (g, k, a) => { wajib(g, k, "timnas"); const d = g.TN.daftar.find((z: Apa) => z.id === a.id) ?? tolak("Pendaftar tidak ditemukan."), p = pl(g, d.pid), x = g.TN.seleksi.find((z: Apa) => z.id === d.sel); d.status = pilih(a.st, "Hasil", ["lolos", "belum"]); if (d.status === "lolos" && !g.TN.skuad.some((z: Apa) => z.pid === p.id)) { const role = ROLES.includes(x?.role) ? x.role : p.role; g.TN.skuad.push({ pid: p.id, role, kapten: false }); rombak(g, k, "masuk", p.nick, role, "lolos seleksi"); } catat(g, k, `Seleksi Timnas ${p.nick}: ${d.status === "lolos" ? "terpilih" : "belum lolos"}`); return d.status === "lolos" ? `${p.nick} masuk Timnas PLP.` : "Hasil seleksi disimpan."; },
 
   /* kabar */
   "kabar.simpan": (g, k, a) => {
@@ -670,10 +737,10 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
     const c = bisa(g, k, "caster"), org = c || ["event", "timnas"].some((i) => bisa(g, k, i)), events = g.B.events.filter((e: Apa) => e.status !== "draf" || org), ids = new Set(events.map((e: Apa) => e.id));
     return { events, tpl: c ? g.B.tpl : "", apps: g.B.apps.filter((a: Apa) => ids.has(a.ev) && (c || a.status === "diterima" || a.key === k.kunci)).map((a: Apa) => ({ ...(c || a.key === k.kunci ? a : buang(a, "wa", "gid", "server", "exp")), key: a.key === k.kunci ? k.kunci : c ? a.key : "" })) };
   },
-  merch: (g, k) => { const m = bisa(g, k, "merch"), my = g.M.pesanan.filter((o: Apa) => o.key === k.kunci); return { produk: g.M.produk.filter((p: Apa) => m || p.status !== "draf" || my.some((o: Apa) => o.pid === p.id)), pesanan: m ? g.M.pesanan.map((o: Apa) => ({ ...o, key: o.key === k.kunci ? k.kunci : "" })) : my, rek: m || my.some((o: Apa) => o.status === "bayar") ? g.M.rek : { bank: "", no: "", an: "" } }; },
+  merch: (g, k) => { const m = bisa(g, k, "merch"), my = g.M.pesanan.filter((o: Apa) => o.key === k.kunci); return { pakai: Object.fromEntries(g.M.produk.map((p: Apa) => [p.id, { qty: g.M.pesanan.filter((o: Apa) => o.pid === p.id && o.status !== "batal").reduce((s: number, o: Apa) => s + o.qty, 0), nilai: Object.fromEntries((p.opsi ?? []).map((x: Apa) => [x.id, Object.entries(g.M.pesanan.filter((o: Apa) => o.pid === p.id && o.status !== "batal").reduce((acc: Apa, o: Apa) => { const v = o.opsi?.[x.id]; if (v != null) acc[v] = (acc[v] ?? 0) + o.qty; return acc; }, {})).filter(() => x.jenis === "pilihan" || x.unik)]).filter(([, v]: Apa) => v.length)) }])), produk: g.M.produk.filter((p: Apa) => m || p.status !== "draf" || my.some((o: Apa) => o.pid === p.id)), pesanan: m ? g.M.pesanan.map((o: Apa) => ({ ...o, key: o.key === k.kunci ? k.kunci : "" })) : my, rek: m || my.some((o: Apa) => o.status === "bayar") ? g.M.rek : { bank: "", no: "", an: "" } }; },
   lineup: (g, k) => { const r = bisa(g, k, "roster"), p = k.peran.includes("pic"); return { R: Object.fromEntries(Object.entries(g.R).filter(([kk, x]: Apa) => r || x.st === "final" || (p && Number(kk.split(":")[1]) === k.sid)).map(([kk, x]: Apa) => [kk, r || Number(kk.split(":")[1]) === k.sid ? x : { ...x, h: [] }])), AV: r || p ? g.AV : {}, NOTE: r ? g.NOTE : p ? g.NOTE.filter((n: Apa) => n.sid === k.sid) : [] }; },
   bursa: (g, k) => { const t = bisa(g, k, "transfer"), q = k.peran.includes("pic") ? k.sid : null; return { ...g.TR, list: g.TR.list.filter((x: Apa) => t || x.st === "sah" || (q != null && (x.from === q || x.to === q))), bid: g.TR.bid.map((b: Apa) => t || b.sid === q ? b : { pid: b.pid, sid: 0 }), demoPic: g.demoPic }; },
-  timnas: (g, k) => { const t = bisa(g, k, "timnas"); return { skuad: g.TN.skuad, seleksi: g.TN.seleksi.filter((x: Apa) => t || x.status !== "draf"), daftar: g.TN.daftar.filter((d: Apa) => t || (k.pid != null && d.pid === k.pid)) }; },
+  timnas: (g, k) => { const t = bisa(g, k, "timnas"); return { tamu: g.TN.tamu ?? [], tim: g.TN.tim ?? [], riwayat: (g.TN.riwayat ?? []).map((x: Apa) => buang(x, "oleh")), skuad: g.TN.skuad, seleksi: g.TN.seleksi.filter((x: Apa) => t || x.status !== "draf"), daftar: g.TN.daftar.filter((d: Apa) => t || (k.pid != null && d.pid === k.pid)) }; },
   kabar: (g, k) => g.KB.filter((x: Apa) => bisa(g, k, "umum") || ((!x.sampai || x.sampai >= hariIni(k.now)) && (!x.terbit || x.terbit <= k.now))).map((x: Apa) => ({ ...x, reaksi: Object.fromEntries(REAKSI.map((e) => [e, x.reaksi?.[e]?.length ?? 0])), saya: REAKSI.filter((e) => x.reaksi?.[e]?.includes(k.kunci)) })),
   umum: (g, k) => ({ latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid })) : [] }),
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),

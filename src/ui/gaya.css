@@ -116,3 +116,7 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .tombol-aksi{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--au);color:#1c1204;font-weight:700;text-decoration:none}
 .galeri{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}.galeri img{width:100%;border-radius:10px;display:block}
 @media(max-width:480px){.kb-foto{width:96px;min-height:96px}}
+.tag.tag-keluar{border-color:var(--red);color:#a32a15;background:#fbe9e5}
+.ops-baris{border:1px solid #e8e1d3;border-radius:12px;padding:12px;margin-bottom:10px;background:#fffdf9}
+.po{display:grid;gap:4px}.po i{height:8px;border-radius:4px;background:#ece6da;overflow:hidden}.po u{display:block;height:100%;background:var(--au)}
+.tabel-ukuran{white-space:pre-wrap;font:15px/1.6 "DM Sans",sans-serif;margin:0;padding:10px 12px;background:var(--p2);border-radius:10px}.prod-foto{width:100%;aspect-ratio:4/3;min-height:0}

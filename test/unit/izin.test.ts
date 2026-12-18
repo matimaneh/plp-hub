@@ -193,3 +193,25 @@ test("kabar: foto, tombol aksi, jadwal terbit, dan reaksi tanpa membocorkan siap
   perintah["kabar.reaksi"](g, nanti, { id: x.id, e: "api" }); assert.equal(BAGIAN.kabar(g, nanti).find((z) => z.id === x.id).reaksi.api, 1);
   tolak(g, nanti, "kabar.reaksi", { id: x.id, e: "<b>" });
 });
+
+test("merch: isian per produk, nomor punggung unik, stok, ambil di event, batas bayar, dan pre-order", () => {
+  const g = baru(); rawat(g, now); const M = K.merch;
+  const jersey = { nama: "Jersey Uji", harga: 150000, status: "buka", batas: "2027-02-01", opsi: [
+    { id: "size", label: "Ukuran", jenis: "pilihan", pilihan: [{ nilai: "L", stok: 2 }, { nilai: "XL", tambah: 10000 }] },
+    { id: "lengan", label: "Lengan", jenis: "pilihan", pilihan: [{ nilai: "Pendek" }, { nilai: "Panjang", tambah: 15000 }] },
+    { id: "nama", label: "Nama punggung", jenis: "teks", maks: 12 }, { id: "nomor", label: "Nomor punggung", jenis: "angka", min: 0, max: 99, unik: true }], ambil: true, bayarJam: 24 };
+  tolak(g, K.member, "merch.produk", jersey); perintah["merch.produk"](g, M, jersey); const p = g.M.produk[0];
+  const pesan = (k, x = {}) => perintah["merch.pesan"](g, k, { pid: p.id, qty: 1, nama: "Uji", hp: "08001234567", kirim: "ambil", opsi: { size: "XL", lengan: "Panjang", nama: "budi", nomor: 7 }, ...x });
+  pesan(K.member); const o = g.M.pesanan.at(-1); assert.equal(o.harga, 175000); assert.equal(o.opsi.nama, "BUDI"); assert.equal(o.status, "bayar"); assert.equal(o.ongkir, 0);
+  assert.throws(() => pesan(K.pic), Tolak, "nomor 7 sudah dipakai");
+  assert.throws(() => pesan(K.pic, { opsi: { size: "S", lengan: "Pendek", nama: "x", nomor: 8 } }), Tolak, "pilihan tidak ada");
+  pesan(K.pic, { opsi: { size: "L", lengan: "Pendek", nama: "x", nomor: 8 }, qty: 2 });
+  assert.throws(() => pesan(K.caster, { opsi: { size: "L", lengan: "Pendek", nama: "y", nomor: 9 } }), Tolak, "stok L habis");
+  tolak(g, K.pic, "merch.ubah", { id: o.id, opsi: { nomor: 1 } }); perintah["merch.ubah"](g, K.member, { id: o.id, opsi: { nomor: 10 } }); assert.equal(o.opsi.nomor, "10");
+  rawat(g, now + 25 * 36e5); assert.equal(o.status, "batal", "lewat batas bayar 24 jam");
+  // pre-order tidak tercapai: pesanan dibatalkan, yang sudah bayar ditandai dikembalikan
+  perintah["merch.produk"](g, M, { nama: "Topi PO", harga: 90000, status: "buka", batas: "2027-01-31", opsi: [], po: 10 }); const t = g.M.produk[0];
+  perintah["merch.pesan"](g, K.member, { pid: t.id, qty: 2, nama: "Uji", hp: "08001234567", alamat: "Jl", kel: "a", kec: "b", kota: "c", prov: "Bali", opsi: {} });
+  const q = g.M.pesanan.at(-1); q.status = "lunas"; rawat(g, Date.parse("2027-02-02T05:00:00Z")); assert.equal(q.status, "batal"); assert.equal(q.refund, true); assert.equal(t.po.tercapai, false);
+  assert.ok(!JSON.stringify(BAGIAN.merch(g, K.caster)).includes("Jl"), "alamat pemesan lain tidak terlihat");
+});

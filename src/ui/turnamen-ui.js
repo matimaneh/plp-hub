@@ -84,7 +84,7 @@ export function buatTurnamenUI(c) {
     for (const t of semua.filter((t) => t.musim === musim)) for (const x of t.laga) {
       if (x.mvp) mvp[x.mvp] = (mvp[x.mvp] ?? 0) + 1;
       if (x.ffa || x.status !== "selesai") continue;
-      for (const [i, j, s, k] of [[x.a, x.b, x.skor[0], x.skor[1]], [x.b, x.a, x.skor[1], x.skor[0]]]) { const n = ps(t, i)?.nama; if (!n) continue; const r = (row[n] ??= { n, main: 0, m: 0, k: 0, gm: 0, gk: 0 }); r.main++; r.gm += s; r.gk += k; if (x.pemenang === i) r.m++; else r.k++; }
+      for (const [i, s, k] of [[x.a, x.skor[0], x.skor[1]], [x.b, x.skor[1], x.skor[0]]]) { const n = ps(t, i)?.nama; if (!n) continue; const r = (row[n] ??= { n, main: 0, m: 0, k: 0, gm: 0, gk: 0 }); r.main++; r.gm += s; r.gk += k; if (x.pemenang === i) r.m++; else r.k++; }
     }
     const R = Object.values(row).sort((a, b) => b.m - a.m || (b.gm - b.gk) - (a.gm - a.gk)), V = Object.entries(mvp).sort((a, b) => b[1] - a[1]).slice(0, 10);
     return `<section style="margin-top:28px"><div class="row" style="margin-bottom:12px"><h2 style="margin-right:auto">Statistik musim</h2>${M.length > 1 ? `<select id="tm-musim" style="width:auto" aria-label="Musim">${opsi(M, musim)}</select>` : `<span class="tag">${h(musim)}</span>`}</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="card"><h3>Tim</h3>${R.length ? `<div class="scroll"><table class="klasemen"><thead><tr><th>Tim</th><th>Main</th><th>M</th><th>K</th><th>Gim</th></tr></thead><tbody>${R.map((r) => `<tr><td><b>${h(r.n)}</b></td><td>${r.main}</td><td><b>${r.m}</b></td><td>${r.k}</td><td>${r.gm}-${r.gk}</td></tr>`).join("")}</tbody></table></div>` : '<p class="mu">Belum ada pertandingan selesai.</p>'}</section><section class="card"><h3>MVP terbanyak</h3>${V.length ? `<ol class="juara">${V.map(([n, v]) => `<li><b>${h(n)}</b><span class="mu">${v} kali</span></li>`).join("")}</ol>` : '<p class="mu">Belum ada MVP tercatat.</p>'}</section></div></section>`;
@@ -173,7 +173,7 @@ export function buatTurnamenUI(c) {
   /* ---------- tombol ---------- */
   const geser = (i, d) => { const t = tm(sel), u = [...t.urut], k = u.indexOf(+i), j = k + d; if (j < 0 || j >= u.length) return; [u[k], u[j]] = [u[j], u[k]]; return c.kirim("tm.seed", { tm: t.id, urut: u }); };
   const act = {
-    tmbuka: (i) => { sel = +i; tab = tm(i)?.status === "daftar" ? "tim" : "bracket"; c.go(); scrollTo(0, 0); }, tmtutup: () => { sel = null; c.go(); }, tmtab: (i) => { tab = i; c.go(); },
+    tmbuka: (i) => { sel = +i; tab = tm(i)?.status === "daftar" ? "tim" : "bracket"; c.go("turnamen"); scrollTo(0, 0); }, tmtutup: () => { sel = null; c.go(); }, tmtab: (i) => { tab = i; c.go(); },
     tmform: (i) => formTm(+i), tmlaga: lagaDialog, tmdaftar: (i) => formDaftar(+i), tmroster: (i) => formDaftar(sel, tm(sel).peserta.find((p) => p.id === +i)),
     tmputus: (v) => { const [i, y] = v.split(":"); return c.kirim("tm.putus", { tm: sel, pid: +i, ya: y === "ya" }); }, tmmundur: (i) => c.kirim("tm.mundur", { tm: sel, pid: +i }),
     tmacak: () => c.kirim("tm.seed", { tm: sel, acak: true }), tmnaik: (i) => geser(i, -1), tmturun: (i) => geser(i, 1),
@@ -210,5 +210,19 @@ export function buatTurnamenUI(c) {
     if (!L.length) return `<section class="card" style="margin-top:14px"><h2>Turnamen</h2><p class="mu" style="margin-top:6px">Pertandingan, bracket, dan klasemen aktif setelah ada turnamen yang dimulai.</p></section>`;
     const X = t ? t.laga.filter((x) => !x.ffa && x.a > 0 && x.b > 0 && x.status !== "batal") : [];
     return `<section class="card" style="margin-top:14px"><h2>Turnamen di layar</h2><div class="grid" style="margin-top:10px"><label>Turnamen<select id="sp-t">${opsi(L.map((z) => [String(z.id), z.nama]), String(t?.id ?? ""))}</select></label><label>Pertandingan<select id="sp-l">${opsi(X.map((x) => [String(x.id), `${namaBabak(t, x)}: ${ps(t, x.a)?.nama} vs ${ps(t, x.b)?.nama}`]), String(SIAR?.laga ?? X.find((x) => x.status === "siap")?.id ?? ""))}</select></label></div><p class="mu" style="margin-top:6px">Pilih dulu, lalu tekan Pertandingan, Bracket, atau Klasemen.</p></section>`; };
-  return { halaman, act, FORM, ubah, kartuDaftar, siarPilih, reset: () => { sel = null; } };
+  /** halaman MCGG: turnamen MCGG, leaderboard poin per musim, dan penjelasan format */
+  const mcgg = () => {
+    const L = T().filter((t) => t.game === "MCGG").sort((a, b) => ["jalan", "daftar", "selesai"].indexOf(a.status) - ["jalan", "daftar", "selesai"].indexOf(b.status) || b.id - a.id);
+    const M = [...new Set(L.filter((t) => t.format === "ffa" && t.musim).map((t) => t.musim))]; if (!M.includes(musim)) musim = M[0] ?? "";
+    const row = {};
+    for (const t of L.filter((t) => t.format === "ffa" && t.musim === musim && t.laga.length)) for (const r of klasemenFFA(t, t.urut)) { const n = ps(t, r.id)?.nama; if (!n || !r.main) continue; const x = (row[n.toLowerCase()] ??= { n, poin: 0, main: 0, juara: 0, turnamen: 0 }); x.poin += r.poin; x.main += r.main; x.juara += r.juara; x.turnamen++; }
+    const R = Object.values(row).sort((a, b) => b.poin - a.poin || b.juara - a.juara);
+    return `<div class="row" style="margin-bottom:6px"><h1 style="margin-right:auto">MCGG</h1>${adm() ? '<button class="go" data-a="mcggbuat">Buat turnamen MCGG</button>' : ""}</div><p class="mu" style="margin-bottom:16px">Magic Chess Go Go di Pak Login Pak.</p>
+    <div class="alur"><div><b>Free For All</b>Delapan pemain per lobi. Peringkat menjadi poin: juara 1 dapat 8, juara 8 dapat 1.</div><div><b>Leaderboard</b>Poin dari semua turnamen Free For All dijumlah per musim.</div><div><b>Tim 4 lawan 4</b>Mode Alliance Battle. Poin peringkat keempat pemain dijumlah, terbanyak menang.</div><div><b>Bracket</b>Tim 4 lawan 4 bisa dipakai di gugur, double elimination, Swiss, atau grup.</div></div>
+    <h2 style="margin:20px 0 12px">Turnamen</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">${L.map(kartuTurnamen).join("") || '<p class="card">Belum ada turnamen MCGG.</p>'}</div>
+    <div class="row" style="margin:28px 0 12px"><h2 style="margin-right:auto">Leaderboard poin</h2>${M.length > 1 ? `<select id="tm-musim" style="width:auto" aria-label="Musim">${opsi(M, musim)}</select>` : musim ? `<span class="tag">${h(musim)}</span>` : ""}</div>
+    ${R.length ? `<div class="card scroll"><table class="klasemen"><thead><tr><th>#</th><th>Pemain</th><th>Poin</th><th>Gim</th><th>Juara 1</th><th>Turnamen</th></tr></thead><tbody>${R.map((r, i) => `<tr><td>${i + 1}</td><td><b>${h(r.n)}</b></td><td><b class="au">${r.poin}</b></td><td>${r.main}</td><td>${r.juara}</td><td>${r.turnamen}</td></tr>`).join("")}</tbody></table></div>` : '<p class="card">Leaderboard terisi setelah ada hasil turnamen Free For All.</p>'}`;
+  };
+  act.mcggbuat = () => { formTm(0); const g = document.querySelector("#tf-g"); g.value = "MCGG"; document.querySelector("#tf-f").value = "ffa"; aturForm(); };
+  return { halaman, act, FORM, ubah, kartuDaftar, siarPilih, mcgg, reset: () => { sel = null; } };
 }

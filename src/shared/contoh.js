@@ -40,12 +40,14 @@ export const PROVINSI = ['Aceh', 'Sumatera Utara', 'Sumatera Barat', 'Riau', 'Ke
 export function makeMerch(players) {
   const L = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
   const produk = [
-    { id: 1, nama: 'Jersey Season 4', harga: 185000, size: L, status: 'buka', batas: '2027-01-20', info: 'Jersey resmi Season 4, bahan dry-fit.', bentuk: 'jersey', warna: '#17345f', foto: null },
+    { id: 1, nama: 'Jersey Season 4', harga: 185000, size: L, status: 'buka', batas: '2027-01-20', info: 'Jersey resmi Season 4, bahan dry-fit.', bentuk: 'jersey', warna: '#17345f', foto: null, ambil: true, ambilInfo: 'saat Gladi Resik 17 Januari', bayarJam: 48, tabel: 'S: lebar 48 cm, panjang 68 cm\nM: lebar 50 cm, panjang 70 cm\nL: lebar 52 cm, panjang 72 cm\nXL: lebar 54 cm, panjang 74 cm\nXXL: lebar 57 cm, panjang 76 cm\n3XL: lebar 60 cm, panjang 78 cm',
+      opsi: [{ id: 'size', label: 'Ukuran', jenis: 'pilihan', wajib: true, pilihan: L.map(n => ({ nilai: n, tambah: n === '3XL' ? 10000 : 0, stok: null })) }, { id: 'lengan', label: 'Lengan', jenis: 'pilihan', wajib: true, pilihan: [{ nilai: 'Pendek', tambah: 0, stok: null }, { nilai: 'Panjang', tambah: 15000, stok: null }] }, { id: 'nama', label: 'Nama punggung', jenis: 'teks', wajib: true, maks: 12 }, { id: 'nomor', label: 'Nomor punggung', jenis: 'angka', wajib: true, min: 0, max: 99, unik: true }] },
     { id: 2, nama: 'Topi Bapak', harga: 95000, size: ['All size'], status: 'buka', batas: '2027-01-20', info: 'Topi bordir logo PLP.', bentuk: 'topi', warna: '#dea659', foto: null },
-    { id: 3, nama: 'Kaos Urusan Beres', harga: 120000, size: L, status: 'segera', batas: '', info: 'Kaos katun untuk mabar malam.', bentuk: 'kaos', warna: '#f2f2f2', foto: null },
+    { id: 3, nama: 'Kaos Urusan Beres', harga: 120000, size: L, status: 'segera', batas: '', info: 'Kaos katun untuk mabar malam.', bentuk: 'kaos', warna: '#f2f2f2', foto: null,
+      opsi: [{ id: 'size', label: 'Ukuran', jenis: 'pilihan', wajib: true, pilihan: L.map(n => ({ nilai: n, tambah: 0, stok: null })) }, { id: 'lengan', label: 'Lengan', jenis: 'pilihan', wajib: true, pilihan: [{ nilai: 'Pendek', tambah: 0, stok: null }, { nilai: 'Panjang', tambah: 15000, stok: null }] }] },
     { id: 4, nama: 'Jersey Season 3', harga: 175000, size: L, status: 'tutup', batas: '', info: 'Rilisan Season 3.', bentuk: 'jersey', warna: '#6b2f3a', foto: null },
   ];
-  const o = (id, pl, pid, size, qty, kota, prov, status, ongkir, x = {}) => { const p = players[pl], r = produk.find(q => q.id === pid); return { id, key: 'p' + p.id, pid, harga: r.harga, size, qty, nama: 'Bapak Contoh ' + id, alamat: `Jl. Contoh No. ${id}`, kel: 'Kelurahan Contoh', kec: 'Kecamatan Contoh', kota, prov, hp: p.wa, ket: '', status, ongkir, bukti: status === 'cek' ? 'contoh' : null, resi: '', catatan: '', ...x }; };
+  const o = (id, pl, pid, size, qty, kota, prov, status, ongkir, x = {}) => { const p = players[pl], r = produk.find(q => q.id === pid); return { id, key: 'p' + p.id, pid, harga: r.harga, size, qty, opsi: pid === 1 ? { size, lengan: 'Pendek', nama: 'BAPAK' + id, nomor: String(id + 10) } : { size }, nama: 'Bapak Contoh ' + id, alamat: `Jl. Contoh No. ${id}`, kel: 'Kelurahan Contoh', kec: 'Kecamatan Contoh', kota, prov, hp: p.wa, ket: '', status, ongkir, bukti: status === 'cek' ? 'contoh' : null, resi: '', catatan: '', ...x }; };
   const pesanan = [
     o(1, 20, 1, 'XL', 1, 'Bekasi', 'Jawa Barat', 'ongkir', null), o(2, 33, 1, 'L', 2, 'Makassar', 'Sulawesi Selatan', 'cek', 48000), o(3, 41, 2, 'All size', 1, 'Sleman', 'DI Yogyakarta', 'bayar', 20000),
     o(4, 52, 1, 'XXL', 1, 'Medan', 'Sumatera Utara', 'lunas', 42000), o(5, 60, 2, 'All size', 3, 'Tangerang', 'Banten', 'kirim', 15000, { resi: 'CONTOH123' }), o(6, 0, 1, 'L', 1, 'Depok', 'Jawa Barat', 'bayar', 14000, { ket: 'Tolong kirim sore hari.' }),
@@ -57,7 +59,11 @@ export function makeMerch(players) {
 export function makeTimnas() {
   return { skuad: [[16, 'EXP'], [2, 'Jungle'], [3, 'Mid'], [4, 'Gold Lane'], [5, 'Roam'], [12, 'Jungle'], [8, 'Mid']].map(([pid, role], i) => ({ pid, role, kapten: i === 2 })),
     seleksi: [{ id: 1, judul: 'Seleksi Roamer Timnas', role: 'Roam', tgl: '2027-01-15', info: 'Mencari satu roamer cadangan. Wajib bisa sparring dua malam per minggu.', status: 'buka' }, { id: 2, judul: 'Seleksi gelombang pertama', role: 'Semua role', tgl: '2026-12-05', info: 'Seleksi awal pembentukan Timnas PLP.', status: 'tutup' }],
-    daftar: [{ id: 1, sel: 1, pid: 10, alasan: 'Siap latihan rutin.', status: 'menunggu' }, { id: 2, sel: 1, pid: 25, alasan: 'Ingin belajar draft.', status: 'menunggu' }], n: 2 };
+    daftar: [{ id: 1, sel: 1, pid: 10, alasan: 'Siap latihan rutin.', status: 'menunggu' }, { id: 2, sel: 1, pid: 25, alasan: 'Ingin belajar draft.', status: 'menunggu' }], n: 2,
+    tamu: [{ id: 901, nick: 'PakTamuContoh', role: 'Roam', kapten: false }],
+    tim: [{ id: 902, nama: 'Seleksi Merah', info: 'Calon Timnas gelombang dua.', logo: null, anggota: [['PakRonda', 'EXP'], ['OmKopi', 'Jungle'], ['AyahTeras', 'Mid'], ['BabeSenter', 'Gold Lane'], ['PapaEmber', 'Roam']].map(([nick, role]) => ({ nick, role, pid: null })) },
+      { id: 903, nama: 'Seleksi Biru', info: 'Diadu melawan Timnas pekan depan.', logo: null, anggota: [['AbahGalon', 'EXP'], ['PakSarung', 'Jungle'], ['OmMudik', 'Mid'], ['BapakKoran', 'Gold Lane'], ['AyahObeng', 'Roam']].map(([nick, role]) => ({ nick, role, pid: null })) }],
+    riwayat: [{ t: Date.parse('2026-12-10T12:00:00Z'), jenis: 'masuk', nick: 'PakTamuContoh', role: 'Roam', ket: '' }, { t: Date.parse('2026-12-01T12:00:00Z'), jenis: 'keluar', nick: 'OmPensiun', role: 'Mid', ket: 'Fokus keluarga' }] };
 }
 // Kabar PLP: contoh pengumuman.
 export function makeKabar() {
