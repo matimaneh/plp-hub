@@ -60,7 +60,7 @@ export const kartuLengkap = (p, semua, { h, wajah, tim }) => {
 /** kartu ringkas untuk daftar di tab Pemain */
 export const kartuMini = (p, { h, wajah }) => {
   const pr = p.profil;
-  return `<button class="kp2-mini" data-a="kartu" data-id="${p.id}" aria-label="Kartu ${h(p.nick)}"><div class="kp2-mini-atas">${wajah(p)}${hexTier(p.tier, 46, false)}</div><b>${h(p.nick)}</b><span>${h(p.role)}${pr ? ' · ' + h(namaGrup(pr.grup)) : ''}</span>${pr ? `<em>${rating(pr) ?? '-'}<small>/100</small></em>` : '<span class="kp2-kosong">Belum ada kartu</span>'}</button>`;
+  return `<button class="kp2-mini" data-a="kartu" data-id="${p.id}" aria-label="Kartu ${h(p.nick)}"><div class="kp2-mini-atas">${wajah(p)}${hexTier(p.tier, 46, false)}</div><b>${h(p.nick)}</b><span>${pr ? h(namaGrup(pr.grup)) : h(p.role)}</span>${pr ? `<em>${rating(pr) ?? '-'}<small>/100</small></em>` : '<span class="kp2-kosong">Belum ada kartu</span>'}</button>`;
 };
 
 /** kartu Statistik kamu di Beranda */

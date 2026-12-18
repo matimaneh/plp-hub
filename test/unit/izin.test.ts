@@ -97,7 +97,7 @@ test("pendaftaran mengikuti event, kuota event, dan logo squad hanya oleh yang b
 
 test("panel tiering: profil pentagon, impor lewat ID, saran tier, kunci, dan privasi", () => {
   const g = baru(); rawat(g, now); g.demo = false; const p = g.S.players[5], q = g.S.players[6];
-  const isi = { pid: p.id, grup: "farm", sumbu: { farm: 90, dmg: 95, tf: 81, tahan: 70, obj: 77 }, stat: { gpm: 91, kp: 80 }, skill: ["Shotcaller"], hero: ["Cecilion", "Zhask"], sumber: "s3", yakin: "tinggi", catatan: "rahasia panel" };
+  const isi = { pid: p.id, grup: "gold", sumbu: { farm: 90, dmg: 95, tf: 81, tahan: 70, obj: 77 }, stat: { gpm: 91, kp: 80 }, skill: ["Shotcaller"], hero: ["Cecilion", "Zhask"], sumber: "s3", yakin: "tinggi", catatan: "rahasia panel" };
   for (const r of ["caster", "merch", "pic", "member"]) { tolak(g, K[r], "profil.simpan", isi); tolak(g, K[r], "rating.impor", { rows: [{ id: p.id, sumbu: { farm: 9 } }] }); tolak(g, K[r], "tier.terapkan"); tolak(g, K[r], "skill.atur", { daftar: ["x"] }); }
   perintah["profil.simpan"](g, K.turnamen, isi);
   assert.equal(p.profil.sumbu.dmg, 95); assert.deepEqual(p.profil.hero, ["Cecilion", "Zhask"]);
@@ -237,4 +237,12 @@ test("tier B dan kelipatan bid berjenjang", () => {
   tolak(g, K.super, "lelang.atur", { SSS: 310 });
   const lama = dataBaru(false, now); delete lama.S.cfg.B; delete lama.S.cfg.langkahSSS; delete lama.TR.harga.B; rawat(lama, now);
   assert.equal(lama.S.cfg.B, 50); assert.equal(lama.S.cfg.langkahSSS, 25); assert.equal(lama.TR.harga.B, 20);
+});
+
+test("peran tiering memakai nama lane, data lama dipindah otomatis", () => {
+  const g = baru(); rawat(g, now); const [a, b, c] = g.S.players;
+  a.role = "Mid"; a.profil = { ...a.profil, grup: "farm" }; b.profil = { ...b.profil, grup: "play", grup2: "sup" }; c.profil = { ...c.profil, grup: "sup" };
+  rawat(g, now); assert.equal(a.profil.grup, "mid"); assert.equal(b.profil.grup, "jungle"); assert.equal(b.profil.grup2, "roam"); assert.equal(c.profil.grup, "roam");
+  tolak(g, K.turnamen, "profil.simpan", { pid: a.id, grup: "farm", sumbu: { farm: 1, dmg: 1, tf: 1, tahan: 1, obj: 1 } });
+  perintah["profil.simpan"](g, K.turnamen, { pid: a.id, grup: "mid", sumbu: { farm: 1, dmg: 1, tf: 1, tahan: 1, obj: 1 } }); assert.equal(a.profil.grup, "mid");
 });

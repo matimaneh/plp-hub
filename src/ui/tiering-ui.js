@@ -1,5 +1,5 @@
 // Panel Tiering: khusus Pengurus Utama dan Admin Turnamen. Semua keputusan tetap diperiksa server.
-import { GRUP, gaya, KUOTA_AWAL, namaGrup, rating, saranTier, simulasi, STAT, SUMBER, SUMBU, YAKIN } from '../shared/profil.js';
+import { GRUP, GRUP_DARI_ROLE, gaya, KUOTA_AWAL, namaGrup, rating, saranTier, simulasi, STAT, SUMBER, SUMBU, YAKIN } from '../shared/profil.js';
 import { hexTier, kartuLengkap, pentagon } from './kartu.js';
 
 const STATUS_CALON = ['disetujui', 'tunggu', 'bursa', 'daftarbursa'];
@@ -26,11 +26,11 @@ export function buatTieringUI(c) {
       .sort((a, b) => (rating(b.profil) ?? -1) - (rating(a.profil) ?? -1) || a.nick.localeCompare(b.nick));
     const n = calon().length, dinilai = calon().filter((p) => p.profil).length;
     return `<div class="tt-metrik" style="margin:14px 0 6px"><div class="metrik"><small>Calon pemain</small><b>${n}</b></div><div class="metrik"><small>Sudah dinilai</small><b>${dinilai}</b></div><div class="metrik"><small>Belum dinilai</small><b>${n - dinilai}</b></div><div class="metrik"><small>Beda dari saran</small><b>${calon().filter((p) => sar.get(p.id) && sar.get(p.id) !== p.tier).length}</b></div></div>
-    <div class="grid" style="margin:12px 0"><label>Cari nickname<input id="ttq" value="${h(f.q)}"></label><label>Kelompok peran<select id="ttg"><option value="">Semua</option>${GRUP.map(([k, l]) => `<option value="${k}" ${f.grup === k ? 'selected' : ''}>${l}</option>`).join('')}<option value="-" ${f.grup === '-' ? 'selected' : ''}>Belum dinilai</option></select></label><label>Tier<select id="ttt"><option value="">Semua</option>${c.TIERS.map((t) => `<option ${f.tier === t ? 'selected' : ''}>${t}</option>`).join('')}<option value="-" ${f.tier === '-' ? 'selected' : ''}>Belum ada tier</option></select></label><label>Perlu perhatian<select id="ttk">${opsi([['', 'Semua'], ['beda', 'Beda dari saran'], ['rendah', 'Keyakinan rendah'], ['kosong', 'Belum dinilai']], f.ket)}</select></label></div>
-    ${L.length ? `<table class="stack tt-tabel"><thead><tr><th></th><th>Pemain</th><th>Kelompok</th><th>Rating</th><th>Tier</th><th>Saran</th><th>Data</th><th></th></tr></thead><tbody>${L.map((p) => {
+    <div class="grid" style="margin:12px 0"><label>Cari nickname<input id="ttq" value="${h(f.q)}"></label><label>Lane<select id="ttg"><option value="">Semua</option>${GRUP.map(([k, l]) => `<option value="${k}" ${f.grup === k ? 'selected' : ''}>${l}</option>`).join('')}<option value="-" ${f.grup === '-' ? 'selected' : ''}>Belum dinilai</option></select></label><label>Tier<select id="ttt"><option value="">Semua</option>${c.TIERS.map((t) => `<option ${f.tier === t ? 'selected' : ''}>${t}</option>`).join('')}<option value="-" ${f.tier === '-' ? 'selected' : ''}>Belum ada tier</option></select></label><label>Perlu perhatian<select id="ttk">${opsi([['', 'Semua'], ['beda', 'Beda dari saran'], ['rendah', 'Keyakinan rendah'], ['kosong', 'Belum dinilai']], f.ket)}</select></label></div>
+    ${L.length ? `<table class="stack tt-tabel"><thead><tr><th></th><th>Pemain</th><th>Lane</th><th>Rating</th><th>Tier</th><th>Saran</th><th>Data</th><th></th></tr></thead><tbody>${L.map((p) => {
       const r = rating(p.profil), s = sar.get(p.id), x = terjual(p);
       return `<tr><td>${c.face(p)}</td><td data-l="Pemain"><b>${h(p.nick)}</b><br><span class="mu">${h(p.role)} · ${NSTATUS[p.status] ?? ''}${p.kind === 'cadangan' ? ' · cadangan' : ''}</span>${p.tags?.length ? `<div>${c.tg(p)}</div>` : ''}</td>
-      <td data-l="Kelompok">${p.profil ? h(namaGrup(p.profil.grup)) + (p.profil.grup2 ? `<br><span class="mu">+ ${h(namaGrup(p.profil.grup2))}</span>` : '') : '<span class="mu">Belum dinilai</span>'}</td>
+      <td data-l="Lane">${p.profil ? h(namaGrup(p.profil.grup)) + (p.profil.grup2 ? `<br><span class="mu">+ ${h(namaGrup(p.profil.grup2))}</span>` : '') : '<span class="mu">Belum dinilai</span>'}</td>
       <td data-l="Rating"><b class="tt-r">${r ?? '-'}</b>${typeof p.profil?.ovr === 'number' ? '<br><span class="mu">dikoreksi</span>' : ''}</td>
       <td data-l="Tier">${ed && !x ? `<select data-tier="${p.id}" aria-label="Tier ${h(p.nick)}" style="width:96px">${[p.tier ? '' : '<option value="">-</option>', ...c.TIERS.map((t) => `<option ${t === p.tier ? 'selected' : ''}>${t}</option>`)].join('')}</select>` : `${hexTier(p.tier, 40, false)}${x ? '<br><span class="mu">sudah dilelang</span>' : ''}`}</td>
       <td data-l="Saran">${s ? `<b>${s}</b>${s !== p.tier && ed && !x ? `<br><button data-a="ttpakai" data-id="${p.id}" style="padding:4px 10px">Pakai</button>` : s === p.tier ? '<br><span class="mu">sesuai</span>' : ''}` : '<span class="mu">-</span>'}</td>
@@ -58,7 +58,7 @@ export function buatTieringUI(c) {
 
   /* tab pengaturan */
   const tabAtur = () => `<section class="card" style="margin-top:14px"><h2>Daftar spesial skill</h2><p class="mu" style="margin:4px 0 12px">Satu skill per baris. Pilihan ini yang muncul saat mengisi profil pemain.</p><form id="ttskill"><textarea id="tsk" rows="8" style="width:100%">${h((c.st().U.skill ?? []).join('\n'))}</textarea><button class="go" style="margin-top:10px">Simpan daftar</button></form></section>${c.impor()}
-    <section class="card" style="margin-top:14px"><h2>Cara rating dihitung</h2><p class="mu" style="margin-top:4px">Rating 0 sampai 100 adalah rata-rata berbobot lima sumbu pentagon, dengan bobot berbeda untuk setiap kelompok peran. Contoh Carry: Farming 30%, Damage 30%, Teamfight 20%, Ketahanan 10%, Objektif 10%. Admin bisa mengoreksi rating di profil pemain bila perlu.</p></section>`;
+    <section class="card" style="margin-top:14px"><h2>Cara rating dihitung</h2><p class="mu" style="margin-top:4px">Rating 0 sampai 100 adalah rata-rata berbobot lima sumbu pentagon, dengan bobot berbeda untuk setiap lane. Contoh Gold Laner: Farming 30%, Damage 30%, Teamfight 20%, Ketahanan 10%, Objektif 10%. Admin bisa mengoreksi rating di profil pemain bila perlu.</p></section>`;
 
   /* tab versi */
   const tabVersi = () => {
@@ -70,10 +70,10 @@ export function buatTieringUI(c) {
 
   /* formulir profil */
   const formulir = (i) => {
-    const S = c.st().S, p = S.players.find((x) => x.id === +i), pr = p.profil ?? { grup: { 'Gold Lane': 'farm', Mid: 'farm', Jungle: 'play', EXP: 'exp', Roam: 'roam' }[p.role] ?? 'farm', sumbu: {}, stat: {}, skill: [], hero: (p.heroes ?? []).slice(0, 3), sumber: 'manual', yakin: 'sedang' };
+    const S = c.st().S, p = S.players.find((x) => x.id === +i), pr = p.profil ?? { grup: GRUP_DARI_ROLE[p.role] ?? 'gold', sumbu: {}, stat: {}, skill: [], hero: (p.heroes ?? []).slice(0, 3), sumber: 'manual', yakin: 'sedang' };
     const sk = c.st().U.skill ?? [];
-    c.buka(`<form id="ttf" data-id="${p.id}" class="tt-form"><h2>Profil tiering: ${h(p.nick)}</h2><p class="mu" style="margin:4px 0 14px">${h(p.role)}, cadangan ${h(p.cad ?? '-')}. Nilai 0 sampai 100 dibanding pemain lain di kelompok peran yang sama.</p>
-    <div class="grid"><label>Kelompok peran utama<select id="tf-grup">${opsi(GRUP.map(([k, l, d]) => [k, `${l} (${d})`]), pr.grup)}</select></label><label>Bisa juga main<select id="tf-grup2">${opsi([['', 'Tidak ada'], ...GRUP.map(([k, l]) => [k, l])], pr.grup2 ?? '')}</select></label></div>
+    c.buka(`<form id="ttf" data-id="${p.id}" class="tt-form"><h2>Profil tiering: ${h(p.nick)}</h2><p class="mu" style="margin:4px 0 14px">${h(p.role)}, cadangan ${h(p.cad ?? '-')}. Nilai 0 sampai 100 dibanding pemain lain di lane yang sama.</p>
+    <div class="grid"><label>Lane utama<select id="tf-grup">${opsi(GRUP.map(([k, l]) => [k, l]), pr.grup)}</select></label><label>Bisa juga main<select id="tf-grup2">${opsi([['', 'Tidak ada'], ...GRUP.map(([k, l]) => [k, l])], pr.grup2 ?? '')}</select></label></div>
     <div class="tt-penta"><div id="tf-prev">${pentagon(pr.sumbu, null, { label: h(p.nick) })}</div><div class="grid tt-sumbu">${SUMBU.map(([k, l]) => `<label>${l}<input id="tf-s-${k}" data-sumbu="1" type="number" min="0" max="100" required value="${pr.sumbu?.[k] ?? ''}"></label>`).join('')}<label>Koreksi rating<input id="tf-ovr" type="number" min="0" max="100" placeholder="Otomatis: ${rating(pr) ?? '-'}" value="${typeof pr.ovr === 'number' ? pr.ovr : ''}"></label></div></div>
     <h3 class="tt-h3">Peringkat statistik <span class="mu">(persentil 0 sampai 100, member hanya melihat "Top X%")</span></h3><div class="grid">${STAT.map(([k, l]) => `<label>${l}<input id="tf-t-${k}" type="number" min="0" max="100" value="${pr.stat?.[k] ?? ''}"></label>`).join('')}</div>
     <h3 class="tt-h3">Spesial skill <span class="mu">(maksimal 5)</span></h3><div class="tt-cek">${sk.map((x) => `<label><input type="checkbox" name="tf-skill" value="${h(x)}" ${pr.skill?.includes(x) ? 'checked' : ''}> ${h(x)}</label>`).join('') || '<span class="mu">Daftar skill masih kosong. Isi di tab Pengaturan.</span>'}</div>

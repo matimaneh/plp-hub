@@ -72,7 +72,7 @@
 
 ## Panel Tiering dan kartu pemain (19 Des 2026)
 
-- Logika bersama di `src/shared/profil.js`: 5 sumbu pentagon (farm, dmg, tf, tahan, obj, nilai 0-100), 5 kelompok peran (farm/Carry, play/Playmaker, exp/Fighter, roam/Tank, sup/Support), bobot rating per kelompok, peringkat statistik (persentil, ditampilkan "Top X%"), saran tier berkuota, simulasi keseimbangan.
+- Logika bersama di `src/shared/profil.js`: 5 sumbu pentagon (farm, dmg, tf, tahan, obj, nilai 0-100), 5 peran lane (gold/Gold Laner, jungle/Jungler, mid/Mid Laner, roam/Roamer, exp/Exp Laner; diganti dari kelompok analis pada 19 Des 2026, data lama dipindah oleh `rawat`), bobot rating per kelompok, peringkat statistik (persentil, ditampilkan "Top X%"), saran tier berkuota, simulasi keseimbangan.
 - Data per pemain di `p.profil`: grup, grup2, sumbu, stat, skill, hero (maks 3), gaya, ovr (koreksi), sumber, yakin, catatan. Nilai lama 0-10 (`p.nilai`) dipindah otomatis ke pentagon lewat `rawat`.
 - Perintah: `profil.simpan`, `profil.hapus`, `rating.impor` (CSV/Excel, dicocokkan lewat ID), `tier.kuota`, `tier.terapkan`, `skill.atur`, `tier.usul` (peran Panelis, disiapkan tapi tidak ditampilkan). `lelang.kunci` menyimpan versi tier di `g.TV`.
 - Privasi: tanpa izin tier, tier dan profil hanya dikirim setelah tier dikunci atau lelang berjalan (demo selalu tampil). Sumber, keyakinan, catatan, dan usulan tidak pernah dikirim ke member.

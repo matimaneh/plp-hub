@@ -4,23 +4,28 @@
 /** lima sumbu pentagon, nilai 0 sampai 100 dibanding pemain di kelompok peran yang sama */
 export const SUMBU = [['farm', 'Farming'], ['dmg', 'Damage'], ['tf', 'Teamfight'], ['tahan', 'Ketahanan'], ['obj', 'Objektif']];
 
-/** kelompok peran mengikuti metode analis S3. Nama tampilan tidak menyebut istilah analis. */
+/** peran tiering mengikuti lane yang benar-benar dimainkan. Pemain dibandingkan dengan pemain di lane yang sama. */
 export const GRUP = [
-  ['farm', 'Carry', 'Gold Lane dan mage farming'],
-  ['play', 'Playmaker', 'Jungler dan assassin'],
-  ['exp', 'Fighter', 'Exp lane'],
-  ['roam', 'Tank', 'Roamer inisiator'],
-  ['sup', 'Support', 'Roamer support'],
+  ['gold', 'Gold Laner', 'Gold lane'],
+  ['jungle', 'Jungler', 'Jungle'],
+  ['mid', 'Mid Laner', 'Mid lane'],
+  ['roam', 'Roamer', 'Roam'],
+  ['exp', 'Exp Laner', 'Exp lane'],
 ];
+/** lane pendaftaran ke peran tiering, dipakai sebagai isian awal */
+/** @type {Record<string, string>} */
+export const GRUP_DARI_ROLE = { 'Gold Lane': 'gold', Jungle: 'jungle', Mid: 'mid', Roam: 'roam', EXP: 'exp' };
+/** kunci lama (sebelum 19 Des 2026) ke kunci lane */
+export const grupLama = (g, role) => ({ farm: role === 'Mid' ? 'mid' : 'gold', play: 'jungle', sup: 'roam' })[g] ?? g;
 export const namaGrup = (g) => GRUP.find((x) => x[0] === g)?.[1] ?? '';
 
 /** bobot rating per kelompok, disesuaikan dari rumus analis S3 */
 export const BOBOT = {
-  farm: { farm: 0.3, dmg: 0.3, tf: 0.2, tahan: 0.1, obj: 0.1 },
-  play: { dmg: 0.35, tf: 0.35, farm: 0.1, tahan: 0.1, obj: 0.1 },
+  gold: { farm: 0.3, dmg: 0.3, tf: 0.2, tahan: 0.1, obj: 0.1 },
+  jungle: { dmg: 0.3, tf: 0.3, farm: 0.2, obj: 0.1, tahan: 0.1 },
+  mid: { dmg: 0.35, tf: 0.25, farm: 0.2, tahan: 0.1, obj: 0.1 },
+  roam: { tf: 0.4, tahan: 0.35, obj: 0.1, dmg: 0.1, farm: 0.05 },
   exp: { tahan: 0.3, tf: 0.25, obj: 0.25, dmg: 0.1, farm: 0.1 },
-  roam: { tahan: 0.35, tf: 0.35, obj: 0.1, dmg: 0.1, farm: 0.1 },
-  sup: { tf: 0.45, tahan: 0.3, obj: 0.15, dmg: 0.05, farm: 0.05 },
 };
 
 /** statistik yang ditampilkan hanya sebagai peringkat, disimpan sebagai persentil 0 sampai 100 */

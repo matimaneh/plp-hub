@@ -1,6 +1,6 @@
 // Semua perintah dan hak akses PLP HUB. Murni: tidak menyentuh jaringan atau penyimpanan, jadi bisa diuji langsung.
 import { Auction as A, CFG, LANGKAH, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
-import { GRUP, KUOTA_AWAL, SKILL_AWAL, STAT, SUMBER, SUMBU, saranTier, YAKIN } from "../shared/profil.js";
+import { GRUP, GRUP_DARI_ROLE, grupLama, KUOTA_AWAL, SKILL_AWAL, STAT, SUMBER, SUMBU, saranTier, YAKIN } from "../shared/profil.js";
 import { makeBroadcast, makeData, makeKabar, makeMerch, makeTimnas, POSISI, PROVINSI } from "../shared/contoh.js";
 import { bagiGrup, buatDE, buatRR, buatSE, cekSkor, FORMAT, hapusSkor, hitungUlang, juara, KOSONG, klasemen, POIN_FFA, rondeFFA, rondeSwiss, skorAliansi, terapkanSkor } from "../shared/turnamen.js";
 
@@ -68,10 +68,10 @@ export function dataBaru(demo: boolean, now: number): Data {
     g.TR.win.push({ id: 1, mulai: "2027-02-15", selesai: "2027-02-21" });
     A.fill(S); for (const e of g.B.events) if (e.auction) e.daftar = daftarBaru(true);
     // profil contoh untuk ruang demo saja, ditandai sumber "contoh"
-    const dasar: Apa = { SSS: 90, S: 78, A: 64, B: 52, N: 38 }, grupDari: Apa = { "Gold Lane": "farm", Mid: "farm", Jungle: "play", EXP: "exp", Roam: "roam" };
+    const dasar: Apa = { SSS: 90, S: 78, A: 64, B: 52, N: 38 };
     for (const p of S.players) if (p.tier) {
       const acak = (i: number) => ((p.id * 37 + i * 53) % 21) - 10, sumbu = Object.fromEntries(SUMBU.map(([k], i) => [k, Math.max(5, Math.min(99, dasar[p.tier] + acak(i)))]));
-      p.profil = { grup: p.role === "Roam" && p.id % 3 === 0 ? "sup" : grupDari[p.role], sumbu, stat: Object.fromEntries(STAT.map(([k], i) => [k, Math.max(3, Math.min(99, dasar[p.tier] + acak(i + 7)))])), skill: SKILL_AWAL.filter((_, i) => (p.id + i) % 5 === 0).slice(0, 3), hero: p.heroes.slice(0, 3), gaya: "", sumber: "contoh", yakin: "sedang", catatan: "", t: now };
+      p.profil = { grup: GRUP_DARI_ROLE[p.role], sumbu, stat: Object.fromEntries(STAT.map(([k], i) => [k, Math.max(3, Math.min(99, dasar[p.tier] + acak(i + 7)))])), skill: SKILL_AWAL.filter((_, i) => (p.id + i) % 5 === 0).slice(0, 3), hero: p.heroes.slice(0, 3), gaya: "", sumber: "contoh", yakin: "sedang", catatan: "", t: now };
     }
     turnamenContoh(g, now);
   } else {
@@ -165,8 +165,10 @@ export function rawat(g: Data, now: number) {
   for (const [k, v] of Object.entries(LANGKAH)) g.S.cfg[k] ??= v;
   g.acc.panelis ??= ["usul"];
   g.TS ??= { ...KUOTA_AWAL, sss: g.S.squads.length || KUOTA_AWAL.sss }; g.SKILL ??= [...SKILL_AWAL]; g.TV ??= [];
+  // peran tiering lama (Carry, Playmaker, Fighter, Tank, Support) diganti nama lane
+  for (const p of g.S.players) if (p.profil) { p.profil.grup = grupLama(p.profil.grup, p.role); if (p.profil.grup2) p.profil.grup2 = grupLama(p.profil.grup2, p.role); if (p.profil.grup2 === p.profil.grup) p.profil.grup2 = ""; }
   // nilai lama (0-10, empat atribut) dipindah ke pentagon supaya tidak hilang
-  for (const p of g.S.players) if (p.nilai && !p.profil) { const n = p.nilai, x = (v: Apa) => (typeof v === "number" ? Math.round(v * 10) : 50); p.profil = { grup: p.role === "Jungle" ? "play" : p.role === "EXP" ? "exp" : p.role === "Roam" ? "roam" : "farm", sumbu: { farm: x(n.farm), dmg: x(n.mek), tf: x(n.fight), tahan: 50, obj: x(n.rot) }, stat: {}, skill: [], hero: (p.heroes ?? []).slice(0, 3), gaya: "", sumber: "manual", yakin: "rendah", catatan: "Dipindah dari nilai lama", t: now }; delete p.nilai; delete p.ovr; }
+  for (const p of g.S.players) if (p.nilai && !p.profil) { const n = p.nilai, x = (v: Apa) => (typeof v === "number" ? Math.round(v * 10) : 50); p.profil = { grup: GRUP_DARI_ROLE[p.role] ?? "gold", sumbu: { farm: x(n.farm), dmg: x(n.mek), tf: x(n.fight), tahan: 50, obj: x(n.rot) }, stat: {}, skill: [], hero: (p.heroes ?? []).slice(0, 3), gaya: "", sumber: "manual", yakin: "rendah", catatan: "Dipindah dari nilai lama", t: now }; delete p.nilai; delete p.ovr; }
   g.TR.harga.B ??= 20;
   if (!g.migrasi.includes("izin-turnamen")) { if (g.acc.turnamen && !g.acc.turnamen.includes("turnamen")) g.acc.turnamen.push("turnamen"); g.migrasi.push("izin-turnamen"); }
   for (const e of g.B.events) if (e.auction && !e.daftar) e.daftar = daftarBaru(!!g.demo);
