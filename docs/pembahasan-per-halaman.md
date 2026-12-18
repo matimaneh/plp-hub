@@ -61,3 +61,13 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 - Alat siaran: OBS/Streamlabs. Disediakan link tayangan khusus untuk Browser Source (16:9, 1920x1080, tanpa menu, latar bisa transparan). Isi tayangan berganti mengikuti pilihan di ruang kendali secara langsung, tanpa caster menyentuh OBS. Tetap bisa dipakai lewat share screen.
 - Adegan: Auction langsung; Pertandingan (Tim A vs Tim B, lineup, skor seri BO, bracket); Klasemen dan jadwal; Layar jeda (segera dimulai, istirahat, MVP, terima kasih, dengan hitung mundur).
 - Link tayangan bersifat rahasia (bisa diganti bila bocor) dan tidak menampilkan data pribadi.
+
+## 11. Merch
+- Isian pesanan disusun per produk oleh Admin Merch: daftar pilihan (ukuran, lengan pendek/panjang, warna), isian teks (nama punggung), isian angka (nomor punggung), masing-masing boleh menambah harga. Pemesan hanya melihat isian produk itu. Contoh: kaos = ukuran + lengan; topi = tanpa pilihan/warna; jersey = ukuran + lengan + nama dan nomor punggung (cek nomor kembar per squad, batas tanggal ubah); stiker/mug = jumlah saja.
+- Tabel ukuran dan galeri beberapa foto per produk.
+- Pre-order dengan kuota minimal dan batang kemajuan; bila kuota tidak tercapai, pesanan batal dan dana dikembalikan (dicatat).
+- Pilihan ambil di event (tanpa ongkir) selain dikirim.
+- Rekap produksi untuk vendor menyesuaikan isian produk, unduh Excel.
+- Batas waktu bayar otomatis dengan pengingat, lalu batal.
+- Varian dan stok; stok berkurang otomatis, tanda habis.
+- Laporan penjualan: pemasukan, pesanan per produk, yang belum lunas.
