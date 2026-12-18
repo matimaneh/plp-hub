@@ -58,7 +58,10 @@ with sync_playwright() as p:
     a.click('[data-a=olunas][data-id="7"]'); a.fill('[data-resi="7"] input', 'UJI1'); a.click('[data-resi="7"] button'); m.wait_for_function("document.querySelector('#main').innerText.includes('UJI1')")
     # kabar, tag, pengaturan, akses
     peran(a, 'turnamen'); a.click('[data-a=kbform][data-id="0"]'); a.select_option('#kj', 'rumor'); a.fill('#kt', 'Rumor <i>uji'); a.fill('#ki', 'Isi'); a.check('#kn'); a.click('#kbf .go'); pilih(m, 'beranda'); m.wait_for_function("document.querySelector('#main').innerText.includes('Rumor <i>uji')")
-    pilih(a, 'pemain'); a.click('[data-a=tag] >> nth=0'); a.fill('#nt', 'Raja'); a.click('#newtag button'); a.wait_for_selector('#dlg .go:has-text("Raja")'); a.click('[data-a=tutup]')
+    # panel tiering: ubah profil, cek pratinjau, simpan, buka kartu
+    pilih(a, 'tiering'); a.click('[data-a=ttedit] >> nth=0'); a.fill('#tf-s-farm', '40'); a.wait_for_timeout(100); a.click('#ttf button.go'); a.wait_for_function("document.querySelector('#toast').textContent.includes('Profil disimpan')")
+    a.click('[data-a=tttab][data-id=saran]'); assert 'Simulasi keseimbangan' in t(a); a.click('[data-a=tttab][data-id=pemain]')
+    a.click('[data-a=tag] >> nth=0'); a.fill('#nt', 'Raja'); a.click('#newtag button'); a.wait_for_selector('#dlg .go:has-text("Raja")'); a.click('[data-a=tutup]')
     pilih(a, 'atur'); a.fill('#c-detik', '25'); a.click('#cfg button.go'); a.wait_for_function("document.querySelector('#toast').textContent.includes('disimpan')")
     peran(a, 'super', 'akses'); a.uncheck('[data-acc="turnamen:kendali"]'); a.wait_for_timeout(200); peran(a, 'turnamen', 'auction'); assert a.locator('[data-a=sold],[data-a=start],[data-a=pause]').count() == 0; peran(a, 'super', 'akses'); a.check('[data-acc="turnamen:kendali"]'); a.wait_for_timeout(150)
     # lineup fun match oleh admin

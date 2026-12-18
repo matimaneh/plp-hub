@@ -69,3 +69,12 @@
 - Admin dengan izin `umum` bisa mengubah link, kalimat ajakan, menyembunyikan kartu, dan menyembunyikan traktiran tertentu (`traktir.atur`, `traktir.sembunyi`). Link wajib halaman sociabuzz.com/.../tribe.
 - Uji: test/unit/traktir.test.ts, test/e2e/traktir.py.
 - Riwayat lama: admin mengunggah CSV ekspor Sociabuzz (PENDUKUNG, TANGGAL, NOMINAL, PESAN) di jendela Kelola traktiran. Dibaca di browser, dikirim 40 baris per perintah `traktir.impor`. ID dibuat dari waktu, nominal, dan hash nama+pesan, jadi impor ulang tidak dobel. Ditandai `riwayat: true`. Daftar disimpan sampai 1000; admin melihat 400 terbaru, member 50.
+
+## Panel Tiering dan kartu pemain (19 Des 2026)
+
+- Logika bersama di `src/shared/profil.js`: 5 sumbu pentagon (farm, dmg, tf, tahan, obj, nilai 0-100), 5 kelompok peran (farm/Carry, play/Playmaker, exp/Fighter, roam/Tank, sup/Support), bobot rating per kelompok, peringkat statistik (persentil, ditampilkan "Top X%"), saran tier berkuota, simulasi keseimbangan.
+- Data per pemain di `p.profil`: grup, grup2, sumbu, stat, skill, hero (maks 3), gaya, ovr (koreksi), sumber, yakin, catatan. Nilai lama 0-10 (`p.nilai`) dipindah otomatis ke pentagon lewat `rawat`.
+- Perintah: `profil.simpan`, `profil.hapus`, `rating.impor` (CSV/Excel, dicocokkan lewat ID), `tier.kuota`, `tier.terapkan`, `skill.atur`, `tier.usul` (peran Panelis, disiapkan tapi tidak ditampilkan). `lelang.kunci` menyimpan versi tier di `g.TV`.
+- Privasi: tanpa izin tier, tier dan profil hanya dikirim setelah tier dikunci atau lelang berjalan (demo selalu tampil). Sumber, keyakinan, catatan, dan usulan tidak pernah dikirim ke member.
+- `rawat` sekarang juga dipanggil saat data dibuat dan dimuat ulang di Durable Object.
+- UI: `src/ui/kartu.js` (lencana heksagon, cincin rating, pentagon, kartu lengkap, kartu mini, kartu Beranda), `src/ui/tiering-ui.js` (Panel Tiering). Halaman `tiering` di menu Admin untuk izin `tier`.

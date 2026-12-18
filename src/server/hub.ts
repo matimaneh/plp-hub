@@ -34,6 +34,7 @@ export class Hub extends DurableObject<Env> {
         this.g = { ...d, S: { ...d["S.lelang"], players: d["S.pemain"], squads: d["S.squad"], log: d["S.log"] } };
         for (const k of Object.keys(bagianS)) delete this.g[`S.${k}`];
         this.pulih(Date.now());
+        rawat(this.g, Date.now());
       }
     });
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
@@ -49,7 +50,7 @@ export class Hub extends DurableObject<Env> {
       A.note(S, "Sistem", "Koneksi server sempat terputus, lelang dijeda");
     }
   }
-  private mulai(demo: boolean) { if (!this.g) { this.g = dataBaru(demo, Date.now()); this.g.demo = demo; this.simpan(); } }
+  private mulai(demo: boolean) { if (!this.g) { this.g = dataBaru(demo, Date.now()); this.g.demo = demo; rawat(this.g, Date.now()); this.simpan(); } }
 
   private simpan(hanya?: string[]) {
     const { S, ...lain } = this.g, isi: Record<string, Apa> = { ...lain };

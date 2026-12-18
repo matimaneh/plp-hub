@@ -1,0 +1,93 @@
+// Profil tiering pemain: pentagon, peringkat statistik, spesial skill, hero andalan, dan saran tier.
+// Dipakai bersama oleh server (validasi, saran) dan tampilan (kartu, panel).
+
+/** lima sumbu pentagon, nilai 0 sampai 100 dibanding pemain di kelompok peran yang sama */
+export const SUMBU = [['farm', 'Farming'], ['dmg', 'Damage'], ['tf', 'Teamfight'], ['tahan', 'Ketahanan'], ['obj', 'Objektif']];
+
+/** kelompok peran mengikuti metode analis S3. Nama tampilan tidak menyebut istilah analis. */
+export const GRUP = [
+  ['farm', 'Carry', 'Gold Lane dan mage farming'],
+  ['play', 'Playmaker', 'Jungler dan assassin'],
+  ['exp', 'Fighter', 'Exp lane'],
+  ['roam', 'Tank', 'Roamer inisiator'],
+  ['sup', 'Support', 'Roamer support'],
+];
+export const namaGrup = (g) => GRUP.find((x) => x[0] === g)?.[1] ?? '';
+
+/** bobot rating per kelompok, disesuaikan dari rumus analis S3 */
+export const BOBOT = {
+  farm: { farm: 0.3, dmg: 0.3, tf: 0.2, tahan: 0.1, obj: 0.1 },
+  play: { dmg: 0.35, tf: 0.35, farm: 0.1, tahan: 0.1, obj: 0.1 },
+  exp: { tahan: 0.3, tf: 0.25, obj: 0.25, dmg: 0.1, farm: 0.1 },
+  roam: { tahan: 0.35, tf: 0.35, obj: 0.1, dmg: 0.1, farm: 0.1 },
+  sup: { tf: 0.45, tahan: 0.3, obj: 0.15, dmg: 0.05, farm: 0.05 },
+};
+
+/** statistik yang ditampilkan hanya sebagai peringkat, disimpan sebagai persentil 0 sampai 100 */
+export const STAT = [['gpm', 'Gold per menit'], ['dmgshare', 'Porsi damage tim'], ['kp', 'Kill participation'], ['kda', 'KDA'], ['dpd', 'Damage per kematian']];
+export const top = (pct) => `Top ${Math.max(1, Math.min(100, Math.round(100 - pct)))}%`;
+
+export const SKILL_AWAL = ['Shotcaller', 'Initiator', 'Late game carry', 'Early game pressure', 'Clutch', 'Map awareness', 'Flex player', 'Mentor', 'Hero pool luas', 'Objective control'];
+export const SUMBER = [['manual', 'Penilaian admin'], ['s3', 'Data S3'], ['s4', 'Data S4'], ['panel', 'Penilaian panel'], ['contoh', 'Data contoh (demo)']];
+export const YAKIN = [['rendah', 'Belum pasti'], ['sedang', 'Cukup'], ['tinggi', 'Yakin']];
+
+/** rating 0 sampai 100: koreksi admin bila ada, selain itu rata-rata berbobot pentagon */
+export const rating = (pr) => {
+  if (!pr) return null;
+  if (typeof pr.ovr === 'number') return pr.ovr;
+  const b = BOBOT[pr.grup], ax = pr.sumbu ?? {};
+  if (!b || SUMBU.some(([k]) => typeof ax[k] !== 'number')) return null;
+  return Math.round(SUMBU.reduce((s, [k]) => s + ax[k] * b[k], 0));
+};
+
+const FRASA = { farm: 'Spesialis farming', dmg: 'Penghasil damage', tf: 'Penggerak teamfight', tahan: 'Tembok pertahanan', obj: 'Pendorong objektif' };
+/** gaya main: isian admin, atau dirangkai dari sumbu terkuat */
+export const gaya = (pr) => {
+  if (!pr) return '';
+  if (pr.gaya) return pr.gaya;
+  const ax = pr.sumbu ?? {}, k = SUMBU.map(([x]) => x).filter((x) => typeof ax[x] === 'number').sort((a, b) => ax[b] - ax[a])[0];
+  return k ? `${namaGrup(pr.grup)} ${FRASA[k].toLowerCase()}`.trim() : '';
+};
+
+/** rata-rata sumbu pemain lain di kelompok yang sama, untuk garis pembanding pentagon */
+export const rataGrup = (players, grup) => {
+  const L = players.map((p) => p.profil).filter((pr) => pr?.grup === grup && SUMBU.every(([k]) => typeof pr.sumbu?.[k] === 'number'));
+  if (!L.length) return null;
+  return Object.fromEntries(SUMBU.map(([k]) => [k, Math.round(L.reduce((s, pr) => s + pr.sumbu[k], 0) / L.length)]));
+};
+
+/** peringkat rating di kelompok yang sama, dalam persen teratas */
+export const peringkatGrup = (players, p) => {
+  const r = rating(p.profil); if (r == null) return null;
+  const L = players.map((x) => x.profil?.grup === p.profil.grup ? rating(x.profil) : null).filter((x) => x != null);
+  const atas = L.filter((x) => x > r).length;
+  return Math.max(1, Math.round(((atas + 1) / L.length) * 100));
+};
+
+export const KUOTA_AWAL = { sss: 16, s: 20, a: 25, b: 25 };
+/**
+ * Saran tier dari rating. SSS = sejumlah kuota teratas (bawaan sama dengan jumlah squad, karena 1 SSS per squad),
+ * lalu S, A, B dibagi persentase dari sisa pemain yang sudah dinilai, sisanya N. Pemain belum dinilai tidak diberi saran.
+ */
+export const saranTier = (players, kuota = KUOTA_AWAL) => {
+  const L = players.map((p) => [p, rating(p.profil)]).filter(([, r]) => r != null).sort((a, b) => b[1] - a[1] || (b[0].profil.yakin === 'tinggi') - (a[0].profil.yakin === 'tinggi') || a[0].id - b[0].id);
+  const out = new Map(), nSSS = Math.min(Math.max(0, kuota.sss | 0), L.length), sisa = L.length - nSSS;
+  const nS = Math.round((sisa * (kuota.s ?? 0)) / 100), nA = Math.round((sisa * (kuota.a ?? 0)) / 100), nB = Math.round((sisa * (kuota.b ?? 0)) / 100);
+  L.forEach(([p], i) => { out.set(p.id, i < nSSS ? 'SSS' : i < nSSS + nS ? 'S' : i < nSSS + nS + nA ? 'A' : i < nSSS + nS + nA + nB ? 'B' : 'N'); });
+  return out;
+};
+
+/** pemeriksaan keseimbangan sebelum tier dikunci */
+export const simulasi = (players, squads, cfg, tiers) => {
+  const inti = players.filter((p) => p.kind === 'inti' && p.status === 'disetujui'), cad = players.filter((p) => p.kind === 'cadangan' && p.status === 'disetujui');
+  const per = Object.fromEntries(tiers.map((t) => [t, inti.filter((p) => p.tier === t).length]));
+  const belum = inti.filter((p) => !p.tier).length + cad.filter((p) => !p.tier).length;
+  const biaya = inti.reduce((s, p) => s + (cfg[p.tier] ?? 0), 0) + cad.length * (cfg.cadangan ?? 0), modal = squads * (cfg.budget ?? 0);
+  const peringatan = [];
+  if (per.SSS > squads) peringatan.push(`SSS ada ${per.SSS} orang, padahal hanya ${squads} squad. ${per.SSS - squads} pemain SSS tidak akan bisa dibeli.`);
+  if (per.SSS < squads) peringatan.push(`SSS hanya ${per.SSS} orang untuk ${squads} squad. ${squads - per.SSS} squad tidak akan kebagian SSS.`);
+  if (belum) peringatan.push(`${belum} pemain belum punya tier.`);
+  if (biaya > modal) peringatan.push(`Total harga awal ${biaya} Gold melebihi total modal ${modal} Gold.`);
+  if (inti.length < squads * (cfg.inti ?? 5)) peringatan.push(`Pemain inti ${inti.length} orang, kurang dari ${squads * (cfg.inti ?? 5)} slot.`);
+  return { per, belum, biaya, modal, lebih: modal - biaya, perSquad: squads ? Math.round((modal - biaya) / squads) : 0, peringatan, nInti: inti.length, nCad: cad.length };
+};

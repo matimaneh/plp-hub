@@ -66,7 +66,7 @@ try:
         r.select_option('#peranku', 'member'); pilih(r, 'daftar'); r.click('[data-a=form][data-id=inti]')
         for k, v in dict(rn='PakReza', rg='123456', rv='2001', rh='Chou, Ling, Yve', rw='08009998888').items(): r.fill('#' + k, v)
         r.set_input_files('#rf', 'public/ikon-512.png'); r.click('#reg button.go'); ada(r, 'menunggu persetujuan'); r.click('[data-a=profil]'); r.fill('#qn', 'PakRezaB'); r.click('#pff .go'); ada(r, 'PakRezaB')
-        ap.click('[data-a=form][data-id=inti]'); ap.click('[data-a=yes]'); pilih(ap, 'pemain'); ap.select_option('[data-tier]', 'S')
+        ap.click('[data-a=form][data-id=inti]'); ap.click('[data-a=yes]'); pilih(ap, 'tiering'); ap.select_option('[data-tier]', 'S')
         pilih(ap, 'auction'); ap.click('[data-a=start]'); pilih(bd, 'auction'); bd.wait_for_selector('#bar'); bd.click('#bidb'); ada(ap, 'Tim Budi')
         # server mati mendadak di tengah lelang
         mati(q); bd.wait_for_selector('#putus', state='visible', timeout=10000); time.sleep(22); q = nyala(); bd.wait_for_selector('#putus', state='hidden', timeout=25000)

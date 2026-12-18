@@ -5,11 +5,11 @@ export const SQUAD = ['Ronda Malam', 'Kopi Sachet', 'Gas Melon', 'Cicilan Lunas'
 const PIC = ['Bowo', 'Dimas', 'Hendra', 'Yanto', 'Rudi', 'Agus', 'Fajar', 'Iwan', 'Tono', 'Gilang', 'Wawan', 'Joko', 'Eko', 'Bayu', 'Arif', 'Slamet'];
 const N1 = ['Pak', 'Bapak', 'Ayah', 'Om', 'Papa', 'Abah', 'Babe'], N2 = ['Galon', 'Sarung', 'Kopi', 'Ronda', 'Cukur', 'Teras', 'Mudik', 'Gorengan', 'Sandal', 'Remot', 'Obeng', 'Cicilan', 'Parkir', 'Jemuran', 'Senter', 'Ember', 'Koran'];
 export function makeData() {
-  const tiers = (a, b, c, d) => ['SSS'.repeat(1)].flatMap(() => [...Array(a).fill('SSS'), ...Array(b).fill('S'), ...Array(c).fill('A'), ...Array(d).fill('N')]);
-  const T = [...tiers(16, 16, 32, 16), ...tiers(0, 2, 10, 20)], players = [];
+  const tiers = (a, b, c, d, e) => [...Array(a).fill('SSS'), ...Array(b).fill('S'), ...Array(c).fill('A'), ...Array(d).fill('B'), ...Array(e).fill('N')];
+  const T = [...tiers(16, 16, 24, 12, 12), ...tiers(0, 2, 8, 10, 12)], players = [];
   for (let i = 0; i < 117; i++) {
     const role = ROLES[i % 5], cad = ROLES[(i + 1 + (i % 4)) % 5], tier = T[i] || null, pend = i >= 112;
-    const ti = TIERS.indexOf(tier), low = tier ? TIERS[Math.min(3, ti + 1 + (i % 3))] : null;
+    const ti = TIERS.indexOf(tier), low = tier ? TIERS[Math.min(TIERS.length - 1, ti + 1 + (i % 3))] : null;
     const r = {}; if (tier) { r[role] = tier; if (i % 6) r[cad] = low; }
     const H = HERO[role], k = i % 6;
     players.push({ id: i + 1, nick: N1[i % 7] + N2[i % 17], gid: String(104000000 + i * 73511), server: String(2001 + i * 13), wa: '0800-555-' + String(1000 + i), role, cad, heroes: [H[k], H[(k + 1) % 6], H[(k + 3) % 6]], tier, rating: r, kind: i < 80 || (i >= 112 && i < 115) ? 'inti' : 'cadangan', status: pend ? 'menunggu' : 'disetujui', foto: null, tags: pend ? [] : [i % 7 === 0 && 'S1 Winner', i % 11 === 2 && 'S2 Winner', i % 13 === 4 && 'S3 Winner', i % 9 === 1 && 'Recommended by Admin'].filter(Boolean) });
