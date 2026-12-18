@@ -31,3 +31,11 @@ Catatan permintaan Reza. Dikerjakan setelah semua halaman selesai dibahas dan ur
 
 ## 5. Squad
 - Siapkan tempat logo tim per squad (diunggah PIC atau admin). Detail aturannya dibahas nanti.
+
+## 6. Transfer
+- Sudah cukup seperti sekarang.
+
+## 9. Pendaftaran (dibahas lebih awal)
+- Setiap pendaftaran terikat ke satu event. Saat membuka pendaftaran, admin memilih untuk turnamen yang mana.
+- Beberapa pendaftaran boleh buka bersamaan (misalnya dua turnamen berformat sama), masing-masing dengan batas tanggal dan kuota sendiri.
+- Anggota melihat kartu pendaftaran yang buka (nama turnamen, format, jadwal, sisa kuota) lalu memilih. Admin melihat pendaftar terpisah per turnamen.
