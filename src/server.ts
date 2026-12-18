@@ -1,6 +1,6 @@
 import handler from "@tanstack/react-start/server-entry";
 import type { Env } from "./server/env.ts";
-import { rute, sesi, siap } from "./server/masuk.ts";
+import { bacaSegel, rute, sesi, siap } from "./server/masuk.ts";
 
 export { Hub } from "./server/hub.ts";
 
@@ -19,6 +19,15 @@ async function api(req: Request, env: Env, u: URL): Promise<Response> {
   const s = asli ? await sesi(req, env) : null;
   if (u.pathname === "/api/status") return Response.json({ mode: asli ? "asli" : "demo", masuk: !asli || !!s, siap: !asli || siap(env) }, { headers: { "Cache-Control": "no-store" } });
   let ruang = "asli", orang: object | null = s && { uid: s.uid, nama: s.nama, email: s.email, demo: false };
+  // ruang latihan: data contoh di aplikasi asli, hanya lewat link bertanda tangan dari admin
+  const lat = asli ? u.searchParams.get("latihan") : null;
+  if (lat && u.pathname !== "/api/status") {
+    if (!s) return new Response("Belum masuk", { status: 401 });
+    const x = lat.length < 400 ? await bacaSegel<{ r: string; jenis: string }>(lat, env.SESSION_SECRET as string) : null;
+    if (!x || x.jenis !== "latihan" || typeof x.r !== "string" || !/^[a-z0-9]{10,32}$/.test(x.r)) return new Response("Link latihan tidak valid atau sudah kedaluwarsa", { status: 400 });
+    ruang = `latihan:${x.r}`;
+    orang = { uid: s.uid, nama: s.nama, email: s.email, demo: true, latihan: true, peran: u.searchParams.get("peran") ?? "member", me: Number(u.searchParams.get("me")) || 1 };
+  }
   if (!asli) {
     ruang = u.searchParams.get("ruang") ?? "";
     if (!/^[a-z0-9]{6,32}$/.test(ruang)) return new Response("Ruang demo tidak valid", { status: 400 });
@@ -30,7 +39,7 @@ async function api(req: Request, env: Env, u: URL): Promise<Response> {
   const h = new Headers(req.headers);
   h.set("X-Orang", encodeURIComponent(JSON.stringify(orang)));
   const t = new URL(u); t.pathname = u.pathname.slice(4);
-  return env.HUB.get(env.HUB.idFromName(asli ? "asli" : `demo:${ruang}`)).fetch(new Request(t, new Request(req, { headers: h })));
+  return env.HUB.get(env.HUB.idFromName(asli ? ruang : `demo:${ruang}`)).fetch(new Request(t, new Request(req, { headers: h })));
 }
 
 export default {

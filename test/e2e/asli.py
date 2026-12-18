@@ -56,6 +56,9 @@ try:
         # terbitkan event, beri Asep peran Admin Turnamen
         pilih(r, 'event'); r.click('[data-a=evform][data-id="1"]'); r.select_option('#es', 'terbit'); r.click('#evf .go'); bd.wait_for_selector('#nav [data-p=daftar]', state='attached')
         pilih(r, 'akses'); r.check('[data-usr="g3:turnamen"]'); ap.wait_for_function("document.querySelector('#peranku').value==='turnamen'")
+        # pendaftaran tertutup sampai admin membukanya untuk event ini
+        pilih(bd, 'daftar'); ada(bd, 'belum dibuka'); assert bd.locator('#reg').count() == 0
+        pilih(r, 'daftar'); r.select_option('#dfb', '1'); r.click('#dff .go'); ada(bd, 'Daftar sebagai')
         # Budi mendaftar PIC dan disetujui: langsung menjadi PIC tanpa login ulang
         pilih(bd, 'daftar'); bd.click('[data-a=form][data-id=pic]'); bd.fill('#rn', 'Pak Budi'); bd.fill('#rs', 'Tim Budi'); bd.fill('#rw', '08001234567'); bd.click('#reg button.go'); ada(bd, 'menunggu persetujuan')
         pilih(ap, 'daftar'); ap.click('[data-a=form][data-id=pic]'); ap.click('[data-a=yes]'); bd.wait_for_function("document.querySelector('#peranku').value==='pic'"); bd.screenshot(path='/tmp/a2.png')
@@ -72,6 +75,13 @@ try:
         # cabut peran: menu langsung hilang
         r.select_option('#peranku', 'super'); pilih(r, 'akses'); r.uncheck('[data-usr="g3:turnamen"]'); ap.wait_for_function("!document.querySelector('#nav [data-p=atur]')"); 
         ap.evaluate('1'); d = json.loads(minta('/api/cadangan', reza)[1]); assert len(d['S']['sales']) == 1 and d['S']['sales'][0]['price'] == 200
+        # ruang latihan: dibuat Pengurus Utama, PIC ikut lewat link, data asli tidak tersentuh
+        assert bd.locator('[data-a=latbuat]').count() == 0
+        pilih(r, 'atur'); r.click('[data-a=latbuat]'); r.wait_for_selector('.card a.wa[href*="latihan="]'); href = r.get_attribute('.card a.wa[href*="latihan="]', 'href')
+        assert minta('/api/ws' + href[1:].replace('latihan=', 'latihan=x'), budi, h=O)[0] == 400 and minta('/api/ws?latihan=' + budi, budi, h=O)[0] == 400
+        lt = buka(budi); lt.goto(U + href); lt.wait_for_selector('#main h1'); assert 'Ruang latihan' in lt.inner_text('#demot') and lt.is_visible('#demo')
+        lt.select_option('#role', 'pic'); lt.wait_for_timeout(300); pilih(lt, 'squad'); ada(lt, 'Ronda Malam')
+        d = json.loads(minta('/api/cadangan', reza)[1]); assert len(d['S']['players']) == 1 and 'Ronda Malam' not in json.dumps(d['S']['squads'])
         # pasang sebagai aplikasi
         man = z.evaluate("fetch('/manifest.webmanifest').then(r=>r.json())"); assert man['display'] == 'standalone'; assert z.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)")
         mati(q); q = None; z.goto(U, wait_until='domcontentloaded'); assert 'offline' in z.inner_text('body')

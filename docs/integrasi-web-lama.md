@@ -110,7 +110,7 @@ HUB menyediakan `GET /api/public/events` berisi event yang sudah terbit, tanpa d
 - Pilihan utama: HUB memakai penyedia login yang sama dengan web lama, kalau mendukung. Akun yang login tetap orang yang sama.
 - Kalau tidak bisa: login Google di HUB, dicocokkan sekali lewat email yang **sudah terverifikasi di kedua sisi**, lalu disimpan sebagai pasangan `member_id`. Setelah itu email tidak dipakai lagi untuk mencocokkan.
 - Pengguna Discord atau username tanpa email terverifikasi dihubungkan lewat kode sekali pakai dari web lama, atau oleh admin. Jangan mencocokkan lewat nickname.
-- Akses admin HUB tidak diambil otomatis dari web lama. Super Admin yang memberikannya.
+- Akses admin HUB tidak diambil otomatis dari web lama. Pengurus Utama yang memberikannya.
 
 ## Kalau web lama tidak bisa dihubungi
 

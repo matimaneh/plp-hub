@@ -81,3 +81,5 @@ body.tamu header,body.tamu #demo,body.tamu #tab{display:none}.masuk{min-height:8
  main{padding-bottom:110px}#ctl.pic{bottom:calc(72px + env(safe-area-inset-bottom))}body.cast main{padding-bottom:64px}
 }
 @media(max-width:899px){#keluar svg{display:none}}
+.logo-sq{flex:none;display:inline-grid;place-items:center;border-radius:12px;object-fit:cover;background:var(--navy);color:#fff;font-family:"Chakra Petch",sans-serif;font-weight:700;letter-spacing:.02em}.unggah-logo{position:relative;display:inline-flex;align-items:center;min-height:36px;margin:10px 0 4px;padding:0 12px;border:1px solid var(--ln);border-radius:8px;font-size:14px;color:var(--ink);font-weight:700;cursor:pointer}.unggah-logo:hover{border-color:var(--au)}.unggah-logo:focus-within{outline:3px solid #1f5fbf;outline-offset:2px}.unggah-logo input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;width:100%}
+button.go .mu,.lanjut .mu{color:#3d2a0a}

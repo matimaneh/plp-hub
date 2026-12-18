@@ -54,6 +54,11 @@ test("tawaran bursa tetap rahasia dan pemenangnya benar", () => {
 
 test("aplikasi asli: mendaftar, disetujui menjadi PIC, lelang, dan pemain mundur diganti", () => {
   const g = dataBaru(false, now), adm = { ...K.turnamen, demo: false }; g.users = {};
+  const u0 = { uid: "g0", kunci: "ug0", nama: "Calon", peran: ["member"], pid: null, sid: null, demo: false, now };
+  tolak(g, u0, "daftar.pic", { pic: "Pak Nol", name: "Tim Nol", wa: "08001234567" });
+  perintah["daftar.atur"](g, adm, { id: 1, buka: true, batas: "2027-01-29", kuota: { pic: 16, inti: 80, cadangan: 32 } });
+  tolak(g, { ...u0, now: Date.parse("2027-01-30T00:00:00Z") }, "daftar.pic", { pic: "Pak Nol", name: "Tim Nol", wa: "08001234567" });
+  perintah["daftar.atur"](g, adm, { id: 1, buka: true, batas: "", kuota: { pic: 16, inti: 80, cadangan: 32 } });
   assert.equal(g.S.players.length, 0);
   const u = (i) => { const uid = `g${i}`; g.users[uid] ??= { nama: `Orang ${i}`, admin: [], pid: null, sid: null }; const z = g.users[uid]; return { uid, kunci: `u${uid}`, nama: z.nama, peran: z.sid ? ["pic", "member"] : ["member"], pid: z.pid, sid: z.sid, demo: false, now }; };
   const profil = (i) => ({ kind: "inti", nick: `Pemain${i}`, gid: String(1000 + i), server: "1", wa: "08001234567", role: "EXP", cad: "Mid", heroes: ["a", "b", "c"] });
@@ -71,4 +76,21 @@ test("aplikasi asli: mendaftar, disetujui menjadi PIC, lelang, dan pemain mundur
 
 test("super admin tidak bisa mengunci dirinya sendiri", () => {
   const g = baru(); g.users = { super: { nama: "x", admin: ["super"] } }; tolak(g, K.super, "pengguna.peran", { uid: "super", peran: [] }); for (const p of ["turnamen", "caster"]) perintah.akses(g, K.super, { peran: p, izin: "log", ya: false }); tolak(g, K.super, "akses", { peran: "super", izin: "log", ya: false });
+});
+
+test("pendaftaran mengikuti event, kuota event, dan logo squad hanya oleh yang berhak", () => {
+  const g = baru(), e = g.B.events.find((x) => x.auction);
+  for (const p of ["caster", "merch", "pic", "member"]) tolak(g, K[p], "daftar.atur", { id: e.id, buka: false, kuota: { pic: 1, inti: 1, cadangan: 1 } });
+  perintah["daftar.atur"](g, K.turnamen, { id: e.id, buka: true, batas: "", kuota: { pic: 17, inti: 2, cadangan: 32 } });
+  assert.equal(e.daftar.kuota.pic, 17);
+  const n = g.S.players.filter((p) => p.kind === "inti" && p.status === "disetujui").length; assert.ok(n > 2);
+  perintah["daftar.pemain"](g, K.member, { kind: "inti", nick: "Baru", gid: "77777", server: "1", wa: "08001234567", role: "EXP", cad: "Mid", heroes: ["a", "b", "c"] });
+  const b = g.S.players.at(-1); perintah["daftar.putus"](g, K.turnamen, { id: b.id, ya: true }); assert.equal(b.status, "tunggu", "kuota event penuh, masuk daftar tunggu");
+  perintah["daftar.atur"](g, K.turnamen, { id: e.id, buka: false, batas: "", kuota: { pic: 16, inti: 80, cadangan: 32 } });
+  tolak(g, K.member, "daftar.pemain", { kind: "inti", nick: "Lagi", gid: "88888", server: "1", wa: "08001234567", role: "EXP", cad: "Mid", heroes: ["a", "b", "c"] });
+  const id = "0123abcd-0123-4567-89ab-0123456789ab";
+  tolak(g, orang("pic", { sid: 2, kunci: "s2" }), "squad.logo", { sid: 1, file: id }); tolak(g, K.member, "squad.logo", { sid: 1, file: id });
+  perintah["squad.logo"](g, K.pic, { sid: 1, file: id }); assert.equal(g.S.squads[0].logo, id);
+  perintah["squad.logo"](g, K.turnamen, { sid: 3, file: id }); assert.equal(g.S.squads[2].logo, id);
+  assert.ok(!JSON.stringify(BAGIAN.squad(g, K.member)).includes(g.S.squads[4].wa));
 });

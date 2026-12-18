@@ -19,7 +19,7 @@ Pendaftaran dijadwalkan 28 Desember sampai 10 Januari. Kalau sambungan web lama 
 
 ## Syarat selesai
 
-**Tahap 0.** Semua izin diuji lewat permintaan langsung ke server, bukan hanya lewat tampilan. Super Admin tidak bisa terkunci di luar.
+**Tahap 0.** Semua izin diuji lewat permintaan langsung ke server, bukan hanya lewat tampilan. Pengurus Utama tidak bisa terkunci di luar.
 
 **Tahap 1.** Event draf tidak terlihat member, termasuk lewat URL langsung. PIC tidak bisa mendaftar sebagai pemain.
 

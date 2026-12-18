@@ -2,10 +2,11 @@ import { DurableObject } from "cloudflare:workers";
 import { Auction as A } from "../shared/engine.js";
 import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak } from "./logika.ts";
 import type { Env } from "./env.ts";
+import { segel } from "./masuk.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: isi pesan diperiksa oleh tiap perintah
 type Apa = any;
-type Orang = { uid: string; nama: string; email: string; demo: boolean; peran?: string; me?: number };
+type Orang = { uid: string; nama: string; email: string; demo: boolean; latihan?: boolean; peran?: string; me?: number };
 type Simpanan = { orang: Orang };
 
 const MAKS_PESAN = 16_000;
@@ -67,7 +68,7 @@ export class Hub extends DurableObject<Env> {
     const now = Date.now();
     if (o.demo) {
       const pic = o.peran === "pic", q = pic ? A.sq(this.g.S, o.me) : null;
-      return { uid: o.uid, kunci: pic ? `s${o.me}` : o.peran === "member" ? "p1" : `demo-${o.peran}`, nama: pic && q ? `PIC ${q.name}` : ({ super: "Super Admin", turnamen: "Admin Turnamen", caster: "Admin Caster", merch: "Admin Merch", member: A.pl(this.g.S, 1)?.nick ?? "Member" } as Apa)[o.peran ?? "member"], peran: [o.peran ?? "member"], pid: o.peran === "member" ? 1 : null, sid: pic && q ? (o.me as number) : null, demo: true, now };
+      return { uid: o.uid, kunci: pic ? `s${o.me}` : o.peran === "member" ? "p1" : `demo-${o.peran}`, nama: pic && q ? `PIC ${q.name}` : ({ super: "Pengurus Utama", turnamen: "Admin Turnamen", caster: "Admin Caster", merch: "Admin Merch", member: A.pl(this.g.S, 1)?.nick ?? "Member" } as Apa)[o.peran ?? "member"], peran: [o.peran ?? "member"], pid: o.peran === "member" ? 1 : null, sid: pic && q ? (o.me as number) : null, demo: true, now };
     }
     const u = this.g.users[o.uid] ?? {}, peran = [...(u.admin ?? [])];
     if (this.superAdmin(o.email) && !peran.includes("super")) peran.push("super");
@@ -175,6 +176,14 @@ export class Hub extends DurableObject<Env> {
     }
     if (p.c === "demo.ulang" && s.orang.demo) { this.g = dataBaru(true, Date.now()); this.g.demo = true; this.simpan(); this.kirimSemua(); jawab(true, "Demo diulang dari awal."); await this.jadwalkan(); return; }
     const k = this.konteks(s.orang);
+    if (p.c === "latihan.buat") {
+      if (k.demo || !(k.peran.includes("super") || bisa(this.g, k, "kendali"))) return jawab(false, "Hanya Pengurus Utama dan admin yang bisa membuat ruang latihan.");
+      if (!this.boleh(`l${k.kunci}`, 5, 60_000)) return jawab(false, "Terlalu cepat. Tunggu sebentar.");
+      const r = Array.from(crypto.getRandomValues(new Uint8Array(14)), (x) => (x % 36).toString(36)).join(""), exp = Date.now() + 45 * HARI;
+      const kode = await segel({ jenis: "latihan", r, exp }, this.env.SESSION_SECRET as string);
+      this.g.latihan = [{ r, kode, oleh: k.nama, t: Date.now(), exp }, ...(this.g.latihan ?? [])].filter((x: Apa) => x.exp > Date.now()).slice(0, 10);
+      A.note(this.g.S, k.nama, "Ruang latihan auction dibuat"); this.simpan(); this.kirimSemua(["umum", "log"]); return jawab(true, "Ruang latihan dibuat. Salin linknya untuk mengajak PIC.");
+    }
     if (!this.boleh(`w${k.kunci}${s.orang.uid}`, 25, 5000)) return jawab(false, "Terlalu cepat. Tunggu sebentar.");
     const f = Object.hasOwn(perintah, p.c) ? perintah[p.c] : null;
     if (!f) return jawab(false, "Perintah tidak dikenal.");

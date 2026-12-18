@@ -26,7 +26,11 @@ const tulis = (nama: string, isi: string, detik: number) => `${nama}=${isi}; Pat
 
 export type Sesi = { uid: string; nama: string; email: string; exp: number };
 export const siap = (env: Env) => !!(env.GOOGLE_CLIENT_ID && (env.SESSION_SECRET?.length ?? 0) >= 32);
-export const sesi = async (req: Request, env: Env) => siap(env) ? bacaSegel<Sesi>(kue(req, "__Host-plp"), env.SESSION_SECRET as string) : null;
+export const sesi = async (req: Request, env: Env) => {
+  const x = siap(env) ? await bacaSegel<Sesi & { jenis?: string }>(kue(req, "__Host-plp"), env.SESSION_SECRET as string) : null;
+  // nilai bertanda tangan lain (misalnya link latihan) tidak boleh dipakai sebagai sesi
+  return x && !x.jenis && typeof x.uid === "string" && typeof x.email === "string" ? x : null;
+};
 
 export async function rute(req: Request, env: Env, u: URL): Promise<Response | null> {
   const balik = `${u.origin}/api/masuk/google/selesai`;

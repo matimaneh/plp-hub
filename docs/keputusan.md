@@ -14,11 +14,11 @@ Per 16 Desember 2026. Semua angka adalah nilai awal yang bisa diubah admin.
 
 ## Peran
 
-Satu akun boleh punya beberapa peran. Super Admin mengubah izin lewat panel Hak akses, dan izin Super Admin sendiri tidak bisa dicabut dari sana.
+Satu akun boleh punya beberapa peran. Pengurus Utama mengubah izin lewat panel Hak akses, dan izin Pengurus Utama sendiri tidak bisa dicabut dari sana.
 
 | Peran | Bisa mengubah |
 |---|---|
-| Super Admin | Semuanya |
+| Pengurus Utama | Semuanya |
 | Admin Turnamen | Event, pendaftaran, tier, tag, auction, rating, lineup, bursa, Timnas, kabar |
 | Admin Caster | Broadcast saja |
 | Admin Merch | Merch saja |
@@ -46,7 +46,7 @@ Admin Caster dan Admin Merch bisa melihat halaman umum lain tanpa tombol edit. A
 - 16 squad: 16 PIC, 80 pemain inti, 32 cadangan. Squad berisi 5 inti dan 2 cadangan.
 - Pendaftaran terpisah untuk PIC, pemain inti, dan cadangan. Kelebihan kuota masuk daftar tunggu.
 - PIC tidak bisa menjadi pemain.
-- Tier SSS, S, A, N ditetapkan admin dan dikunci sebelum auction. Setelah terkunci hanya Super Admin yang bisa mengubah.
+- Tier SSS, S, A, N ditetapkan admin dan dikunci sebelum auction. Setelah terkunci hanya Pengurus Utama yang bisa mengubah.
 - Rating per role terpisah dari tier. Kartu pemain menampilkan rating terendah dan role-nya.
 - Tag bebas, maksimal 4 per pemain, misalnya "S1 Winner".
 

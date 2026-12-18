@@ -33,3 +33,9 @@
 ## Status layanan
 
 - Sejak 16 Desember 2026 aplikasi berjalan di mode asli. Untuk uji demo di komputer, jalankan `test/e2e/jalan.sh 8799 --var MODE:demo`.
+
+## Tahap 1 pembahasan per halaman (18 Desember 2026)
+- Peran `super` tetap bernama `super` di kode, tampil sebagai **Pengurus Utama**.
+- Pendaftaran milik event: `event.daftar = { buka, batas, kuota }`. Perintah `daftar.atur`. Event auction lama tanpa `daftar` dianggap tertutup.
+- Ruang latihan: link `/?latihan=<kode>`. Kode adalah nilai bertanda tangan `{ jenis: "latihan", r, exp }` (45 hari) dengan SESSION_SECRET, dibuat lewat perintah `latihan.buat` oleh Pengurus Utama atau pemegang izin kendali. Router memeriksa tanda tangan lalu membuka Durable Object `latihan:<r>` berisi data contoh. Wajib login. Sesi menolak nilai bertanda tangan yang punya `jenis`, jadi link latihan tidak bisa dipakai sebagai cookie sesi.
+- Logo squad: `squad.logo` disimpan sebagai berkas foto, diubah oleh PIC squad itu atau pemegang izin `setuju`.

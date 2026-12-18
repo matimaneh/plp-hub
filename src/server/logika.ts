@@ -15,6 +15,9 @@ const AKSES: Record<string, string[]> = {
   caster: ["siaran", "caster"], merch: ["merch"], pic: ["bid"], member: [],
 };
 export const KUOTA: Record<string, number> = { pic: 16, inti: 80, cadangan: 32 };
+export const daftarBaru = (buka: boolean) => ({ buka, batas: "", kuota: { ...KUOTA } });
+/** pendaftaran event terbuka bila dibuka admin dan belum lewat batas tanggal (WIB) */
+export const bukaDaftar = (e: Apa, now: number) => !!e?.daftar?.buka && (!e.daftar.batas || e.daftar.batas >= hariIni(now));
 const TIM = 99, BANGKU = 2;
 
 const tolak = (p: string): never => { throw new Tolak(p); };
@@ -60,9 +63,9 @@ export function dataBaru(demo: boolean, now: number): Data {
   if (demo) {
     Object.assign(g, { B: makeBroadcast(S.players), M: makeMerch(S.players), TN: makeTimnas(), KB: makeKabar() });
     g.TR.win.push({ id: 1, mulai: "2027-02-15", selesai: "2027-02-21" });
-    A.fill(S);
+    A.fill(S); for (const e of g.B.events) if (e.auction) e.daftar = daftarBaru(true);
   } else {
-    g.B.events.push({ id: 1, nama: "Auction Season 4", kat: "Turnamen", tgl: "2027-01-30", jam: "19:30", kanal: "YouTube", link: "", butuh: 3, status: "draf", info: "Lelang pemain 16 squad.", auction: true });
+    g.B.events.push({ id: 1, nama: "Auction Season 4", kat: "Turnamen", tgl: "2027-01-30", jam: "19:30", kanal: "YouTube", link: "", butuh: 3, status: "draf", info: "Lelang pemain 16 squad.", auction: true, daftar: daftarBaru(false) });
   }
   return g;
 }
@@ -98,6 +101,7 @@ const cekT = (g: Data, t: Apa, now: number) => {
 };
 // dipanggil sebelum setiap perintah dan setiap pengiriman data
 export function rawat(g: Data, now: number) {
+  for (const e of g.B.events) if (e.auction && !e.daftar) e.daftar = daftarBaru(!!g.demo);
   const w = jendela(g, now);
   if (w && !w.bonus && g.S.status === "selesai") { w.bonus = true; A.bonus(g.S, g.TR.bonus, "Sistem"); }
 }
@@ -113,7 +117,9 @@ const isianPemain = (a: Apa) => {
   return { nick: teks(a.nick, "Nickname", 18), gid: digit(a.gid, "ID game"), server: digit(a.server, "Server"), wa: telp(a.wa), role, cad, heroes: heroes(a.heroes), foto: berkas(a.foto) };
 };
 const unik = (g: Data, o: Apa, kecuali = 0) => { if (g.S.players.some((p: Apa) => p.id !== kecuali && p.gid === o.gid && !["ditolak", "mundur"].includes(p.status))) tolak("ID game ini sudah terdaftar."); };
+const daftarWajib = (g: Data, k: Konteks) => { const e = aucWajib(g); if (!bukaDaftar(e, k.now)) tolak(e.daftar?.buka ? "Pendaftaran sudah melewati batas tanggal." : "Pendaftaran event ini belum dibuka."); return e; };
 const tautkan = (g: Data, k: Konteks, f: Apa) => { if (!k.demo && g.users[k.uid]) Object.assign(g.users[k.uid], f); };
+const kuota = (g: Data, kind: string) => auc(g)?.daftar?.kuota?.[kind] ?? KUOTA[kind];
 const disetujui = (g: Data, kind: string) => kind === "pic" ? g.S.squads.length : g.S.players.filter((p: Apa) => p.kind === kind && p.status === "disetujui").length;
 
 /* lineup */
@@ -148,7 +154,7 @@ export const perintah: Record<string, P> = {
     g.S.cfg = c; catat(g, k, "Pengaturan auction diubah"); return "Pengaturan disimpan.";
   },
   "lelang.preset": (g, k, a) => { wajib(g, k, "atur"); g.S.cfg = { ...g.S.cfg, ...({ nol: NOL, sss: SSSSAJA, tier: PERTIER } as Apa)[pilih(a.nama, "Pilihan", ["nol", "sss", "tier"])] }; catat(g, k, "Harga awal diubah"); return "Harga awal disimpan."; },
-  "lelang.kunci": (g, k, a) => { wajib(g, k, "atur"); if (g.kunci && !k.peran.includes("super")) tolak("Hanya Super Admin yang bisa membuka kunci tier."); g.kunci = a.ya === true; catat(g, k, g.kunci ? "Tier dikunci" : "Kunci tier dibuka"); },
+  "lelang.kunci": (g, k, a) => { wajib(g, k, "atur"); if (g.kunci && !k.peran.includes("super")) tolak("Hanya Pengurus Utama yang bisa membuka kunci tier."); g.kunci = a.ya === true; catat(g, k, g.kunci ? "Tier dikunci" : "Kunci tier dibuka"); },
   bid: (g, k, a) => {
     aucWajib(g); wajib(g, k, "bid"); const sid = picK(g, k);
     if (g.S.lot?.pid !== a.pid) tolak("Pemain sudah berganti.");
@@ -159,12 +165,12 @@ export const perintah: Record<string, P> = {
 
   /* pendaftaran dan pemain */
   "daftar.pemain": (g, k, a) => {
-    aucWajib(g); terdaftar(g, k); const kind = pilih(a.kind, "Jenis", ["inti", "cadangan"]), o = isianPemain(a); unik(g, o);
+    daftarWajib(g, k); terdaftar(g, k); const kind = pilih(a.kind, "Jenis", ["inti", "cadangan"]), o = isianPemain(a); unik(g, o);
     const p = { id: id(g), ...o, tier: null, tags: [], rating: {}, kind, status: "menunggu", key: k.kunci };
     g.S.players.push(p); tautkan(g, k, { pid: p.id }); catat(g, p.nick, `Mendaftar sebagai ${kind === "inti" ? "pemain inti" : "cadangan"}`); return "Pendaftaran terkirim, menunggu persetujuan admin.";
   },
   "daftar.pic": (g, k, a) => {
-    aucWajib(g); terdaftar(g, k); if (g.S.mulai) tolak("Auction sudah dimulai, pendaftaran PIC ditutup.");
+    daftarWajib(g, k); terdaftar(g, k); if (g.S.mulai) tolak("Auction sudah dimulai, pendaftaran PIC ditutup.");
     const o = { id: id(g), pic: teks(a.pic, "Nama PIC", 24), name: teks(a.name, "Nama squad", 24), wa: telp(a.wa), status: "menunggu", key: k.kunci, uid: k.uid };
     g.picBaru.push(o); catat(g, o.pic, "Mendaftar sebagai PIC"); return "Pendaftaran terkirim, menunggu persetujuan admin.";
   },
@@ -173,7 +179,7 @@ export const perintah: Record<string, P> = {
     if (!p || !["menunggu", "tunggu"].includes(p.status)) tolak("Pendaftaran ini sudah diproses.");
     const nama = p.nick || p.pic;
     if (a.ya !== true) { p.status = "ditolak"; catat(g, k, `Pendaftaran ${nama} ditolak`); return; }
-    if (disetujui(g, pic ? "pic" : p.kind) >= KUOTA[pic ? "pic" : p.kind] || g.S.mulai) { p.status = "tunggu"; catat(g, k, `${nama} masuk daftar tunggu`); return `${nama} masuk daftar tunggu.`; }
+    if (disetujui(g, pic ? "pic" : p.kind) >= kuota(g, pic ? "pic" : p.kind) || g.S.mulai) { p.status = "tunggu"; catat(g, k, `${nama} masuk daftar tunggu`); return `${nama} masuk daftar tunggu.`; }
     p.status = "disetujui";
     if (pic) {
       if (g.S.players.some((x: Apa) => x.key === p.key && ["menunggu", "disetujui", "tunggu"].includes(x.status))) { p.status = "menunggu"; tolak("Orang ini juga terdaftar sebagai pemain. Tolak salah satunya dulu."); }
@@ -181,6 +187,18 @@ export const perintah: Record<string, P> = {
       if (g.users[p.uid]) g.users[p.uid].sid = q.id;
     } else if (g.S.status === "siap") A.fill(g.S);
     catat(g, k, `${nama} disetujui`);
+  },
+  "daftar.atur": (g, k, a) => {
+    wajib(g, k, "event"); const e = evWajib(g, a.id), d = (e.daftar ??= daftarBaru(false)), kq: Apa = {};
+    const jenis = e.auction ? ["pic", "inti", "cadangan"] : ["tim"];
+    for (const j of jenis) kq[j] = angka(a.kuota?.[j], `Kuota ${j}`, 1, 500);
+    Object.assign(d, { buka: a.buka === true, batas: tanggal(a.batas, "Batas pendaftaran", true), kuota: kq });
+    catat(g, k, `Pendaftaran ${e.nama} ${d.buka ? "dibuka" : "ditutup"}`); return d.buka ? "Pendaftaran dibuka." : "Pendaftaran ditutup.";
+  },
+  "squad.logo": (g, k, a) => {
+    const q = A.sq(g.S, a.sid) ?? tolak("Squad tidak ditemukan.");
+    if (!bisa(g, k, "setuju") && !(k.peran.includes("pic") && k.sid === q.id)) tolak("Hanya PIC squad ini atau admin.");
+    q.logo = berkas(a.file); catat(g, k, `Logo ${q.name} ${q.logo ? "diganti" : "dihapus"}`); return q.logo ? "Logo squad disimpan." : "Logo squad dihapus.";
   },
   "profil.ubah": (g, k, a) => {
     const admin = bisa(g, k, "setuju"), p = pl(g, admin && a.id ? a.id : k.pid);
@@ -354,9 +372,9 @@ export const perintah: Record<string, P> = {
   },
   "kabar.hapus": (g, k, a) => { wajib(g, k, "umum"); g.KB = g.KB.filter((x: Apa) => x.id !== a.id); catat(g, k, "Kabar dihapus"); return "Kabar dihapus."; },
 
-  /* hak akses, khusus Super Admin */
-  akses: (g, k, a) => { if (!k.peran.includes("super")) tolak("Hanya Super Admin."); const p = pilih(a.peran, "Peran", Object.keys(AKSES)), i = pilih(a.izin, "Izin", IZIN); if (i === "bid" && p !== "pic") tolak("Izin bid hanya untuk PIC."); g.acc[p] = a.ya === true ? [...new Set([...g.acc[p], i])] : g.acc[p].filter((x: string) => x !== i); catat(g, k, `Akses ${p}: ${i} ${a.ya === true ? "diberikan" : "dicabut"}`); },
-  "pengguna.peran": (g, k, a) => { if (!k.peran.includes("super")) tolak("Hanya Super Admin."); const u = g.users[a.uid] ?? tolak("Pengguna tidak ditemukan."); const p = Array.isArray(a.peran) ? a.peran.map((x: Apa) => pilih(x, "Peran", ["super", "turnamen", "caster", "merch"])) : tolak("Peran tidak valid."); if (a.uid === k.uid && !p.includes("super")) tolak("Kamu tidak bisa mencabut akses Super Admin milikmu sendiri."); u.admin = [...new Set(p)]; catat(g, k, `Peran ${u.nama} diubah`); return "Peran disimpan."; },
+  /* hak akses, khusus Pengurus Utama */
+  akses: (g, k, a) => { if (!k.peran.includes("super")) tolak("Hanya Pengurus Utama."); const p = pilih(a.peran, "Peran", Object.keys(AKSES)), i = pilih(a.izin, "Izin", IZIN); if (i === "bid" && p !== "pic") tolak("Izin bid hanya untuk PIC."); g.acc[p] = a.ya === true ? [...new Set([...g.acc[p], i])] : g.acc[p].filter((x: string) => x !== i); catat(g, k, `Akses ${p}: ${i} ${a.ya === true ? "diberikan" : "dicabut"}`); },
+  "pengguna.peran": (g, k, a) => { if (!k.peran.includes("super")) tolak("Hanya Pengurus Utama."); const u = g.users[a.uid] ?? tolak("Pengguna tidak ditemukan."); const p = Array.isArray(a.peran) ? a.peran.map((x: Apa) => pilih(x, "Peran", ["super", "turnamen", "caster", "merch"])) : tolak("Peran tidak valid."); if (a.uid === k.uid && !p.includes("super")) tolak("Kamu tidak bisa mencabut akses Pengurus Utama milikmu sendiri."); u.admin = [...new Set(p)]; catat(g, k, `Peran ${u.nama} diubah`); return "Peran disimpan."; },
 
   /* alat demo */
   "demo.robot": (g, k, a) => { if (!k.demo) tolak("Hanya untuk demo."); g.robot = { on: a.on === true, cepat: pilih(a.cepat ?? 1, "Kecepatan", [1, 4, 12]) }; if (g.robot.on && auc(g) && ["siap", "jeda"].includes(g.S.status)) harus(A.start(g.S, "Demo")); if (!g.robot.on) A.pause(g.S, "Demo"); },
@@ -400,7 +418,7 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   bursa: (g, k) => { const t = bisa(g, k, "transfer"), q = k.peran.includes("pic") ? k.sid : null; return { ...g.TR, list: g.TR.list.filter((x: Apa) => t || x.st === "sah" || (q != null && (x.from === q || x.to === q))), bid: g.TR.bid.map((b: Apa) => t || b.sid === q ? b : { pid: b.pid, sid: 0 }), demoPic: g.demoPic }; },
   timnas: (g, k) => { const t = bisa(g, k, "timnas"); return { skuad: g.TN.skuad, seleksi: g.TN.seleksi.filter((x: Apa) => t || x.status !== "draf"), daftar: g.TN.daftar.filter((d: Apa) => t || (k.pid != null && d.pid === k.pid)) }; },
   kabar: (g, k) => g.KB.filter((x: Apa) => bisa(g, k, "umum") || !x.sampai || x.sampai >= hariIni(k.now)),
-  umum: (g, k) => ({ kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid })) : [] }),
+  umum: (g, k) => ({ latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid })) : [] }),
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),
   saya: (g, k) => { const p = k.pid != null ? A.pl(g.S, k.pid) : null, q = k.sid != null ? A.sq(g.S, k.sid) : null; return { key: k.kunci, nama: k.nama, peran: k.peran, izin: Object.fromEntries(k.peran.map((p) => [p, p === "super" ? IZIN.filter((i) => i !== "bid") : (g.acc[p] ?? [])])), pid: k.pid, sid: k.sid, nick: p?.nick ?? q?.pic ?? k.nama, wa: p?.wa ?? q?.wa ?? "", gid: p?.gid ?? "", server: p?.server ?? "", demo: k.demo }; },
 };
