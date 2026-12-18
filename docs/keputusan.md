@@ -117,3 +117,15 @@ Halaman Coming soon.
 
 - Menu: di laptop menjadi menu samping berkelompok (Turnamen, Komunitas, Admin) dengan ikon. Di HP menjadi bar bawah berisi 4 menu utama dan tombol Menu yang membuka laci (18 Desember 2026).
 - Menu samping di laptop diganti bilah ikon mengambang yang melebar dan menampilkan nama saat disorot kursor (18 Desember 2026).
+
+## Tiering dan kartu pemain (18 Des 2026)
+
+- Tier lelang menjadi 5 tingkat: SSS, S, A, B, N. Urutan lelang SSS, S, A, B, N. Batas 1 SSS per squad tetap.
+- Usul harga (menunggu konfirmasi akhir Reza): auction SSS 450, S 200, A 80, B 50, N 30, cadangan 10. Bursa SSS 100, S 60, A 30, B 20, N 10.
+- Panel Tiering khusus Pengurus Utama dan Admin Turnamen: impor Excel S3, pencocokan IGN ke member_id oleh admin, detektor duplikat dengan snapshot dampak, mesin skor 5 kelompok peran (metode analis S3), tingkat keyakinan, saran tier, simulasi keseimbangan, kunci dan versi. Peran Panelis disiapkan tetapi disembunyikan.
+- Pentagon menggantikan 4 atribut lama. Sumbu: Farming, Damage, Teamfight, Ketahanan, Objektif. Nilai 0-100 dibanding pemain di peran yang sama, dengan garis rata-rata peran.
+- Spesial skill (Shotcaller, Initiator, dll.) diisi admin, tampil di samping pentagon.
+- Kartu tidak menyebut sumber data atau musim, tidak menampilkan jumlah match, MVP, atau angka mentah. Statistik hanya berupa peringkat "Top X%" di peran yang sama.
+- Hero andalan: 3 nama saja, bernomor heksagon mini bergaris emas.
+- Desain: palet Mutiara platinum (putih keperakan), aksen emas. Tier dalam lencana heksagon emas berlabel TIER; rating dalam cincin emas berskala dengan label RATING dan /100. Warna tier: SSS dan S emas, A perak, B perunggu, N abu-abu.
+- Member hanya melihat tier yang sudah dikunci. Beranda menampilkan kartu "Statistik kamu" setelah tier dikunci.
