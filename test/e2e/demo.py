@@ -69,6 +69,8 @@ with sync_playwright() as p:
     a.click('[data-a=tag] >> nth=0'); a.fill('#nt', 'Raja'); a.click('#newtag button'); a.wait_for_selector('#dlg .go:has-text("Raja")'); a.click('[data-a=tutup]')
     # PLP Wiki: daftar hero, cari, buka satu hero, pindah lewat counter
     pilih(a, 'wiki'); a.wait_for_selector('.wk-kartu'); a.fill('#wq', 'marc'); a.click('.wk-kartu[data-id="Marcel"]'); a.wait_for_selector('.wk-profil'); assert 'Build pilihan' in t(a); a.click('.wk-lawan button >> nth=0'); a.wait_for_selector('.wk-profil'); a.click('.wk-balik'); a.wait_for_selector('.wk-kartu')
+    # hero andalan di kartu pemain membuka halamannya di PLP Wiki
+    pilih(a, 'pemain'); a.click('.kp2-mini >> nth=0'); a.wait_for_selector('#dlg[open] .kp2-wiki'); n = a.get_attribute('#dlg .kp2-wiki >> nth=0', 'data-id'); a.click('#dlg .kp2-wiki >> nth=0'); a.wait_for_selector('.wk-profil'); assert n in a.inner_text('.wk-profil h1') and not a.is_visible('#dlg')
     pilih(a, 'atur'); a.fill('#c-detik', '25'); a.click('#cfg button.go'); a.wait_for_function("document.querySelector('#toast').textContent.includes('disimpan')")
     peran(a, 'super', 'akses'); a.uncheck('[data-acc="turnamen:kendali"]'); a.wait_for_timeout(200); peran(a, 'turnamen', 'auction'); assert a.locator('[data-a=sold],[data-a=start],[data-a=pause]').count() == 0; peran(a, 'super', 'akses'); a.check('[data-acc="turnamen:kendali"]'); a.wait_for_timeout(150)
     # lineup fun match oleh admin
