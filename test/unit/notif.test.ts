@@ -77,3 +77,11 @@ test("ruang demo tidak menerima langganan HP", () => {
   const n = g.NQ.length; kabari(g, { kat: "kabar", judul: "x", isi: "", ke: { semua: true } }, now);
   assert.equal(g.NQ.length, n, "demo tidak pernah mengantre push");
 });
+
+test("pengumuman untuk admin sampai ke Pengurus Utama dan admin turnamen", () => {
+  const g = asli();
+  g.users = { reza: {}, budi: { admin: ["turnamen"] }, asep: {} };
+  perintah["notif.langganan"](g, { ...k("super", { uid: "reza" }) }, sub);
+  perintah["notif.kirim"](g, k("super", { uid: "reza" }), { judul: "Uji", isi: "uji", ke: "admin" });
+  assert.deepEqual(penerima(g, g.NT[0]).sort(), ["budi", "reza"]);
+});

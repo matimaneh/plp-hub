@@ -649,7 +649,7 @@ export const perintah: Record<string, P> = {
     if (!endpointSah(e)) tolak("Alamat notifikasi tidak dikenal.");
     if (typeof p256dh !== "string" || !/^[A-Za-z0-9_-]{80,100}$/.test(p256dh) || typeof auth !== "string" || !/^[A-Za-z0-9_-]{16,30}$/.test(auth)) tolak("Kunci notifikasi tidak valid.");
     for (const [u, L] of Object.entries(g.LG) as [string, Apa[]][]) g.LG[u] = L.filter((x) => x.endpoint !== e);
-    const L = (g.LG[k.uid] ??= []); L.unshift({ endpoint: e, keys: { p256dh, auth }, t: k.now }); L.length = Math.min(L.length, 5);
+    const L = (g.LG[k.uid] ??= []); L.unshift({ endpoint: e, keys: { p256dh, auth }, t: k.now, peran: k.peran.filter((p) => p !== "member") }); L.length = Math.min(L.length, 5);
     return a.diam ? undefined : "Notifikasi di HP ini sudah aktif.";
   },
   "notif.berhenti": (g, k, a) => { siapNotif(g); if (g.LG[k.uid]) g.LG[k.uid] = g.LG[k.uid].filter((x: Apa) => x.endpoint !== a?.endpoint); return "Notifikasi di HP ini dimatikan."; },

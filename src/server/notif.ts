@@ -43,7 +43,8 @@ export const untuk = (_g: Data, n: Apa, k: Konteks) => {
 export function penerima(g: Data, n: Apa): string[] {
   const ke: Sasaran = n.ke ?? {}, U = g.users ?? {}, out = new Set<string>();
   for (const [uid, u] of Object.entries(U) as [string, Apa][]) {
-    const peran = [...(u.peran ?? []), "member"];
+    // peran admin disimpan di u.admin; Pengurus Utama dari daftar email, jadi ikut dicatat saat berlangganan
+    const peran = [...(u.admin ?? []), ...(u.sid != null ? ["pic"] : []), ...(g.LG?.[uid] ?? []).flatMap((x: Apa) => x.peran ?? []), "member"];
     if (ke.semua || ke.uid?.includes(uid) || (u.pid != null && ke.pid?.includes(u.pid)) || (u.sid != null && ke.sid?.includes(u.sid)) || ke.peran?.some((p) => peran.includes(p))) out.add(uid);
   }
   for (const sid of ke.sid ?? []) { const q = g.S.squads.find((s: Apa) => s.id === sid); if (q?.uid) out.add(q.uid); }
