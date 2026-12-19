@@ -58,3 +58,44 @@
 - Timnas: `TN.tamu` (anggota yang belum terdaftar di HUB), `TN.tim` (squad seleksi), `TN.riwayat` (perombakan roster, dicatat otomatis saat pemain masuk atau keluar). Pertandingan Timnas tetap event kategori Sparring Timnas; lawan bisa squad seleksi. Kabar jenis `timnas` tampil di halaman Timnas.
 - Merch: isian pesanan per produk (`produk.opsi`: pilihan dengan tambahan harga dan stok, teks, atau angka dengan pilihan tidak boleh kembar). Produk lama tanpa `opsi` diubah otomatis menjadi isian Size. Pesanan bisa diambil di event (ongkir 0, langsung menunggu pembayaran). Batas bayar otomatis (`bayarJam`) dan pre-order (`po.min`) diputuskan di `rawat`: lewat batas bayar batal, pre-order yang tidak mencapai kuota dibatalkan semua dan yang sudah bayar ditandai `refund`. Rekap Excel dibuat di browser dengan `write-excel-file`.
 - MCGG: halaman berisi turnamen MCGG dan leaderboard poin per musim dari semua turnamen Free For All.
+
+## Traktir admin (Sociabuzz)
+
+- Kartu "Traktir admin" di Beranda. Uang tidak lewat HUB: tombol membuka https://sociabuzz.com/pakloginpak/tribe.
+- Webhook TRIBE Sociabuzz mengirim `POST /api/traktir/sociabuzz` dengan header `sb-webhook-token`. Token dibandingkan waktu-konstan dengan Workers secret `SOCIABUZZ_TOKEN`. Tanpa secret, webhook menjawab 503. Rute ini hanya aktif di mode asli.
+- Worker meneruskan ke DO `asli` di `/traktir-masuk` dengan `X-Orang` sistem yang hanya dibuat Worker.
+- `traktirMasuk` menyimpan id, nama (atau "Anonim"), nominal, pesan (maks 140), waktu. Email dan data pembayaran tidak disimpan. ID yang sama tidak dicatat dua kali. Disimpan maksimal 300 terakhir di `g.TK`.
+- Nominal per traktiran tampil ke semua anggota, tapi total terkumpul tidak ditampilkan (keputusan Reza 18 Des 2026). Tidak ada target dana.
+- Admin dengan izin `umum` bisa mengubah link, kalimat ajakan, menyembunyikan kartu, dan menyembunyikan traktiran tertentu (`traktir.atur`, `traktir.sembunyi`). Link wajib halaman sociabuzz.com/.../tribe.
+- Uji: test/unit/traktir.test.ts, test/e2e/traktir.py.
+- Riwayat lama: admin mengunggah CSV ekspor Sociabuzz (PENDUKUNG, TANGGAL, NOMINAL, PESAN) di jendela Kelola traktiran. Dibaca di browser, dikirim 40 baris per perintah `traktir.impor`. ID dibuat dari waktu, nominal, dan hash nama+pesan, jadi impor ulang tidak dobel. Ditandai `riwayat: true`. Daftar disimpan sampai 1000; admin melihat 400 terbaru, member 50.
+
+## Panel Tiering dan kartu pemain (19 Des 2026)
+
+- Logika bersama di `src/shared/profil.js`: 5 sumbu pentagon (farm, dmg, tf, tahan, obj, nilai 0-100), 5 peran lane (gold/Gold Laner, jungle/Jungler, mid/Mid Laner, roam/Roamer, exp/Exp Laner; diganti dari kelompok analis pada 19 Des 2026, data lama dipindah oleh `rawat`), bobot rating per kelompok, peringkat statistik (persentil, ditampilkan "Top X%"), saran tier berkuota, simulasi keseimbangan.
+- Data per pemain di `p.profil`: grup, grup2, sumbu, stat, skill, hero (maks 3), gaya, ovr (koreksi), sumber, yakin, catatan. Nilai lama 0-10 (`p.nilai`) dipindah otomatis ke pentagon lewat `rawat`.
+- Perintah: `profil.simpan`, `profil.hapus`, `rating.impor` (CSV/Excel, dicocokkan lewat ID), `tier.kuota`, `tier.terapkan`, `skill.atur`, `tier.usul` (peran Panelis, disiapkan tapi tidak ditampilkan). `lelang.kunci` menyimpan versi tier di `g.TV`.
+- Privasi: tanpa izin tier, tier dan profil hanya dikirim setelah tier dikunci atau lelang berjalan (demo selalu tampil). Sumber, keyakinan, catatan, dan usulan tidak pernah dikirim ke member.
+- `rawat` sekarang juga dipanggil saat data dibuat dan dimuat ulang di Durable Object.
+- UI: `src/ui/kartu.js` (lencana heksagon, cincin rating, pentagon, kartu lengkap, kartu mini, kartu Beranda), `src/ui/tiering-ui.js` (Panel Tiering). Halaman `tiering` di menu Admin untuk izin `tier`.
+
+## Notifikasi (19 Des 2026)
+- Data di Durable Object: `NT` riwayat (maks 300), `NB` waktu terakhir dibaca per pengguna, `NP` pilihan kategori, `LG` langganan push per uid (tidak pernah dikirim ke klien), `NQ` antrean push, `NX` penanda pemicu berbasis waktu.
+- Pemicu: bid dilewati (digabung, satu per squad), dibeli di auction (dideteksi dari `S.sales` di `rawat`), auction mulai, pendaftaran disetujui, tawaran dan pengesahan transfer, menang bursa bebas, turnamen mulai/selesai, merch baru, status pesanan, kabar bercentang notifikasi, pengumuman admin.
+- Pengumuman: izin `notif`, bawaan untuk semua peran admin lewat migrasi `izin-notif`. Kategori "penting" hanya Pengurus Utama. Batas 10 per jam.
+- Push: `@block65/webcrypto-web-push` (aes128gcm). Dikirim di latar dengan `waitUntil`; per orang satu push per gelombang (digabung jadi ringkasan). Langganan yang dibalas 404/410 dihapus. Alamat langganan dibatasi ke penyedia push resmi (FCM, Mozilla, Apple, Windows).
+- Kunci VAPID dibuat di browser Pengurus Utama (halaman Hak akses) dan disimpan Reza sendiri sebagai Secret `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY`. `/api/notif/kunci` hanya memberi kunci publik. Tanpa kunci, lonceng tetap jalan tanpa push.
+- Ruang demo: lonceng jalan, push mati.
+- Gambar notifikasi (19 Des 2026): pengumuman boleh membawa satu foto. Di HP dibuka lewat `/api/notif/gambar/<id>` tanpa login, tetapi hanya untuk foto yang memang dipasang di notifikasi. Kabar bercentang notifikasi memakai foto pertamanya. iPhone tidak menampilkan gambar di notifikasi.
+- Penerima "Semua admin" memakai `u.admin` dan peran yang dicatat saat berlangganan (Pengurus Utama berasal dari daftar email).
+
+## Hapus ruang latihan (19 Des 2026)
+- `latihan.hapus` (Pengurus Utama atau izin kendali) mengosongkan Durable Object `latihan:<r>` dan menandainya `dihapus`. Link lama ditolak dengan kode tutup 4004 dan layar "Ruang latihan sudah dihapus".
+- Hapus notifikasi: tiap orang bisa menyembunyikan satu atau semua dari daftarnya (NH). Admin dengan izin notif bisa menghapus pengumuman untuk semua; notifikasi otomatis hanya oleh Pengurus Utama. Push yang sudah sampai tidak bisa ditarik.
+
+## Data hero MLBB (19 Des 2026)
+- `src/shared/hero-mlbb.json`: 134 hero (nama, role, lane, spesialis, win/pick/ban rate) diambil dari mlbb.io/id/hero-statistics, rank semua, 1 hari terakhir. Waktu pengambilan ada di `diambil`. Statistiknya cepat basi; perbarui sebelum dipakai.
+- `public/hero/<slug>.webp`: potret hero 128 px dari CDN resmi Moonton, diubah ke WebP (total sekitar 1 MB). Gambar milik Moonton.
+- `src/shared/hero.js`: `NAMA_HERO`, `cariHero`, `rapikanHero`. Nama dicocokkan tanpa huruf besar, spasi, dan tanda baca ("xborg" jadi "X.Borg").
+- Dipakai di form Hero andalan (Panel Tiering, pilihan 134 hero, nama dirapikan saat disimpan) dan di kartu lengkap serta kartu Beranda (potret bulat bergaris emas). Nama yang tidak dikenal tetap boleh, tampil tanpa gambar. Server tidak memeriksa nama hero.
+- Form pendaftaran pemain, pendaftaran bursa, dan Ubah profil memakai `src/ui/pilih-hero.js`: tiga kotak (rh0-2, dh0-2, qh0-2) dengan daftar 134 hero dan potret yang berganti saat diketik. Nama dirapikan saat dikirim. `HERO` di `contoh.js` tetap untuk data demo.

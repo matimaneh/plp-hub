@@ -1,5 +1,7 @@
 // Semua perintah dan hak akses PLP HUB. Murni: tidak menyentuh jaringan atau penyimpanan, jadi bisa diuji langsung.
-import { Auction as A, CFG, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
+import { Auction as A, CFG, LANGKAH, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
+import { BAGIAN_NOTIF, endpointSah, ID_BERKAS, kabari, KATEGORI, siapNotif } from "./notif.ts";
+import { GRUP, GRUP_DARI_ROLE, grupLama, KUOTA_AWAL, SKILL_AWAL, STAT, SUMBER, SUMBU, saranTier, YAKIN } from "../shared/profil.js";
 import { makeBroadcast, makeData, makeKabar, makeMerch, makeTimnas, POSISI, PROVINSI } from "../shared/contoh.js";
 import { bagiGrup, buatDE, buatRR, buatSE, cekSkor, FORMAT, hapusSkor, hitungUlang, juara, KOSONG, klasemen, POIN_FFA, rondeFFA, rondeSwiss, skorAliansi, terapkanSkor } from "../shared/turnamen.js";
 
@@ -10,10 +12,10 @@ export type Data = Record<string, Apa>;
 export class Tolak extends Error {}
 
 export const PERAN = ["super", "turnamen", "caster", "merch", "pic", "member"];
-export const IZIN = ["event", "turnamen", "roster", "umum", "transfer", "timnas", "kendali", "bid", "siaran", "setuju", "tier", "tag", "atur", "log", "caster", "merch"];
+export const IZIN = ["event", "turnamen", "roster", "umum", "transfer", "timnas", "kendali", "bid", "siaran", "setuju", "tier", "tag", "atur", "log", "caster", "merch", "usul", "notif"];
 const AKSES: Record<string, string[]> = {
-  turnamen: ["event", "turnamen", "roster", "umum", "transfer", "timnas", "kendali", "siaran", "setuju", "tier", "tag", "atur", "log"],
-  caster: ["siaran", "caster"], merch: ["merch"], pic: ["bid"], member: [],
+  turnamen: ["event", "turnamen", "roster", "umum", "transfer", "timnas", "kendali", "siaran", "setuju", "tier", "tag", "atur", "log", "notif"],
+  caster: ["siaran", "caster", "notif"], merch: ["merch", "notif"], panelis: ["usul"], pic: ["bid"], member: [],
 };
 export const KUOTA: Record<string, number> = { pic: 16, inti: 80, cadangan: 32 };
 export const daftarBaru = (buka: boolean) => ({ buka, batas: "", kuota: { ...KUOTA } });
@@ -59,14 +61,19 @@ export function dataBaru(demo: boolean, now: number): Data {
     R: {}, AV: {}, NOTE: [], KB: [], SIAR: siarBaru(), TM: [], migrasi: ["izin-turnamen"], TN: { skuad: [], seleksi: [], daftar: [] }, n: 1000, dibuat: now, robot: { on: false, cepat: 1 },
     B: { events: [], apps: [], tpl: makeBroadcast(makeData().players).tpl },
     M: { produk: [], pesanan: [], rek: { bank: "", no: "", an: "" }, n: 0 },
-    TR: { win: [], max: 2, bonus: 100, harga: { SSS: 100, S: 60, A: 30, N: 10 }, list: [], bid: [], beli: [], n: 0 },
+    TR: { win: [], max: 2, bonus: 100, harga: { SSS: 100, S: 60, A: 30, B: 20, N: 10 }, list: [], bid: [], beli: [], n: 0 },
   };
   if (demo) {
     Object.assign(g, { B: makeBroadcast(S.players), M: makeMerch(S.players), TN: makeTimnas(), KB: makeKabar() });
+    const jam = 36e5; g.TK = { ...traktirBaru(), list: [["Bang Dika", 50000, "Gas Season 4!", 2], ["Anonim", 20000, "", 9], ["Pak Yusuf", 25000, "Buat kopi admin yang begadang", 30], ["Om Rendi", 100000, "Semoga makin rame", 75]].map(([nama, nominal, pesan, j], i) => ({ id: `contoh-${i + 1}`, nama, nominal, pesan, t: now - (j as number) * jam, sembunyi: false })) };
     g.TR.win.push({ id: 1, mulai: "2027-02-15", selesai: "2027-02-21" });
     A.fill(S); for (const e of g.B.events) if (e.auction) e.daftar = daftarBaru(true);
-    const dasar: Apa = { SSS: 9, S: 8, A: 6.8, N: 5.6 };
-    for (const p of S.players) if (p.tier) p.nilai = Object.fromEntries(ATRIBUT.map(([k], i) => [k, Math.max(0, Math.min(10, Math.round((dasar[p.tier] + (((p.id * 7 + i * 5) % 13) - 6) / 10) * 10) / 10))]));
+    // profil contoh untuk ruang demo saja, ditandai sumber "contoh"
+    const dasar: Apa = { SSS: 90, S: 78, A: 64, B: 52, N: 38 };
+    for (const p of S.players) if (p.tier) {
+      const acak = (i: number) => ((p.id * 37 + i * 53) % 21) - 10, sumbu = Object.fromEntries(SUMBU.map(([k], i) => [k, Math.max(5, Math.min(99, dasar[p.tier] + acak(i)))]));
+      p.profil = { grup: GRUP_DARI_ROLE[p.role], sumbu, stat: Object.fromEntries(STAT.map(([k], i) => [k, Math.max(3, Math.min(99, dasar[p.tier] + acak(i + 7)))])), skill: SKILL_AWAL.filter((_, i) => (p.id + i) % 5 === 0).slice(0, 3), hero: p.heroes.slice(0, 3), gaya: "", sumber: "contoh", yakin: "sedang", catatan: "", t: now };
+    }
     turnamenContoh(g, now);
   } else {
     g.B.events.push({ id: 1, nama: "Auction Season 4", kat: "Turnamen", tgl: "2027-01-30", jam: "19:30", kanal: "YouTube", link: "", butuh: 3, status: "draf", info: "Lelang pemain 16 squad.", auction: true, daftar: daftarBaru(false) });
@@ -123,8 +130,41 @@ const cekT = (g: Data, t: Apa, now: number) => {
 export const tokenBaru = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), (x) => x.toString(16).padStart(2, "0")).join("");
 export const ADEGAN = ["auction", "jadwal", "jeda", "laga", "bracket", "klasemen"];
 const siarBaru = () => ({ token: tokenBaru(), adegan: "jeda", jeda: { jenis: "mulai", judul: "", sub: "Pak Login Pak", sampai: 0, mvp: null }, tm: null, laga: null, v: 0 });
+/* traktir admin lewat Sociabuzz. Uang tidak lewat HUB; HUB hanya mencatat kabar traktiran yang dikirim Sociabuzz. */
+export const LINK_TRAKTIR = "https://sociabuzz.com/pakloginpak/tribe";
+const LINK_SB = /^https:\/\/(www\.)?sociabuzz\.com\/[a-z0-9_.-]{2,40}\/tribe\/?$/i;
+const traktirBaru = () => ({ aktif: true, link: LINK_TRAKTIR, ajak: "Biar admin makin semangat ngurus turnamen dan event PLP.", list: [] as Apa[] });
+const rapi = (v: Apa, n: number) => (typeof v === "string" || typeof v === "number" ? String(v) : "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+/** Mencatat satu traktiran dari webhook Sociabuzz. Email dan data pembayaran tidak pernah disimpan. Kembali false kalau sudah pernah tercatat. */
+export function traktirMasuk(g: Data, x: Apa, now: number): boolean {
+  g.TK ??= traktirBaru();
+  const idT = rapi(x?.id, 80), nominal = Math.round(Number(x?.amount_settled ?? x?.amount));
+  if (!idT) tolak("ID traktiran kosong.");
+  if (!Number.isFinite(nominal) || nominal < 1 || nominal > 100_000_000) tolak("Nominal traktiran tidak valid.");
+  if (g.TK.list.some((t: Apa) => t.id === idT)) return false;
+  const anonim = x?.is_anonymous === true || x?.anonymous === true || x?.is_anonymous === 1;
+  const nama = (!anonim && rapi(x?.supporter ?? x?.supporter_name ?? x?.name, 40)) || "Anonim";
+  const t = Date.parse(rapi(x?.created_at, 40)), waktuT = Number.isFinite(t) && t <= now + 864e5 ? t : now;
+  g.TK.list.unshift({ id: idT, nama, nominal, pesan: rapi(x?.message ?? x?.supporter_message, 140), t: waktuT, sembunyi: false });
+  g.TK.list.sort((a: Apa, b: Apa) => b.t - a.t); g.TK.list.length = Math.min(g.TK.list.length, 1000);
+  A.note(g.S, "Sociabuzz", `Traktiran masuk dari ${nama}: Rp${nominal.toLocaleString("id-ID")}`);
+  return true;
+}
+/* pemicu notifikasi yang bergantung pada waktu atau mesin lelang (penjualan terjadi di alarm, bukan di perintah) */
+function pemicuWaktu(g: Data, now: number) {
+  if (!g.NX) { g.NX = { sales: g.S.sales.length, mulai: !!g.S.mulai }; for (const t of g.TM ?? []) if (t.status === "selesai") t.dikabari = true; }
+  if (g.S.sales.length < g.NX.sales) g.NX.sales = g.S.sales.length;
+  for (const x of g.S.sales.slice(g.NX.sales)) { const p = g.S.players.find((z: Apa) => z.id === x.pid), q = A.sq(g.S, x.sid); if (p && q) kabari(g, { kat: "penting", judul: `Kamu bergabung dengan ${q.name}`, isi: x.price ? `${q.name} membelimu di auction seharga ${x.price} Gold.` : `Kamu masuk ${q.name} lewat undian.`, hal: "squad", ke: { pid: [p.id] } }, now); }
+  g.NX.sales = g.S.sales.length;
+  if (g.S.mulai && !g.NX.mulai) kabari(g, { kat: "auction", judul: "Auction dimulai", isi: "Auction pemain sudah berjalan. Buka PLP HUB untuk menonton langsung.", hal: "auction", ke: { semua: true } }, now);
+  g.NX.mulai = !!g.S.mulai;
+  for (const x of g.KB ?? []) if (x.notif && !x.dikabari && (!x.terbit || x.terbit <= now)) { x.dikabari = true; kabari(g, { kat: "kabar", judul: x.judul, isi: x.isi, hal: "beranda", ke: { semua: true }, gambar: x.fotos?.[0] ?? x.foto ?? "" }, now); }
+  for (const t of g.TM ?? []) if (t.status === "selesai" && !t.dikabari) { t.dikabari = true; const j = juara(t)[0], p = pesertaTm(g, t).find((z: Apa) => z.id === j); kabari(g, { kat: "turnamen", judul: `${t.nama} selesai`, isi: p ? `Selamat untuk ${p.nama}, juara ${t.nama}!` : `${t.nama} sudah selesai.`, hal: "turnamen", ke: { semua: true } }, now); }
+}
+const uidPesanan = (o: Apa) => (typeof o.key === "string" && o.key.startsWith("u") ? o.key.slice(1) : "");
+
 export function rawat(g: Data, now: number) {
-  g.SIAR ??= siarBaru(); g.TM ??= []; g.migrasi ??= [];
+  g.SIAR ??= siarBaru(); g.TM ??= []; g.migrasi ??= []; g.TK ??= traktirBaru();
   for (const p of g.M.produk) { if (!p.opsi) p.opsi = opsiLama(p); p.fotos ??= p.foto ? [p.foto] : []; }
   for (const o of g.M.pesanan) { o.opsi ??= { size: o.size }; o.kirim ??= "kirim"; if (o.status === "bayar" && o.batasBayar && now > o.batasBayar) { o.status = "batal"; o.catatan = "Dibatalkan otomatis karena melewati batas bayar."; A.note(g.S, "Sistem", `Pesanan ${o.id} batal otomatis, lewat batas bayar`); } }
   // pre-order: setelah batas, kuota tercapai atau semua pesanan dibatalkan dan dana dikembalikan
@@ -134,6 +174,19 @@ export function rawat(g: Data, now: number) {
     if (!p.po.tercapai) for (const o of L) { o.refund = ["cek", "lunas"].includes(o.status); o.status = "batal"; o.catatan = `Kuota pre-order ${p.po.min} pcs tidak tercapai.${o.refund ? " Dana akan dikembalikan admin." : ""}`; }
     A.note(g.S, "Sistem", `Pre-order ${p.nama} ${p.po.tercapai ? "tercapai" : "tidak tercapai, pesanan dibatalkan"}`);
   }
+  // tier B ditambahkan 18 Des 2026: data lama belum punya harga B
+  if (g.S.cfg.B == null) g.S.cfg.B = 50;
+  for (const [k, v] of Object.entries(LANGKAH)) g.S.cfg[k] ??= v;
+  g.acc.panelis ??= ["usul"];
+  g.TS ??= { ...KUOTA_AWAL, sss: g.S.squads.length || KUOTA_AWAL.sss }; g.SKILL ??= [...SKILL_AWAL]; g.TV ??= [];
+  // peran tiering lama (Carry, Playmaker, Fighter, Tank, Support) diganti nama lane
+  for (const p of g.S.players) if (p.profil) { p.profil.grup = grupLama(p.profil.grup, p.role); if (p.profil.grup2) p.profil.grup2 = grupLama(p.profil.grup2, p.role); if (p.profil.grup2 === p.profil.grup) p.profil.grup2 = ""; }
+  // nilai lama (0-10, empat atribut) dipindah ke pentagon supaya tidak hilang
+  for (const p of g.S.players) if (p.nilai && !p.profil) { const n = p.nilai, x = (v: Apa) => (typeof v === "number" ? Math.round(v * 10) : 50); p.profil = { grup: GRUP_DARI_ROLE[p.role] ?? "gold", sumbu: { farm: x(n.farm), dmg: x(n.mek), tf: x(n.fight), tahan: 50, obj: x(n.rot) }, stat: {}, skill: [], hero: (p.heroes ?? []).slice(0, 3), gaya: "", sumber: "manual", yakin: "rendah", catatan: "Dipindah dari nilai lama", t: now }; delete p.nilai; delete p.ovr; }
+  g.TR.harga.B ??= 20;
+  // izin kirim pengumuman untuk semua admin (19 Des 2026)
+  if (!g.migrasi.includes("izin-notif")) { for (const r of ["turnamen", "caster", "merch"]) if (g.acc[r] && !g.acc[r].includes("notif")) g.acc[r].push("notif"); g.migrasi.push("izin-notif"); }
+  siapNotif(g); pemicuWaktu(g, now);
   if (!g.migrasi.includes("izin-turnamen")) { if (g.acc.turnamen && !g.acc.turnamen.includes("turnamen")) g.acc.turnamen.push("turnamen"); g.migrasi.push("izin-turnamen"); }
   for (const e of g.B.events) if (e.auction && !e.daftar) e.daftar = daftarBaru(!!g.demo);
   const w = jendela(g, now);
@@ -159,11 +212,22 @@ const disetujui = (g: Data, kind: string) => kind === "pic" ? g.S.squads.length 
 /* rating pemain: nilai 0.0 sampai 10.0 per kemampuan, overall = rata-rata kecuali dikoreksi admin */
 export const REAKSI = ["suka", "api", "tawa", "kaget", "tepuk"];
 const HAL_KABAR = ["turnamen", "auction", "daftar", "transfer", "timnas", "broadcast", "merch", "mcgg", "squad", "pemain"];
-export const ATRIBUT: [string, string][] = [["farm", "Farming & laning"], ["fight", "Partisipasi teamfight"], ["mek", "Mekanik & hero pool"], ["rot", "Rotasi, objektif & komunikasi"]];
-const nilai10 = (v: Apa, label: string) => { if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 10) tolak(`${label} harus angka 0 sampai 10.`); return Math.round(v * 10) / 10; };
-export const overall = (p: Apa) => { if (typeof p.ovr === "number") return p.ovr; const v = Object.values(p.nilai ?? {}) as number[]; return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; };
-const isiNilai = (a: Apa) => { const n: Apa = {}; for (const [k, l] of ATRIBUT) if (a?.[k] !== undefined && a[k] !== null && a[k] !== "") n[k] = nilai10(a[k], l); return n; };
-const terapkanNilai = (p: Apa, n: Apa, ovr: Apa) => { p.nilai = { ...(p.nilai ?? {}), ...n }; if (ovr === null) delete p.ovr; else if (ovr !== undefined) p.ovr = nilai10(ovr, "Overall"); };
+const angka100 = (v: Apa, label: string) => { const n = typeof v === "string" && v.trim() !== "" ? Number(v.replace(",", ".")) : v; if (typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > 100) tolak(`${label} harus angka 0 sampai 100.`); return Math.round(n); };
+/** profil tiering diisi admin (atau impor data S3 nanti). Semua isian diperiksa di server. */
+const isiProfil = (g: Data, a: Apa, lama: Apa = {}) => {
+  const grup = pilih(a.grup, "Kelompok peran", GRUP.map((x) => x[0]));
+  const grup2 = a.grup2 ? pilih(a.grup2, "Peran kedua", GRUP.map((x) => x[0])) : "";
+  const sumbu = Object.fromEntries(SUMBU.map(([k, l]) => [k, angka100(a.sumbu?.[k], l)]));
+  const stat: Apa = {}; for (const [k, l] of STAT) if (a.stat?.[k] !== undefined && a.stat[k] !== null && a.stat[k] !== "") stat[k] = angka100(a.stat[k], l);
+  const skill = Array.isArray(a.skill) ? [...new Set(a.skill.map((x: Apa) => teks(x, "Spesial skill", 28)))] : [];
+  if (skill.length > 5) tolak("Maksimal 5 spesial skill."); for (const x of skill) if (!g.SKILL.includes(x)) tolak(`Spesial skill "${x}" belum ada di daftar.`);
+  const hero = Array.isArray(a.hero) ? a.hero.map((x: Apa) => teks(x, "Hero andalan", 24)).filter(Boolean) : [];
+  if (hero.length > 3) tolak("Hero andalan maksimal 3.");
+  const ovr = a.ovr === "" || a.ovr === null || a.ovr === undefined ? undefined : angka100(a.ovr, "Koreksi rating");
+  const o: Apa = { grup, grup2: grup2 === grup ? "" : grup2, sumbu, stat, skill, hero, gaya: teks(a.gaya ?? "", "Gaya main", 40, 0), sumber: pilih(a.sumber ?? lama.sumber ?? "manual", "Sumber", SUMBER.map((x) => x[0])), yakin: pilih(a.yakin ?? lama.yakin ?? "sedang", "Keyakinan", YAKIN.map((x) => x[0])), catatan: teks(a.catatan ?? "", "Catatan", 300, 0) };
+  if (ovr !== undefined) o.ovr = ovr;
+  return o;
+};
 /** baris impor dicocokkan memakai ID pemain HUB, ID game, atau member_id web lama. Tidak pernah memakai nickname. */
 export const cocokkan = (g: Data, x: Apa) => {
   const ok = (p: Apa) => p && !["ditolak", "mundur"].includes(p.status);
@@ -214,20 +278,22 @@ export const perintah: Record<string, P> = {
   "lelang.atur": (g, k, a) => {
     wajib(g, k, "atur");
     const lama = g.S.cfg, c = { ...lama };
-    for (const f of Object.keys(CFG)) if (a[f] !== undefined && !["inti", "cad", "akhir"].includes(f)) c[f] = angka(a[f], "Nilai pengaturan", ["budget", "step", "detik", "maks"].includes(f) ? 1 : 0, 100000);
+    for (const f of Object.keys(CFG)) if (a[f] !== undefined && !["inti", "cad", "akhir"].includes(f)) c[f] = angka(a[f], "Nilai pengaturan", ["budget", "step", "detik", "maks"].includes(f) || f.startsWith("langkah") ? 1 : 0, 100000);
     if (c.maks < c.detik) tolak("Batas hitungan tidak boleh di bawah detik per pemain.");
-    if (["SSS", "S", "A", "N", "cadangan", "murah"].some((f) => c[f] % c.step)) tolak(`Semua harga harus kelipatan ${c.step}.`);
+    for (const [t, l] of [["SSS", "langkahSSS"], ["S", "langkahS"], ["A", "langkahA"], ["B", "langkahB"], ["N", "langkahN"], ["cadangan", "langkahCad"]]) { if (!c[l]) tolak("Kelipatan bid tidak boleh 0."); if (c[t] % c[l]) tolak(`Harga awal ${t === "cadangan" ? "cadangan" : t} harus kelipatan ${c[l]}.`); }
+    if (c.murah % c.step) tolak(`Harga jual murah harus kelipatan ${c.step}.`);
     const l = g.S.lot;
     for (const q of g.S.squads) { const sisa = A.gold(g.S, q.id) + c.budget - lama.budget - (l?.by === q.id && g.S.status !== "hasil" ? l.price : 0); if (sisa < 0) tolak(`Modal terlalu kecil. ${q.name} sudah memakai lebih dari itu.`); }
     g.S.cfg = c; catat(g, k, "Pengaturan auction diubah"); return "Pengaturan disimpan.";
   },
   "lelang.preset": (g, k, a) => { wajib(g, k, "atur"); g.S.cfg = { ...g.S.cfg, ...({ nol: NOL, sss: SSSSAJA, tier: PERTIER } as Apa)[pilih(a.nama, "Pilihan", ["nol", "sss", "tier"])] }; catat(g, k, "Harga awal diubah"); return "Harga awal disimpan."; },
-  "lelang.kunci": (g, k, a) => { wajib(g, k, "atur"); if (g.kunci && !k.peran.includes("super")) tolak("Hanya Pengurus Utama yang bisa membuka kunci tier."); g.kunci = a.ya === true; catat(g, k, g.kunci ? "Tier dikunci" : "Kunci tier dibuka"); },
+  "lelang.kunci": (g, k, a) => { wajib(g, k, "atur"); if (g.kunci && !k.peran.includes("super")) tolak("Hanya Pengurus Utama yang bisa membuka kunci tier."); g.kunci = a.ya === true; if (g.kunci) { g.TV ??= []; g.TV.unshift({ v: (g.TV[0]?.v ?? 0) + 1, t: k.now, oleh: k.nama, tier: Object.fromEntries(g.S.players.filter((p: Apa) => p.tier).map((p: Apa) => [p.id, p.tier])) }); g.TV.length = Math.min(g.TV.length, 20); } catat(g, k, g.kunci ? "Tier dikunci" : "Kunci tier dibuka"); },
   bid: (g, k, a) => {
-    aucWajib(g); wajib(g, k, "bid"); const sid = picK(g, k);
+    aucWajib(g); wajib(g, k, "bid"); const sid = picK(g, k), dulu = g.S.lot?.by;
     if (g.S.lot?.pid !== a.pid) tolak("Pemain sudah berganti.");
     if (typeof a.amt === "number" && g.S.lot.by !== sid && a.amt < A.nextBid(g.S)) tolak(`Harga baru saja naik. Tekan lagi untuk bid ${A.nextBid(g.S)}.`);
     harus(A.bid(g.S, sid, a.amt));
+    if (dulu && dulu !== sid) { const p = A.pl(g.S, g.S.lot.pid), q = A.sq(g.S, sid); kabari(g, { kat: "auction", judul: "Bid-mu dilewati", isi: `${q?.name ?? "Squad lain"} menawar ${g.S.lot.price} Gold untuk ${p?.nick ?? "pemain ini"}.`, hal: "auction", ke: { sid: [dulu] }, gabung: "dilewati" }, k.now); }
   },
   bidUntuk: (g, k, a) => { aucWajib(g); wajib(g, k, "kendali"); if (g.S.lot?.pid !== a.pid) tolak("Pemain sudah berganti."); if (!A.sq(g.S, a.sid)) tolak("Squad tidak ditemukan."); harus(A.bid(g.S, a.sid, a.amt ?? A.nextBid(g.S), k.nama)); },
 
@@ -248,7 +314,7 @@ export const perintah: Record<string, P> = {
     const nama = p.nick || p.pic;
     if (a.ya !== true) { p.status = "ditolak"; catat(g, k, `Pendaftaran ${nama} ditolak`); return; }
     if (disetujui(g, pic ? "pic" : p.kind) >= kuota(g, pic ? "pic" : p.kind) || g.S.mulai) { p.status = "tunggu"; catat(g, k, `${nama} masuk daftar tunggu`); return `${nama} masuk daftar tunggu.`; }
-    p.status = "disetujui";
+    p.status = "disetujui"; if (!pic) kabari(g, { kat: "penting", judul: "Pendaftaranmu disetujui", isi: `Selamat, kamu terdaftar sebagai ${p.kind === "inti" ? "pemain inti" : "pemain cadangan"}.`, hal: "beranda", ke: { pid: [p.id] } }, k.now); else if (p.uid) kabari(g, { kat: "penting", judul: "Pendaftaran PIC disetujui", isi: `Squad ${p.name} sudah disetujui.`, hal: "beranda", ke: { uid: [p.uid] } }, k.now);
     if (pic) {
       if (g.S.players.some((x: Apa) => x.key === p.key && ["menunggu", "disetujui", "tunggu"].includes(x.status))) { p.status = "menunggu"; tolak("Orang ini juga terdaftar sebagai pemain. Tolak salah satunya dulu."); }
       const q = { id: Math.max(0, ...g.S.squads.map((x: Apa) => x.id)) + 1, name: p.name, pic: p.pic, wa: p.wa, key: p.key, uid: p.uid }; g.S.squads.push(q);
@@ -268,24 +334,51 @@ export const perintah: Record<string, P> = {
     if (!bisa(g, k, "setuju") && !(k.peran.includes("pic") && k.sid === q.id)) tolak("Hanya PIC squad ini atau admin.");
     q.logo = berkas(a.file); catat(g, k, `Logo ${q.name} ${q.logo ? "diganti" : "dihapus"}`); return q.logo ? "Logo squad disimpan." : "Logo squad dihapus.";
   },
-  "rating.simpan": (g, k, a) => {
-    wajib(g, k, "tier"); const p = pl(g, a.pid), n = isiNilai(a.nilai);
-    terapkanNilai(p, n, a.ovr); catat(g, k, `Rating ${p.nick} diperbarui: overall ${overall(p) ?? "-"}`); return "Rating disimpan.";
+  /* panel tiering */
+  "profil.simpan": (g, k, a) => {
+    wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci. Hanya Pengurus Utama yang bisa mengubah profil.");
+    const p = pl(g, a.pid), o = isiProfil(g, a, p.profil); p.profil = { ...o, t: k.now, oleh: k.nama }; catat(g, k, `Profil tiering ${p.nick} diperbarui`); return "Profil disimpan.";
   },
+  "profil.hapus": (g, k, a) => { wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci."); const p = pl(g, a.pid); delete p.profil; catat(g, k, `Profil tiering ${p.nick} dihapus`); return "Profil dihapus."; },
+  // impor nilai pentagon dari CSV/Excel. Dicocokkan lewat ID, tidak pernah lewat nickname. Semua baris dicek dulu.
   "rating.impor": (g, k, a) => {
-    wajib(g, k, "tier"); const rows = Array.isArray(a.rows) ? a.rows : tolak("Data impor tidak valid.");
+    wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci.");
+    const rows = Array.isArray(a.rows) ? a.rows : tolak("Data impor tidak valid.");
     if (!rows.length || rows.length > 400) tolak("Impor 1 sampai 400 baris sekaligus.");
-    // semua baris diperiksa dulu, baru disimpan, supaya satu baris salah tidak meninggalkan data setengah jadi
     const pakai = new Set<number>();
     const siap = rows.map((x: Apa, i: number) => {
       const p = cocokkan(g, x) ?? tolak(`Baris ${i + 2}: pemain tidak ditemukan. Pakai kolom id_pemain, id_game, atau member_id.`);
       if (pakai.has(p.id)) tolak(`Baris ${i + 2}: ${p.nick} muncul lebih dari sekali.`); pakai.add(p.id);
-      const v = isiNilai(x.nilai), o = x.ovr === "" || x.ovr === undefined ? undefined : x.ovr === null ? null : nilai10(x.ovr, `Baris ${i + 2}: overall`);
-      if (!Object.keys(v).length && o === undefined) tolak(`Baris ${i + 2}: belum ada nilai.`);
-      return [p, v, o] as const;
+      try { return [p, isiProfil(g, { ...(p.profil ?? {}), ...x, sumbu: { ...(p.profil?.sumbu ?? {}), ...(x.sumbu ?? {}) }, grup: x.grup || p.profil?.grup }, p.profil)] as const; }
+      catch (e) { if (e instanceof Tolak) tolak(`Baris ${i + 2}: ${e.message}`); throw e; }
     });
-    for (const [p, v, o] of siap) terapkanNilai(p, v, o);
-    catat(g, k, `Impor rating: ${siap.length} pemain diperbarui`); return `${siap.length} pemain diperbarui.`;
+    for (const [p, o] of siap) p.profil = { ...(p.profil ?? {}), ...o, t: k.now, oleh: k.nama };
+    catat(g, k, `Impor nilai: ${siap.length} pemain diperbarui`); return `${siap.length} pemain diperbarui.`;
+  },
+  "tier.kuota": (g, k, a) => {
+    wajib(g, k, "tier"); const q = { sss: angka(a.sss, "Kuota SSS", 0, 200), s: angka(a.s, "Persen S", 0, 100), a: angka(a.a, "Persen A", 0, 100), b: angka(a.b, "Persen B", 0, 100) };
+    if (q.s + q.a + q.b > 100) tolak("Jumlah persen S, A, dan B tidak boleh lebih dari 100."); g.TS = q; catat(g, k, "Kuota saran tier diubah"); return "Kuota disimpan.";
+  },
+  "tier.terapkan": (g, k, a) => {
+    wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci.");
+    const L = g.S.players.filter((p: Apa) => ["disetujui", "tunggu", "bursa", "daftarbursa"].includes(p.status)), saran = saranTier(L, g.TS);
+    const pilihan = Array.isArray(a.pid) ? new Set(a.pid.map(Number)) : null; let n = 0;
+    for (const p of L) {
+      const t = saran.get(p.id); if (!t || (pilihan && !pilihan.has(p.id)) || p.tier === t) continue;
+      if (g.S.sales.some((x: Apa) => x.pid === p.id) || g.S.lot?.pid === p.id) continue;
+      p.tier = t; p.rating[p.role] = t; n++;
+    }
+    if (g.S.status === "siap") A.fill(g.S);
+    catat(g, k, `Saran tier diterapkan ke ${n} pemain`); return n ? `${n} pemain mendapat tier sesuai saran.` : "Semua tier sudah sesuai saran.";
+  },
+  "skill.atur": (g, k, a) => {
+    wajib(g, k, "tier"); const L = Array.isArray(a.daftar) ? [...new Set(a.daftar.map((x: Apa) => teks(x, "Nama skill", 28)).filter(Boolean))] : tolak("Daftar skill tidak valid.");
+    if (L.length > 40) tolak("Maksimal 40 pilihan skill."); g.SKILL = L; catat(g, k, "Daftar spesial skill diubah"); return "Daftar skill disimpan.";
+  },
+  // usulan panelis: disiapkan, belum ditampilkan di aplikasi
+  "tier.usul": (g, k, a) => {
+    wajib(g, k, "usul"); if (g.kunci) tolak("Tier sudah dikunci."); const p = pl(g, a.pid);
+    p.usul ??= {}; p.usul[k.kunci] = { tier: pilih(a.tier, "Tier", TIERS), catatan: teks(a.catatan ?? "", "Catatan", 300, 0), nama: k.nama, t: k.now }; return "Usulan disimpan.";
   },
   "profil.ubah": (g, k, a) => {
     const admin = bisa(g, k, "setuju"), p = pl(g, admin && a.id ? a.id : k.pid);
@@ -388,8 +481,8 @@ export const perintah: Record<string, P> = {
   "merch.proses": (g, k, a) => {
     wajib(g, k, "merch"); const o = g.M.pesanan.find((x: Apa) => x.id === a.id) ?? tolak("Pesanan tidak ditemukan."), c = pilih(a.aksi, "Tindakan", ["ongkir", "lunas", "ulang", "resi"]);
     if (c === "ongkir") { if (!["ongkir", "bayar"].includes(o.status)) tolak("Ongkir pesanan ini sudah tidak bisa diubah."); o.ongkir = angka(a.ongkir, "Ongkir", 0, 5e6); if (o.status === "ongkir") o.batasBayar = k.now + ((g.M.produk.find((x: Apa) => x.id === o.pid)?.bayarJam ?? 48) * 36e5); o.status = "bayar"; }
-    else if (c === "resi") { if (o.status !== "lunas") tolak("Pesanan ini belum lunas."); o.resi = teks(a.resi, "Nomor resi", 30); o.status = "kirim"; }
-    else { if (o.status !== "cek") tolak("Pesanan ini tidak menunggu pengecekan."); o.status = c === "lunas" ? "lunas" : "bayar"; o.catatan = c === "ulang" ? "Bukti transfer belum sesuai. Silakan unggah ulang." : ""; if (c === "ulang") o.bukti = null; }
+    else if (c === "resi") { if (o.status !== "lunas") tolak("Pesanan ini belum lunas."); o.resi = teks(a.resi, "Nomor resi", 30); o.status = "kirim"; if (uidPesanan(o)) kabari(g, { kat: "penting", judul: "Pesananmu dikirim", isi: `Pesanan PLP-${String(o.id).padStart(4, "0")} sudah dikirim.`, hal: "merch", ke: { uid: [uidPesanan(o)] } }, k.now); }
+    else { if (o.status !== "cek") tolak("Pesanan ini tidak menunggu pengecekan."); o.status = c === "lunas" ? "lunas" : "bayar"; o.catatan = c === "ulang" ? "Bukti transfer belum sesuai. Silakan unggah ulang." : ""; if (c === "ulang") o.bukti = null; if (uidPesanan(o)) kabari(g, { kat: "penting", judul: c === "lunas" ? "Pembayaran diterima" : "Bukti transfer perlu diunggah ulang", isi: `Pesanan PLP-${String(o.id).padStart(4, "0")}${c === "lunas" ? " sudah lunas." : ": bukti transfer belum sesuai."}`, hal: "merch", ke: { uid: [uidPesanan(o)] } }, k.now); }
     catat(g, k, `Pesanan ${o.id}: ${{ ongkir: "ongkir diisi", lunas: "pembayaran diterima", ulang: "bukti diminta ulang", resi: "dikirim" }[c]}`); return "Pesanan diperbarui.";
   },
   "merch.rek": (g, k, a) => { wajib(g, k, "merch"); g.M.rek = { bank: teks(a.bank, "Bank", 30), no: teks(a.no, "Nomor rekening", 30), an: teks(a.an, "Atas nama", 40) }; catat(g, k, "Rekening pembayaran diubah"); return "Rekening disimpan."; },
@@ -411,7 +504,7 @@ export const perintah: Record<string, P> = {
     if (o.po && !o.batas) tolak("Pre-order wajib punya batas pemesanan.");
     o.size = opsi.find((x: Apa) => x.jenis === "pilihan")?.pilihan.map((y: Apa) => y.nilai) ?? ["All size"];
     const p = g.M.produk.find((x: Apa) => x.id === a.id); if (fotos.length) { o.fotos = fotos; o.foto = fotos[0]; } else if (a.fotos !== undefined && p && a.hapusFoto) { o.fotos = []; o.foto = null; }
-    if (p) { if (p.po?.diputus) o.po = p.po; Object.assign(p, o); } else g.M.produk.unshift({ id: id(g), bentuk: "kaos", warna: "#17345f", foto: null, fotos: [], ...o }); catat(g, k, `Produk ${o.nama} disimpan`); return "Produk disimpan.";
+    if (p) { if (p.po?.diputus) o.po = p.po; Object.assign(p, o); } else { g.M.produk.unshift({ id: id(g), bentuk: "kaos", warna: "#17345f", foto: null, fotos: [], ...o }); if (o.aktif !== false) kabari(g, { kat: "merch", judul: "Merch baru", isi: `${o.nama} sudah bisa dipesan.`, hal: "merch", ke: { semua: true } }, k.now); } catat(g, k, `Produk ${o.nama} disimpan`); return "Produk disimpan.";
   },
 
   /* lineup dan scouting */
@@ -446,13 +539,16 @@ export const perintah: Record<string, P> = {
   "bursa.atur": (g, k, a) => { wajib(g, k, "transfer"); const h: Apa = {}; for (const t of TIERS) h[t] = angka(a.harga?.[t], `Harga ${t}`, 0, 10000); Object.assign(g.TR, { max: angka(a.max, "Jatah", 1, 7), bonus: angka(a.bonus, "Tambahan Gold", 0, 10000), harga: h }); catat(g, k, "Pengaturan bursa diubah"); return "Pengaturan bursa disimpan."; },
   "bursa.ajukan": (g, k, a) => {
     const from = picK(g, k), t = { from, to: a.to, want: a.want, give: a.give, gold: a.gold }; if (!A.sq(g.S, t.to)) tolak("Squad tidak ditemukan."); harus(cekT(g, t, k.now));
-    if (g.TR.list.some((z: Apa) => ["pic", "admin"].includes(z.st) && z.from === from && z.want === t.want)) tolak("Tawaran untuk pemain ini masih berjalan."); g.TR.list.push({ ...t, id: ++g.TR.n, st: "pic", win: jendela(g, k.now).id }); catat(g, k, `Mengajukan transfer ke ${A.sq(g.S, t.to).name}`); return `Tawaran terkirim ke ${A.sq(g.S, t.to).pic}.`;
+    if (g.TR.list.some((z: Apa) => ["pic", "admin"].includes(z.st) && z.from === from && z.want === t.want)) tolak("Tawaran untuk pemain ini masih berjalan."); g.TR.list.push({ ...t, id: ++g.TR.n, st: "pic", win: jendela(g, k.now).id }); catat(g, k, `Mengajukan transfer ke ${A.sq(g.S, t.to).name}`); kabari(g, { kat: "penting", judul: "Tawaran transfer masuk", isi: `${A.sq(g.S, from)?.name ?? "Squad lain"} mengajukan tawaran transfer ke squadmu.`, hal: "transfer", ke: { sid: [t.to] } }, k.now); return `Tawaran terkirim ke ${A.sq(g.S, t.to).pic}.`;
   },
   "bursa.jawab": (g, k, a) => { const me = picK(g, k), t = g.TR.list.find((z: Apa) => z.id === a.id); if (!t || t.st !== "pic" || t.to !== me) tolak("Tawaran ini tidak bisa dijawab."); if (a.ya === true) { harus(cekT(g, t, k.now)); t.st = "admin"; } else t.st = "tolak"; catat(g, k, `Tawaran transfer ${A.sq(g.S, t.from).name} ${a.ya === true ? "disetujui" : "ditolak"}`); },
   "bursa.batal": (g, k, a) => { const me = picK(g, k), t = g.TR.list.find((z: Apa) => z.id === a.id); if (!t || !["pic", "admin"].includes(t.st) || t.from !== me) tolak("Tawaran ini tidak bisa dibatalkan."); t.st = "batal"; },
   "bursa.sahkan": (g, k, a) => {
     wajib(g, k, "transfer"); const t = g.TR.list.find((z: Apa) => z.id === a.id); if (!t || t.st !== "admin") tolak("Transfer ini sudah diproses."); if (a.ya !== true) { t.st = "tolak"; catat(g, k, "Transfer tidak disahkan"); return; }
-    harus(cekT(g, t, k.now) || A.transfer(g.S, t, k.nama)); t.st = "sah"; t.win = jendela(g, k.now).id; bersih(g, t.to, t.want, k.now, "pindah squad", t.give); bersih(g, t.from, t.give, k.now, "pindah squad", t.want); return "Transfer disahkan. Squad sudah diperbarui.";
+    harus(cekT(g, t, k.now) || A.transfer(g.S, t, k.nama)); t.st = "sah"; t.win = jendela(g, k.now).id; bersih(g, t.to, t.want, k.now, "pindah squad", t.give); bersih(g, t.from, t.give, k.now, "pindah squad", t.want);
+    for (const [pid, ke] of [[t.want, t.from], [t.give, t.to]] as [Apa, number][]) for (const i of [pid].flat().filter(Boolean)) kabari(g, { kat: "penting", judul: "Kamu pindah squad", isi: `Transfer disahkan. Kamu sekarang bermain untuk ${A.sq(g.S, ke)?.name ?? "squad baru"}.`, hal: "squad", ke: { pid: [i] } }, k.now);
+    kabari(g, { kat: "penting", judul: "Transfer disahkan", isi: "Transfer squadmu sudah disahkan admin.", hal: "transfer", ke: { sid: [t.from, t.to] } }, k.now);
+    return "Transfer disahkan. Squad sudah diperbarui.";
   },
   "bebas.daftar": (g, k, a) => {
     if (!jendela(g, k.now)) tolak("Bursa transfer sedang tutup."); terdaftar(g, k); const o = isianPemain(a); unik(g, o); const p = { id: id(g), ...o, tier: null, tags: [], rating: {}, kind: "cadangan", status: "daftarbursa", key: k.kunci }; g.S.players.push(p); tautkan(g, k, { pid: p.id }); catat(g, p.nick, "Mendaftar sebagai pemain bursa"); return "Pendaftaran terkirim, menunggu admin.";
@@ -467,7 +563,7 @@ export const perintah: Record<string, P> = {
     wajib(g, k, "transfer"); const w = jendela(g, k.now) ?? tolak("Bursa transfer sedang tutup."), p = pl(g, a.pid), gagal: string[] = [];
     for (const b of g.TR.bid.filter((z: Apa) => z.pid === p.id).sort((x: Apa, y: Apa) => y.amt - x.amt || x.t - y.t)) {
       const e = pakai(g, b.sid, k.now) >= g.TR.max ? "jatah transfer habis" : A.takeFree(g.S, { sid: b.sid, pid: p.id, price: b.amt, drop: b.drop }, k.nama, g.TR.harga[p.tier]); if (e) { gagal.push(`${A.sq(g.S, b.sid).name}: ${e}`); continue; }
-      g.TR.beli.push({ win: w.id, sid: b.sid, pid: p.id, amt: b.amt, drop: b.drop }); if (b.drop) bersih(g, b.sid, b.drop, k.now, "dilepas ke bursa", p.id); g.TR.bid = g.TR.bid.filter((z: Apa) => z.pid !== p.id); return `${p.nick} bergabung ke ${A.sq(g.S, b.sid).name}.`;
+      g.TR.beli.push({ win: w.id, sid: b.sid, pid: p.id, amt: b.amt, drop: b.drop }); if (b.drop) bersih(g, b.sid, b.drop, k.now, "dilepas ke bursa", p.id); g.TR.bid = g.TR.bid.filter((z: Apa) => z.pid !== p.id); kabari(g, { kat: "penting", judul: `Kamu bergabung dengan ${A.sq(g.S, b.sid).name}`, isi: "Tawaranmu di bursa transfer diterima.", hal: "squad", ke: { pid: [p.id] } }, k.now); return `${p.nick} bergabung ke ${A.sq(g.S, b.sid).name}.`;
     }
     tolak(`Belum ada tawaran yang sah. ${gagal.join(" ")}`);
   },
@@ -508,7 +604,7 @@ export const perintah: Record<string, P> = {
     const fotos = Array.isArray(a.fotos) ? a.fotos.map((f: Apa) => berkas(f)).filter(Boolean) : []; if (fotos.length > 6) tolak("Maksimal 6 foto per kabar.");
     const aksi = a.aksi?.label ? { label: teks(a.aksi.label, "Tulisan tombol", 24), url: a.aksi.hal ? "" : tautan(a.aksi.url) || tolak("Isi link tombol atau pilih halaman."), hal: a.aksi.hal ? pilih(a.aksi.hal, "Halaman", HAL_KABAR) : "" } : null;
     const terbit = a.terbit ? (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(a.terbit) && !Number.isNaN(Date.parse(`${a.terbit}:00+07:00`)) ? Date.parse(`${a.terbit}:00+07:00`) : tolak("Jadwal terbit tidak valid.")) : 0;
-    const o = { fotos, aksi, terbit, jenis: j, judul: teks(a.judul, "Judul", 60), isi: teks(a.isi, "Isi", 280), sampai: tanggal(a.sampai, "Tanggal", true), pin: a.pin === true, ev: j === "event" && a.ev ? evWajib(g, a.ev).id : null, pid: r && a.pid ? pl(g, a.pid).id : null, sid: r && a.sid ? ((A.sq(g.S, a.sid) ?? tolak("Squad tidak ditemukan.")) as Apa).id : null }, x = g.KB.find((z: Apa) => z.id === a.id);
+    const o = { fotos, aksi, terbit, jenis: j, judul: teks(a.judul, "Judul", 60), isi: teks(a.isi, "Isi", 280), sampai: tanggal(a.sampai, "Tanggal", true), pin: a.pin === true, notif: a.notif === true, ev: j === "event" && a.ev ? evWajib(g, a.ev).id : null, pid: r && a.pid ? pl(g, a.pid).id : null, sid: r && a.sid ? ((A.sq(g.S, a.sid) ?? tolak("Squad tidak ditemukan.")) as Apa).id : null }, x = g.KB.find((z: Apa) => z.id === a.id);
     if (x) Object.assign(x, o); else g.KB.push({ id: id(g), tgl: hariIni(terbit || k.now), reaksi: {}, ...o }); catat(g, k, `Kabar disimpan: ${o.judul}`); return terbit > k.now ? "Kabar dijadwalkan terbit." : x ? "Kabar diperbarui." : "Kabar sudah tampil di Beranda.";
   },
   "kabar.reaksi": (g, k, a) => {
@@ -516,6 +612,80 @@ export const perintah: Record<string, P> = {
     x.reaksi ??= {}; const L: string[] = (x.reaksi[e] ??= []); const i = L.indexOf(k.kunci); if (i >= 0) L.splice(i, 1); else { if (L.length >= 5000) tolak("Reaksi penuh."); L.push(k.kunci); }
   },
   "kabar.hapus": (g, k, a) => { wajib(g, k, "umum"); g.KB = g.KB.filter((x: Apa) => x.id !== a.id); catat(g, k, "Kabar dihapus"); return "Kabar dihapus."; },
+
+  /* traktir admin */
+  "traktir.atur": (g, k, a) => {
+    wajib(g, k, "umum"); g.TK ??= traktirBaru();
+    const link = rapi(a.link, 120); if (link && !LINK_SB.test(link)) tolak("Link harus halaman Sociabuzz, contoh https://sociabuzz.com/namakamu/tribe");
+    const aktif = a.aktif === true; if (aktif && !link) tolak("Isi link Sociabuzz dulu.");
+    Object.assign(g.TK, { aktif, link, ajak: teks(a.ajak, "Kalimat ajakan", 120) }); catat(g, k, `Kartu traktir ${aktif ? "ditampilkan" : "disembunyikan"}`); return "Kartu traktir disimpan.";
+  },
+  // riwayat lama dari file ekspor Sociabuzz; dikirim bertahap karena satu pesan dibatasi 16 ribu huruf
+  "traktir.impor": (g, k, a) => {
+    wajib(g, k, "umum"); g.TK ??= traktirBaru();
+    if (!Array.isArray(a.rows) || !a.rows.length || a.rows.length > 50) tolak("Kirim 1 sampai 50 baris sekali jalan.");
+    const ada = new Set(g.TK.list.map((t: Apa) => t.id)), baru: Apa[] = [];
+    for (const [i, r] of a.rows.entries()) {
+      const nominal = Math.round(Number(r?.nominal)), t = Number(r?.t), nama = rapi(r?.nama, 40) || "Anonim", pesan = rapi(r?.pesan, 140);
+      if (!Number.isFinite(nominal) || nominal < 1 || nominal > 100_000_000) tolak(`Baris ${i + 1}: nominal tidak valid.`);
+      if (!Number.isInteger(t) || t < Date.UTC(2020, 0, 1) || t > k.now + 864e5) tolak(`Baris ${i + 1}: tanggal tidak valid.`);
+      let hs = 2166136261; for (const c of `${nama}|${pesan}`) hs = Math.imul(hs ^ c.charCodeAt(0), 16777619) >>> 0;
+      const idT = `riwayat-${t}-${nominal}-${hs.toString(36)}`;
+      if (ada.has(idT)) continue; ada.add(idT); baru.push({ id: idT, nama, nominal, pesan, t, sembunyi: false, riwayat: true });
+    }
+    g.TK.list.push(...baru); g.TK.list.sort((x: Apa, y: Apa) => y.t - x.t); g.TK.list.length = Math.min(g.TK.list.length, 1000);
+    if (baru.length) catat(g, k, `Riwayat traktir diimpor: ${baru.length} baris`);
+    return `${baru.length} traktiran ditambahkan${a.rows.length - baru.length ? `, ${a.rows.length - baru.length} sudah ada` : ""}.`;
+  },
+  "traktir.sembunyi": (g, k, a) => {
+    wajib(g, k, "umum"); const x = (g.TK?.list ?? []).find((t: Apa) => t.id === String(a.id)) ?? tolak("Traktiran tidak ditemukan.");
+    x.sembunyi = !x.sembunyi; catat(g, k, `Traktiran dari ${x.nama} ${x.sembunyi ? "disembunyikan" : "ditampilkan lagi"}`); return x.sembunyi ? "Disembunyikan dari Beranda." : "Tampil lagi di Beranda.";
+  },
+
+  /* notifikasi */
+  "notif.langganan": (g, k, a) => {
+    if (k.demo) tolak("Notifikasi HP tidak tersedia di ruang demo."); siapNotif(g);
+    const e = a?.endpoint, p256dh = a?.keys?.p256dh, auth = a?.keys?.auth;
+    if (!endpointSah(e)) tolak("Alamat notifikasi tidak dikenal.");
+    if (typeof p256dh !== "string" || !/^[A-Za-z0-9_-]{80,100}$/.test(p256dh) || typeof auth !== "string" || !/^[A-Za-z0-9_-]{16,30}$/.test(auth)) tolak("Kunci notifikasi tidak valid.");
+    for (const [u, L] of Object.entries(g.LG) as [string, Apa[]][]) g.LG[u] = L.filter((x) => x.endpoint !== e);
+    const L = (g.LG[k.uid] ??= []); L.unshift({ endpoint: e, keys: { p256dh, auth }, t: k.now, peran: k.peran.filter((p) => p !== "member") }); L.length = Math.min(L.length, 5);
+    return a.diam ? undefined : "Notifikasi di HP ini sudah aktif.";
+  },
+  "notif.tes": (g, k) => {
+    if (k.demo) tolak("Notifikasi HP tidak tersedia di ruang demo."); siapNotif(g);
+    if (!(g.LG[k.uid] ?? []).length) tolak("HP ini belum terdaftar. Tekan Nyalakan dulu.");
+    if ((g.NT ?? []).some((n: Apa) => n.gabung === "tes" && n.ke?.uid?.[0] === k.uid && n.t > k.now - 3e4)) tolak("Tunggu sebentar sebelum tes lagi.");
+    kabari(g, { kat: "penting", judul: "Tes notifikasi PLP HUB", isi: "Kalau ini muncul di HP, notifikasi sudah berjalan.", hal: "beranda", ke: { uid: [k.uid] }, gabung: "tes" }, k.now);
+    return "Tes dikirim. Tunggu beberapa detik.";
+  },
+  /* sembunyikan dari daftar sendiri; "semua" membersihkan semua yang sudah ada */
+  "notif.sembunyi": (g, k, a) => {
+    siapNotif(g); const kunci = k.demo ? k.kunci : k.uid, H = (g.NH[kunci] ??= { t: 0, id: [] });
+    if (a?.semua === true) { H.t = k.now; H.id = []; return "Notifikasi dibersihkan."; }
+    const id = Number(a?.id); if (!Number.isInteger(id)) tolak("Notifikasi tidak ditemukan.");
+    if (!H.id.includes(id)) H.id.push(id); if (H.id.length > 300) H.id = H.id.slice(-300); return;
+  },
+  /* hapus pengumuman untuk semua orang; push yang sudah sampai di HP tidak bisa ditarik */
+  "notif.hapus": (g, k, a) => {
+    wajib(g, k, "notif"); siapNotif(g); const n = g.NT.find((z: Apa) => z.id === Number(a?.id)) ?? tolak("Notifikasi tidak ditemukan.");
+    if (!n.oleh && !k.peran.includes("super")) tolak("Notifikasi otomatis hanya bisa dihapus Pengurus Utama.");
+    g.NT = g.NT.filter((z: Apa) => z !== n); g.NQ = g.NQ.filter((i: number) => i !== n.id); catat(g, k, `Notifikasi dihapus: ${n.judul}`);
+    return "Notifikasi dihapus untuk semua member.";
+  },
+  "notif.berhenti": (g, k, a) => { siapNotif(g); if (g.LG[k.uid]) g.LG[k.uid] = g.LG[k.uid].filter((x: Apa) => x.endpoint !== a?.endpoint); return "Notifikasi di HP ini dimatikan."; },
+  "notif.pref": (g, k, a) => { siapNotif(g); const kunci = k.demo ? k.kunci : k.uid; g.NP[kunci] = Object.fromEntries(KATEGORI.map(([x, , v]) => [x, typeof a?.[x] === "boolean" ? a[x] : (g.NP[kunci]?.[x] ?? v)])); return "Pengaturan notifikasi disimpan."; },
+  "notif.baca": (g, k) => { siapNotif(g); g.NB[k.demo ? k.kunci : k.uid] = k.now; return; },
+  "notif.kirim": (g, k, a) => {
+    wajib(g, k, "notif"); const judul = teks(a.judul, "Judul", 80), isi = teks(a.isi, "Isi", 240), ke = pilih(a.ke ?? "semua", "Penerima", ["semua", "pic", "admin", "squad"]);
+    const hal = a.hal ? pilih(a.hal, "Halaman", ["beranda", "auction", "turnamen", "squad", "lineup", "transfer", "timnas", "merch", "event", "pemain"]) : "beranda";
+    const sas = ke === "semua" ? { semua: true } : ke === "pic" ? { peran: ["pic"], sid: g.S.squads.map((q: Apa) => q.id) } : ke === "admin" ? { peran: ["super", "turnamen", "caster", "merch"] } : { sid: [((A.sq(g.S, +a.sid) ?? tolak("Squad tidak ditemukan.")) as Apa).id] };
+    const kat = pilih(a.kat ?? "kabar", "Kategori", ["penting", ...KATEGORI.map((x) => x[0])]);
+    if (kat === "penting" && !k.peran.includes("super")) tolak("Hanya Pengurus Utama yang bisa mengirim notifikasi penting.");
+    const baru = (g.NT ?? []).filter((n: Apa) => n.oleh && n.t > k.now - 36e5).length; if (baru >= 10) tolak("Maksimal 10 pengumuman per jam supaya member tidak terganggu.");
+    const gambar = a.gambar ? (ID_BERKAS.test(String(a.gambar)) ? String(a.gambar) : tolak("Gambar tidak valid.")) : "";
+    kabari(g, { kat, judul, isi, hal, ke: sas, oleh: k.nama, gambar }, k.now); catat(g, k, `Pengumuman dikirim: ${judul}`); return "Pengumuman terkirim.";
+  },
 
   /* hak akses, khusus Pengurus Utama */
   akses: (g, k, a) => { if (!k.peran.includes("super")) tolak("Hanya Pengurus Utama."); const p = pilih(a.peran, "Peran", Object.keys(AKSES)), i = pilih(a.izin, "Izin", IZIN); if (i === "bid" && p !== "pic") tolak("Izin bid hanya untuk PIC."); g.acc[p] = a.ya === true ? [...new Set([...g.acc[p], i])] : g.acc[p].filter((x: string) => x !== i); catat(g, k, `Akses ${p}: ${i} ${a.ya === true ? "diberikan" : "dicabut"}`); },
@@ -638,7 +808,7 @@ Object.assign(perintah, {
     // lineup squad dikunci saat turnamen dimulai
     if (t.sumber === "squad") for (const p of P) { const x = g.R[`${t.ev}:${p.sid}`]; if (x) x.st = "final"; }
     const e = ev(g, t.ev); if (e && e.status === "draf") e.status = "buka";
-    catat(g, k, `${t.nama} dimulai dengan ${urut.length} peserta`); return "Turnamen dimulai. Bracket sudah dibuat.";
+    catat(g, k, `${t.nama} dimulai dengan ${urut.length} peserta`); kabari(g, { kat: "turnamen", judul: `${t.nama} dimulai`, isi: "Bracket dan jadwal sudah bisa dilihat.", hal: "turnamen", ke: { semua: true } }, k.now); return "Turnamen dimulai. Bracket sudah dibuat.";
   },
   "tm.lanjut": (g, k, a) => {
     wajib(g, k, "turnamen"); const t = tmWajib(g, a.tm); if (t.status !== "jalan") tolak("Turnamen tidak sedang berjalan.");
@@ -730,7 +900,13 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   },
   pemain: (g, k) => {
     const ad = bisa(g, k, "setuju"), tr = bisa(g, k, "transfer"), nl = bisa(g, k, "roster") || k.peran.includes("pic");
-    return g.S.players.filter((p: Apa) => ["disetujui", "bursa", "mundur"].includes(p.status) || p.id === k.pid || ad || (tr && ["tunggu", "daftarbursa"].includes(p.status))).map((p: Apa) => { const x = p.id === k.pid || ad ? buang(p, "key") : buang(p, "key", "wa", "gid", "server"); if (!nl) delete x.evals; return x; });
+    // tier dan profil hanya terlihat setelah tier dikunci (atau lelang sudah berjalan); sumber data, keyakinan, catatan, dan usulan hanya untuk admin tier
+    const tr2 = bisa(g, k, "tier"), umumkan = g.kunci || g.S.mulai || g.demo;
+    return g.S.players.filter((p: Apa) => ["disetujui", "bursa", "mundur"].includes(p.status) || p.id === k.pid || ad || (tr && ["tunggu", "daftarbursa"].includes(p.status))).map((p: Apa) => {
+      const x = p.id === k.pid || ad ? buang(p, "key") : buang(p, "key", "wa", "gid", "server"); if (!nl) delete x.evals;
+      if (!tr2) { delete x.usul; if (!umumkan) { delete x.tier; delete x.profil; x.rating = {}; } else if (x.profil) x.profil = buang(x.profil, "sumber", "yakin", "catatan", "oleh", "t"); }
+      return x;
+    });
   },
   squad: (g, k) => ({ squads: g.S.squads.map((q: Apa) => buang(q, "key", "uid", ...(bisa(g, k, "setuju") || q.id === k.sid ? [] : ["wa"]))), picBaru: g.picBaru.filter((p: Apa) => bisa(g, k, "setuju") || p.key === k.kunci).map((p: Apa) => ({ ...buang(p, "key", "uid"), saya: p.key === k.kunci })) }),
   siaran: (g, k) => {
@@ -742,8 +918,15 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   bursa: (g, k) => { const t = bisa(g, k, "transfer"), q = k.peran.includes("pic") ? k.sid : null; return { ...g.TR, list: g.TR.list.filter((x: Apa) => t || x.st === "sah" || (q != null && (x.from === q || x.to === q))), bid: g.TR.bid.map((b: Apa) => t || b.sid === q ? b : { pid: b.pid, sid: 0 }), demoPic: g.demoPic }; },
   timnas: (g, k) => { const t = bisa(g, k, "timnas"); return { tamu: g.TN.tamu ?? [], tim: g.TN.tim ?? [], riwayat: (g.TN.riwayat ?? []).map((x: Apa) => buang(x, "oleh")), skuad: g.TN.skuad, seleksi: g.TN.seleksi.filter((x: Apa) => t || x.status !== "draf"), daftar: g.TN.daftar.filter((d: Apa) => t || (k.pid != null && d.pid === k.pid)) }; },
   kabar: (g, k) => g.KB.filter((x: Apa) => bisa(g, k, "umum") || ((!x.sampai || x.sampai >= hariIni(k.now)) && (!x.terbit || x.terbit <= k.now))).map((x: Apa) => ({ ...x, reaksi: Object.fromEntries(REAKSI.map((e) => [e, x.reaksi?.[e]?.length ?? 0])), saya: REAKSI.filter((e) => x.reaksi?.[e]?.includes(k.kunci)) })),
-  umum: (g, k) => ({ latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid })) : [] }),
+  umum: (g, k) => ({ ts: bisa(g, k, "tier") ? g.TS : null, skill: bisa(g, k, "tier") ? g.SKILL : [], tv: bisa(g, k, "tier") ? (g.TV ?? []) : [], umumkan: !!(g.kunci || g.S.mulai || g.demo), latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid })) : [] }),
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),
+  notif: (g, k) => BAGIAN_NOTIF(g, k),
+  traktir: (g, k) => {
+    const T = g.TK, ad = bisa(g, k, "umum"); if (!T || k.peran.includes("tayang") || (!T.aktif && !ad)) return { aktif: false };
+    const V = T.list.filter((x: Apa) => ad || !x.sembunyi);
+    return { aktif: T.aktif, link: T.link, ajak: T.ajak, list: V.slice(0, ad ? 400 : 50) };
+  },
+
   turnamen: (g, k) => {
     const adm = bisa(g, k, "turnamen");
     return (g.TM ?? []).filter((t: Apa) => adm || ev(g, t.ev)?.status !== "draf").map((t: Apa) => ({ ...t, peserta: pesertaTm(g, t).map((p: Apa) => {

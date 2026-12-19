@@ -12,7 +12,7 @@ const baru = () => dataBaru(true, now);
 
 test("perintah admin ditolak untuk peran yang tidak berhak", () => {
   const boleh = {
-    turnamen: ["lelang.mulai", "lelang.jeda", "lelang.sold", "lelang.lewat", "lelang.batal", "lelang.putus", "lelang.koreksi", "lelang.atur", "lelang.preset", "lelang.kunci", "bidUntuk", "daftar.putus", "tier", "tag", "mundur", "event.simpan", "event.hapus", "nilai", "bursa.jadwal", "bursa.atur", "bursa.sahkan", "bebas.putus", "bebas.menang", "timnas.pemain", "timnas.sparring", "timnas.seleksi", "timnas.nilai", "kabar.simpan", "kabar.hapus"],
+    turnamen: ["lelang.mulai", "lelang.jeda", "lelang.sold", "lelang.lewat", "lelang.batal", "lelang.putus", "lelang.koreksi", "lelang.atur", "lelang.preset", "lelang.kunci", "bidUntuk", "daftar.putus", "tier", "tag", "mundur", "event.simpan", "event.hapus", "nilai", "bursa.jadwal", "bursa.atur", "bursa.sahkan", "bebas.putus", "bebas.menang", "timnas.pemain", "timnas.sparring", "timnas.seleksi", "timnas.nilai", "kabar.simpan", "kabar.hapus", "traktir.atur", "traktir.sembunyi"],
     caster: ["event.siaran", "caster.putus", "caster.pesan"], merch: ["merch.proses", "merch.rek", "merch.produk"], super: ["akses", "pengguna.peran"],
   };
   for (const [punya, daftar] of Object.entries(boleh)) for (const c of daftar) for (const p of ["turnamen", "caster", "merch", "pic", "member"]) if (p !== punya) { const g = baru(), s = JSON.stringify(g); tolak(g, K[p], c, { id: 1, pid: 1, ev: 1 }); assert.equal(JSON.stringify(g), s, `${p} mengubah data lewat ${c}`); }
@@ -68,7 +68,7 @@ test("aplikasi asli: mendaftar, disetujui menjadi PIC, lelang, dan pemain mundur
   const P = g.S.players; for (const p of P.slice(0, 2)) perintah["daftar.putus"](g, adm, { jenis: "inti", id: p.id, ya: true }); tolak(g, adm, "lelang.mulai"); for (const p of P) perintah.tier(g, adm, { id: p.id, tier: "A" });
   tolak(g, u(2), "profil.ubah", { ...profil(2), nick: "Ganti" });
   perintah["lelang.kunci"](g, adm, { ya: true }); tolak(g, adm, "tier", { id: P[0].id, tier: "S" }); tolak(g, adm, "lelang.kunci", { ya: false });
-  perintah["lelang.mulai"](g, adm, {}); const pid = g.S.lot.pid; tolak(g, u(1), "bid", { pid: 999, amt: 60 }); perintah.bid(g, u(1), { pid, amt: 60 }); tolak(g, u(1), "bid", { pid, amt: 60 }); perintah["lelang.sold"](g, adm, { pid }); tolak(g, adm, "lelang.sold", { pid: 999 });
+  perintah["lelang.mulai"](g, adm, {}); const pid = g.S.lot.pid; const h0 = g.S.lot.price; tolak(g, u(1), "bid", { pid: 999, amt: h0 }); perintah.bid(g, u(1), { pid, amt: h0 }); tolak(g, u(1), "bid", { pid, amt: h0 }); perintah["lelang.sold"](g, adm, { pid }); tolak(g, adm, "lelang.sold", { pid: 999 });
   perintah["daftar.putus"](g, adm, { jenis: "inti", id: P[2].id, ya: true }); assert.equal(P[2].status, "tunggu");
   for (let i = 0; i < 400 && g.S.status !== "selesai"; i++) { A.tick(g.S, 5); if (g.S.status === "putusan") A.decide(g.S, "undi", "x"); if (g.S.status === "siap") { g.S.status = "selesai"; } }
   const dulu = A.gold(g.S, 1); perintah.mundur(g, adm, { id: pid, ganti: P[2].id }); assert.ok(g.S.sales.some((x) => x.pid === P[2].id && x.sid === 1)); assert.equal(A.gold(g.S, 1), dulu); assert.equal(P.find((x) => x.id === pid).status, "mundur");
@@ -95,21 +95,32 @@ test("pendaftaran mengikuti event, kuota event, dan logo squad hanya oleh yang b
   assert.ok(!JSON.stringify(BAGIAN.squad(g, K.member)).includes(g.S.squads[4].wa));
 });
 
-test("rating: hanya admin turnamen, cocok lewat ID bukan nickname, gagal satu baris batal semua", () => {
-  const g = baru(), p = g.S.players[5], q = g.S.players[6];
-  for (const r of ["caster", "merch", "pic", "member"]) { tolak(g, K[r], "rating.simpan", { pid: p.id, nilai: { farm: 9 } }); tolak(g, K[r], "rating.impor", { rows: [{ id: p.id, nilai: { farm: 9 } }] }); }
-  perintah["rating.simpan"](g, K.turnamen, { pid: p.id, nilai: { farm: 9.04, fight: 8, mek: 7, rot: 6 }, ovr: null });
-  assert.deepEqual(p.nilai, { farm: 9, fight: 8, mek: 7, rot: 6 }); assert.equal(p.ovr, undefined);
-  perintah["rating.simpan"](g, K.turnamen, { pid: p.id, nilai: {}, ovr: 9.6 }); assert.equal(p.ovr, 9.6);
-  tolak(g, K.turnamen, "rating.simpan", { pid: p.id, nilai: { farm: 11 } });
+test("panel tiering: profil pentagon, impor lewat ID, saran tier, kunci, dan privasi", () => {
+  const g = baru(); rawat(g, now); g.demo = false; const p = g.S.players[5], q = g.S.players[6];
+  const isi = { pid: p.id, grup: "gold", sumbu: { farm: 90, dmg: 95, tf: 81, tahan: 70, obj: 77 }, stat: { gpm: 91, kp: 80 }, skill: ["Shotcaller"], hero: ["Cecilion", "Zhask"], sumber: "s3", yakin: "tinggi", catatan: "rahasia panel" };
+  for (const r of ["caster", "merch", "pic", "member"]) { tolak(g, K[r], "profil.simpan", isi); tolak(g, K[r], "rating.impor", { rows: [{ id: p.id, sumbu: { farm: 9 } }] }); tolak(g, K[r], "tier.terapkan"); tolak(g, K[r], "skill.atur", { daftar: ["x"] }); }
+  perintah["profil.simpan"](g, K.turnamen, isi);
+  assert.equal(p.profil.sumbu.dmg, 95); assert.deepEqual(p.profil.hero, ["Cecilion", "Zhask"]);
+  tolak(g, K.turnamen, "profil.simpan", { ...isi, sumbu: { ...isi.sumbu, farm: 101 } });
+  tolak(g, K.turnamen, "profil.simpan", { ...isi, skill: ["Skill karangan"] });
+  tolak(g, K.turnamen, "profil.simpan", { ...isi, hero: ["a", "b", "c", "d"] });
   const sebelum = JSON.stringify(g.S.players);
-  tolak(g, K.turnamen, "rating.impor", { rows: [{ id: p.id, nilai: { farm: 5 } }, { nick: q.nick, nilai: { farm: 5 } }] });
-  tolak(g, K.turnamen, "rating.impor", { rows: [{ id: p.id, nilai: { farm: 5 } }, { gid: q.gid, nilai: { mek: 12 } }] });
-  tolak(g, K.turnamen, "rating.impor", { rows: [{ id: p.id, nilai: { farm: 5 } }, { id: p.id, nilai: { farm: 6 } }] });
+  tolak(g, K.turnamen, "rating.impor", { rows: [{ id: p.id, sumbu: { farm: 50 } }, { nick: q.nick, grup: "farm", sumbu: { farm: 50 } }] });
+  tolak(g, K.turnamen, "rating.impor", { rows: [{ id: p.id, sumbu: { farm: 50 } }, { gid: q.gid, grup: "exp", sumbu: { farm: 120, dmg: 1, tf: 1, tahan: 1, obj: 1 } }] });
   assert.equal(JSON.stringify(g.S.players), sebelum, "impor gagal tidak boleh mengubah sebagian data");
-  perintah["rating.impor"](g, K.turnamen, { rows: [{ id: p.id, nilai: { farm: 5 } }, { gid: q.gid, nilai: { mek: 7.25 }, ovr: 8 }] });
-  assert.equal(p.nilai.farm, 5); assert.equal(q.nilai.mek, 7.3); assert.equal(q.ovr, 8);
-  const lihat = BAGIAN.pemain(g, K.member).find((x) => x.id === q.id); assert.equal(lihat.ovr, 8); assert.equal(lihat.wa, undefined);
+  perintah["rating.impor"](g, K.turnamen, { rows: [{ id: p.id, sumbu: { farm: 50 } }, { gid: q.gid, grup: "exp", sumbu: { farm: 40, dmg: 40, tf: 40, tahan: 40, obj: 40 }, ovr: 60 }] });
+  assert.equal(p.profil.sumbu.farm, 50); assert.equal(p.profil.sumbu.dmg, 95); assert.equal(q.profil.ovr, 60);
+  // sebelum dikunci, member tidak melihat tier dan profil
+  let lihat = BAGIAN.pemain(g, K.member).find((x) => x.id === p.id); assert.equal(lihat.profil, undefined); assert.equal(lihat.tier, undefined);
+  perintah["tier.kuota"](g, K.turnamen, { sss: 1, s: 10, a: 20, b: 30 }); tolak(g, K.turnamen, "tier.kuota", { sss: 1, s: 50, a: 40, b: 30 });
+  perintah["tier.terapkan"](g, K.turnamen, {}); assert.ok(["SSS", "S", "A", "B", "N"].includes(p.tier));
+  perintah["lelang.kunci"](g, K.turnamen, { ya: true }); assert.equal(g.TV[0].v, 1); assert.equal(g.TV[0].tier[p.id], p.tier);
+  tolak(g, K.turnamen, "profil.simpan", isi); tolak(g, K.turnamen, "tier.terapkan");
+  lihat = BAGIAN.pemain(g, K.member).find((x) => x.id === p.id);
+  assert.equal(lihat.profil.sumbu.dmg, 95); assert.equal(lihat.profil.sumber, undefined); assert.equal(lihat.profil.yakin, undefined); assert.equal(lihat.profil.catatan, undefined); assert.equal(lihat.wa, undefined);
+  assert.equal(BAGIAN.pemain(g, K.turnamen).find((x) => x.id === p.id).profil.catatan, "rahasia panel");
+  // usulan panelis disiapkan tapi hanya untuk peran panelis
+  tolak(g, K.turnamen, "tier.usul", { pid: p.id, tier: "S" });
 });
 
 test("siaran: hanya pemegang izin siaran mengganti adegan, token tidak bocor, layar tayangan tanpa data pribadi", () => {
@@ -170,7 +181,7 @@ test("turnamen squad Season 4: transfer memperbarui lineup tanpa bolong, arsip t
   const x = t.laga.find((z) => z.status === "siap"), q = x.a, P = BAGIAN.turnamen(g, K.turnamen).at(-1).peserta.find((p) => p.id === q);
   const inti = P.roster.filter((r) => r.inti).map((r) => r.i); perintah["tm.lineup"](g, orang("pic", { sid: q, kunci: `s${q}` }), { tm: t.id, laga: x.id, inti });
   // tukar pemain inti squad q dengan squad lain
-  const lain = g.S.squads.find((s) => s.id !== q && s.id !== x.b).id, keluar = inti[0], masuk = A.owned(g.S, lain, "inti").find((y) => A.pl(g.S, y.pid).role === A.pl(g.S, keluar).role)?.pid ?? A.owned(g.S, lain, "inti")[0].pid;
+  const lain = g.S.squads.find((s) => s.id !== q && s.id !== x.b).id, keluar = inti.find((i) => A.pl(g.S, i).tier !== "SSS"), bisa = A.owned(g.S, lain, "inti").filter((y) => A.pl(g.S, y.pid).tier !== "SSS"), masuk = (bisa.find((y) => A.pl(g.S, y.pid).role === A.pl(g.S, keluar).role) ?? bisa[0]).pid;
   g.TR.list.push({ id: 999, from: q, to: lain, want: masuk, give: keluar, gold: 0, st: "admin", win: g.TR.win[0].id });
   perintah["bursa.sahkan"](g, K.turnamen, { id: 999, ya: true });
   assert.ok(x.lineup[q].inti.includes(masuk) && !x.lineup[q].inti.includes(keluar), "lineup pertandingan memakai pemain baru");
@@ -214,4 +225,24 @@ test("merch: isian per produk, nomor punggung unik, stok, ambil di event, batas 
   perintah["merch.pesan"](g, K.member, { pid: t.id, qty: 2, nama: "Uji", hp: "08001234567", alamat: "Jl", kel: "a", kec: "b", kota: "c", prov: "Bali", opsi: {} });
   const q = g.M.pesanan.at(-1); q.status = "lunas"; rawat(g, Date.parse("2027-02-02T05:00:00Z")); assert.equal(q.status, "batal"); assert.equal(q.refund, true); assert.equal(t.po.tercapai, false);
   assert.ok(!JSON.stringify(BAGIAN.merch(g, K.caster)).includes("Jl"), "alamat pemesan lain tidak terlihat");
+});
+
+test("tier B dan kelipatan bid berjenjang", () => {
+  const g = baru(); rawat(g, now);
+  assert.deepEqual([g.S.cfg.SSS, g.S.cfg.S, g.S.cfg.A, g.S.cfg.B, g.S.cfg.N], [300, 200, 80, 50, 30]);
+  const p = g.S.players.find((x) => x.tier === "SSS"); g.S.lot = { pid: p.id, price: 300, by: null, left: 20, bids: [] }; g.S.status = "jalan";
+  assert.equal(A.stepOf(g.S), 25); assert.equal(A.nextBid(g.S), 300);
+  g.S.lot.by = 1; assert.equal(A.nextBid(g.S), 325); assert.match(A.check(g.S, 2, 335) ?? "", /kelipatan 25/);
+  const a = g.S.players.find((x) => x.tier === "A"); g.S.lot = { pid: a.id, price: 80, by: 1, left: 20, bids: [] }; assert.equal(A.nextBid(g.S), 90);
+  tolak(g, K.super, "lelang.atur", { SSS: 310 });
+  const lama = dataBaru(false, now); delete lama.S.cfg.B; delete lama.S.cfg.langkahSSS; delete lama.TR.harga.B; rawat(lama, now);
+  assert.equal(lama.S.cfg.B, 50); assert.equal(lama.S.cfg.langkahSSS, 25); assert.equal(lama.TR.harga.B, 20);
+});
+
+test("peran tiering memakai nama lane, data lama dipindah otomatis", () => {
+  const g = baru(); rawat(g, now); const [a, b, c] = g.S.players;
+  a.role = "Mid"; a.profil = { ...a.profil, grup: "farm" }; b.profil = { ...b.profil, grup: "play", grup2: "sup" }; c.profil = { ...c.profil, grup: "sup" };
+  rawat(g, now); assert.equal(a.profil.grup, "mid"); assert.equal(b.profil.grup, "jungle"); assert.equal(b.profil.grup2, "roam"); assert.equal(c.profil.grup, "roam");
+  tolak(g, K.turnamen, "profil.simpan", { pid: a.id, grup: "farm", sumbu: { farm: 1, dmg: 1, tf: 1, tahan: 1, obj: 1 } });
+  perintah["profil.simpan"](g, K.turnamen, { pid: a.id, grup: "mid", sumbu: { farm: 1, dmg: 1, tf: 1, tahan: 1, obj: 1 } }); assert.equal(a.profil.grup, "mid");
 });

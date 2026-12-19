@@ -24,12 +24,12 @@ with sync_playwright() as p:
     # dua PIC di perangkat berbeda
     x, y = buka(375, 812), buka(375, 812); peran(x, 'pic', 'auction', 3); peran(y, 'pic', 'auction', 5)
     x.click('#bidb'); a.wait_for_function("document.querySelector('#stage').innerText.includes('Gas Melon')", timeout=3000); assert 'Memimpin' in x.inner_text('#bidb')
-    y.click('#k50'); y.click('#bidb'); x.wait_for_function("document.querySelector('.price').innerText==='510'", timeout=3000); assert x.is_enabled('#bidb'); x.screenshot(path='/tmp/u2.png')
-    a.click('[data-a=sold]'); a.wait_for_function("document.querySelector('#stage').innerText.includes('SOLD ke')"); y.wait_for_function("document.querySelector('#mygold').textContent==='490'")
+    y.click('#k50'); y.click('#bidb'); x.wait_for_function("document.querySelector('.price').innerText==='375'", timeout=3000); assert x.is_enabled('#bidb'); x.screenshot(path='/tmp/u2.png')
+    a.click('[data-a=sold]'); a.wait_for_function("document.querySelector('#stage').innerText.includes('SOLD ke')"); y.wait_for_function("document.querySelector('#mygold').textContent==='625'")
     a.wait_for_timeout(3400); assert 'sudah punya 1 pemain SSS' in y.inner_text('#bwarn'); a.click('[data-a=undo]'); y.wait_for_function("document.querySelector('#mygold').textContent==='1000'"); a.click('[data-a=start]')
     # ketikan tidak hilang saat lelang berjalan
     m = buka(); peran(m, 'member', 'daftar')
-    for k, v in dict(rn='Pak<b>Baru', rg='99887766', rv='12', rh='Chou, Ling, Yve', rw='08001234567').items(): m.fill('#' + k, v)
+    for k, v in dict(rn='Pak<b>Baru', rg='99887766', rv='12', rh0='Chou', rh1='Ling', rh2='Yve', rw='08001234567').items(): m.fill('#' + k, v)
     x.click('#bidb'); m.wait_for_timeout(500); assert m.input_value('#rn') == 'Pak<b>Baru'
     m.set_input_files('#rf', 'public/ikon-192.png'); m.click('#reg button.go'); m.wait_for_function("document.querySelector('#toast').textContent.includes('terkirim')")
     peran(a, 'turnamen', 'daftar'); a.wait_for_function("document.querySelector('#main').innerText.includes('Pak<b>Baru')"); r = a.locator('tr', has_text='Pak<b>Baru'); assert r.locator('img').evaluate('i=>i.complete&&i.naturalWidth>0||new Promise(r=>i.onload=()=>r(true))'); r.locator('.go').click(); a.wait_for_function("document.querySelector('#toast').textContent.includes('daftar tunggu')")
@@ -58,7 +58,15 @@ with sync_playwright() as p:
     a.click('[data-a=olunas][data-id="7"]'); a.fill('[data-resi="7"] input', 'UJI1'); a.click('[data-resi="7"] button'); m.wait_for_function("document.querySelector('#main').innerText.includes('UJI1')")
     # kabar, tag, pengaturan, akses
     peran(a, 'turnamen'); a.click('[data-a=kbform][data-id="0"]'); a.select_option('#kj', 'rumor'); a.fill('#kt', 'Rumor <i>uji'); a.fill('#ki', 'Isi'); a.check('#kn'); a.click('#kbf .go'); pilih(m, 'beranda'); m.wait_for_function("document.querySelector('#main').innerText.includes('Rumor <i>uji')")
-    pilih(a, 'pemain'); a.click('[data-a=tag] >> nth=0'); a.fill('#nt', 'Raja'); a.click('#newtag button'); a.wait_for_selector('#dlg .go:has-text("Raja")'); a.click('[data-a=tutup]')
+    # panel tiering: ubah profil, cek pratinjau, simpan, buka kartu
+    pilih(a, 'tiering'); a.click('[data-a=ttedit] >> nth=0'); a.fill('#tf-s-farm', '40'); a.wait_for_timeout(100); a.click('#ttf button.go'); a.wait_for_function("document.querySelector('#toast').textContent.includes('Profil disimpan')")
+    a.click('[data-a=tttab][data-id=saran]'); assert 'Simulasi keseimbangan' in t(a); a.click('[data-a=tttab][data-id=pemain]')
+    # konfirmasi memakai jendela aplikasi, bukan popup browser
+    a.click('[data-a=tttab][data-id=saran]'); a.click('[data-a=ttsemua]'); a.wait_for_selector('#konf[open]'); a.click('#konf [data-jawab="0"]'); assert not a.is_visible('#konf'); a.click('[data-a=tttab][data-id=pemain]')
+    # tombol kembali: menutup jendela dulu, lalu pindah ke halaman sebelumnya
+    pilih(a, 'pemain'); a.click('.kp2-mini >> nth=0'); a.wait_for_selector('#dlg[open]'); a.go_back(); a.wait_for_timeout(200); assert not a.is_visible('#dlg') and 'Pemain' in a.inner_text('#main h1')
+    a.go_back(); a.wait_for_timeout(300); assert 'Panel Tiering' in a.inner_text('#main h1'); pilih(a, 'tiering')
+    a.click('[data-a=tag] >> nth=0'); a.fill('#nt', 'Raja'); a.click('#newtag button'); a.wait_for_selector('#dlg .go:has-text("Raja")'); a.click('[data-a=tutup]')
     pilih(a, 'atur'); a.fill('#c-detik', '25'); a.click('#cfg button.go'); a.wait_for_function("document.querySelector('#toast').textContent.includes('disimpan')")
     peran(a, 'super', 'akses'); a.uncheck('[data-acc="turnamen:kendali"]'); a.wait_for_timeout(200); peran(a, 'turnamen', 'auction'); assert a.locator('[data-a=sold],[data-a=start],[data-a=pause]').count() == 0; peran(a, 'super', 'akses'); a.check('[data-acc="turnamen:kendali"]'); a.wait_for_timeout(150)
     # lineup fun match oleh admin

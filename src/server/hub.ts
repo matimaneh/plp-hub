@@ -1,13 +1,14 @@
 import { readPlpPlayers, summarizePlpPlayers } from "./plp-players.ts";
 import { DurableObject } from "cloudflare:workers";
 import { Auction as A } from "../shared/engine.js";
-import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak } from "./logika.ts";
+import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak, traktirMasuk } from "./logika.ts";
 import type { Env } from "./env.ts";
+import { kirimPush } from "./push.ts";
 import { segel } from "./masuk.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: isi pesan diperiksa oleh tiap perintah
 type Apa = any;
-type Orang = { uid: string; nama: string; email: string; demo: boolean; latihan?: boolean; tayang?: string; peran?: string; me?: number };
+type Orang = { uid: string; nama: string; email: string; demo: boolean; latihan?: boolean; tayang?: string; peran?: string; me?: number; sistem?: boolean };
 type Simpanan = { orang: Orang };
 
 const MAKS_PESAN = 16_000;
@@ -30,12 +31,14 @@ export class Hub extends DurableObject<Env> {
       sql.exec("CREATE TABLE IF NOT EXISTS data (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
       sql.exec("CREATE TABLE IF NOT EXISTS berkas (id TEXT PRIMARY KEY, jenis TEXT NOT NULL, kunci TEXT NOT NULL, tipe TEXT NOT NULL, isi BLOB NOT NULL, t INTEGER NOT NULL)");
       const rows = sql.exec("SELECT k, v FROM data").toArray() as { k: string; v: string }[];
+      if (rows.some((r) => r.k === "dihapus")) { this.dihapus = true; return; }
       if (rows.length) {
         const d: Data = {};
         for (const r of rows) { d[r.k] = JSON.parse(r.v); this.tersimpan.set(r.k, r.v); }
         this.g = { ...d, S: { ...d["S.lelang"], players: d["S.pemain"], squads: d["S.squad"], log: d["S.log"] } };
         for (const k of Object.keys(bagianS)) delete this.g[`S.${k}`];
         this.pulih(Date.now());
+        rawat(this.g, Date.now());
       }
     });
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
@@ -51,8 +54,13 @@ export class Hub extends DurableObject<Env> {
       A.note(S, "Sistem", "Koneksi server sempat terputus, lelang dijeda");
     }
   }
-  private mulai(demo: boolean) { if (!this.g) { this.g = dataBaru(demo, Date.now()); this.g.demo = demo; this.simpan(); } }
+  private mulai(demo: boolean) { if (!this.g) { this.g = dataBaru(demo, Date.now()); this.g.demo = demo; if (demo) this.g.NQ = []; rawat(this.g, Date.now()); this.simpan(); } }
 
+  private async antarPush() {
+    const Q: number[] = this.g.NQ.splice(0); this.simpan(["NQ"]);
+    const mati = await kirimPush(this.g, Q, this.env);
+    if (mati.length) { for (const [u, L] of Object.entries(this.g.LG) as [string, Apa[]][]) this.g.LG[u] = L.filter((x) => !mati.includes(x.endpoint)); this.simpan(["LG"]); }
+  }
   private simpan(hanya?: string[]) {
     const { S, ...lain } = this.g, isi: Record<string, Apa> = { ...lain };
     for (const [k, f] of Object.entries(bagianS)) isi[`S.${k}`] = f(S);
@@ -100,8 +108,17 @@ export class Hub extends DurableObject<Env> {
     if (t) await this.ctx.storage.setAlarm(Math.max(t, now + 20));
   }
 
+  private ntSimpan = -1;
+  private dihapus = false;
   private kirimSemua(bagian?: string[]) {
     rawat(this.g, Date.now());
+    if ((this.g.NTn ?? 0) !== this.ntSimpan || this.g.NQ?.length) {
+      // notifikasi baru: simpan, ikut siarkan bagian lonceng, lalu kirim push di latar
+      const hanyaBid = this.ntSimpan >= 0 && this.g.NT.slice(0, Math.max(0, this.g.NTn - this.ntSimpan)).every((n: Apa) => n.gabung === "dilewati");
+      this.ntSimpan = this.g.NTn; this.simpan(hanyaBid ? ["NT", "NTn", "NQ", "NX"] : undefined);
+      if (bagian && !bagian.includes("notif")) bagian = [...bagian, "notif"];
+      if (this.g.NQ?.length) this.ctx.waitUntil(this.antarPush());
+    }
     const kelas = new Map<string, string>();
     for (const ws of this.ctx.getWebSockets()) this.kirim(ws, bagian, kelas);
   }
@@ -138,6 +155,35 @@ export class Hub extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     const u = new URL(req.url), o = JSON.parse(decodeURIComponent(req.headers.get("X-Orang") ?? "null")) as Orang | null;
     if (!o) return new Response("Belum masuk", { status: 401 });
+    // kabar traktiran dari webhook Sociabuzz; X-Orang hanya bisa dibuat oleh Worker, tidak oleh pengunjung
+    if (o.sistem && o.uid === "notif-gambar") {
+      const id = u.pathname.slice(14);
+      if (!this.g || !(this.g.NT ?? []).some((n: Apa) => n.gambar === id)) return new Response("Tidak ditemukan", { status: 404 });
+      const r = this.ctx.storage.sql.exec("SELECT tipe, isi FROM berkas WHERE id = ? AND jenis = 'foto'", id).toArray()[0] as Apa;
+      if (!r) return new Response("Tidak ditemukan", { status: 404 });
+      return new Response(r.isi, { headers: { "Content-Type": r.tipe, "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox", "Cache-Control": "public, max-age=604800" } });
+    }
+    // ruang latihan dihapus admin dari ruang utama
+    if (o.sistem && o.uid === "latihan-hapus") {
+      for (const w of this.ctx.getWebSockets()) { try { w.close(4004, "Ruang latihan dihapus"); } catch {} }
+      const sql = this.ctx.storage.sql; sql.exec("DELETE FROM data"); sql.exec("DELETE FROM berkas"); sql.exec("INSERT INTO data (k, v) VALUES ('dihapus', 'true')");
+      await this.ctx.storage.deleteAlarm(); this.g = undefined as Apa; this.dihapus = true; this.tersimpan.clear();
+      return Response.json({ ok: true });
+    }
+    if (this.dihapus) {
+      if (u.pathname !== "/ws") return new Response("Ruang latihan sudah dihapus", { status: 410 });
+      const p = new WebSocketPair(); p[1].accept(); p[1].close(4004, "Ruang latihan dihapus");
+      return new Response(null, { status: 101, webSocket: p[0] });
+    }
+    if (o.sistem) {
+      if (o.uid !== "sociabuzz" || u.pathname !== "/traktir-masuk" || req.method !== "POST") return new Response("Tidak ditemukan", { status: 404 });
+      this.mulai(false); rawat(this.g, Date.now());
+      try {
+        const baru = traktirMasuk(this.g, await req.json(), Date.now());
+        if (baru) { this.simpan(["TK", "S.log"]); this.kirimSemua(["traktir", "log"]); }
+        return Response.json({ ok: true, baru }, { headers: { "Cache-Control": "no-store" } });
+      } catch (e) { return Response.json({ ok: false, pesan: e instanceof Tolak ? e.message : "Isi tidak valid" }, { status: 400 }); }
+    }
     if (u.pathname === "/plp-players") {
       const headers = { "Cache-Control": "private, no-store" };
       if (req.method !== "GET" || o.demo || o.tayang ||
@@ -243,6 +289,15 @@ export class Hub extends DurableObject<Env> {
     }
     if (p.c === "demo.ulang" && s.orang.demo) { this.g = dataBaru(true, Date.now()); this.g.demo = true; this.simpan(); this.kirimSemua(); jawab(true, "Demo diulang dari awal."); await this.jadwalkan(); return; }
     const k = this.konteks(s.orang);
+    if (p.c === "latihan.hapus") {
+      if (k.demo || !(k.peran.includes("super") || bisa(this.g, k, "kendali"))) return jawab(false, "Hanya Pengurus Utama dan admin yang bisa menghapus ruang latihan.");
+      const r = String(p.a?.r ?? ""), x = (this.g.latihan ?? []).find((z: Apa) => z.r === r);
+      if (!/^[a-z0-9]{10,32}$/.test(r) || !x) return jawab(false, "Ruang latihan tidak ditemukan.");
+      const h = new Headers({ "X-Orang": encodeURIComponent(JSON.stringify({ uid: "latihan-hapus", nama: "Sistem", email: "", demo: true, sistem: true })) });
+      try { await this.env.HUB.get(this.env.HUB.idFromName(`latihan:${r}`)).fetch(new Request("https://hub/hapus-ruang", { method: "POST", headers: h })); } catch { return jawab(false, "Ruang latihan gagal dihapus. Coba lagi."); }
+      this.g.latihan = this.g.latihan.filter((z: Apa) => z.r !== r);
+      A.note(this.g.S, k.nama, "Ruang latihan auction dihapus"); this.simpan(["latihan", "S.log"]); this.kirimSemua(["umum", "log"]); return jawab(true, "Ruang latihan dihapus. Linknya tidak bisa dipakai lagi.");
+    }
     if (p.c === "latihan.buat") {
       if (k.demo || !(k.peran.includes("super") || bisa(this.g, k, "kendali"))) return jawab(false, "Hanya Pengurus Utama dan admin yang bisa membuat ruang latihan.");
       if (!this.boleh(`l${k.kunci}`, 5, 60_000)) return jawab(false, "Terlalu cepat. Tunggu sebentar.");

@@ -1,0 +1,75 @@
+// Kartu pemain bergaya mutiara platinum: lencana heksagon tier, cincin rating, pentagon, hero andalan, peringkat statistik.
+import { cariHero } from '../shared/hero.js';
+import { GRUP, gaya, namaGrup, peringkatGrup, rataGrup, rating, STAT, SUMBU, top } from '../shared/profil.js';
+
+/** gradasi logam dipasang sekali di halaman, lalu dipakai semua kartu lewat url(#...) */
+export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="kpEmas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".25" stop-color="#e2b15a"/><stop offset=".5" stop-color="#9c6512"/><stop offset=".72" stop-color="#f3d391"/><stop offset="1" stop-color="#8a5712"/></linearGradient>
+<linearGradient id="kpEmasT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c48a2c"/><stop offset=".5" stop-color="#7a4c0c"/><stop offset="1" stop-color="#5a3606"/></linearGradient>
+<linearGradient id="kpPerak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#c4cad4"/><stop offset=".5" stop-color="#7a8494"/><stop offset=".75" stop-color="#eef1f5"/><stop offset="1" stop-color="#8790a0"/></linearGradient>
+<linearGradient id="kpPerunggu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0c4"/><stop offset=".3" stop-color="#c98a55"/><stop offset=".5" stop-color="#7c4620"/><stop offset=".75" stop-color="#e7b48a"/><stop offset="1" stop-color="#83491f"/></linearGradient>
+<linearGradient id="kpAbu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#cfcfcf"/></linearGradient>
+<radialGradient id="kpIsi" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f7ecd4"/></radialGradient>
+<linearGradient id="kpArea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d38e" stop-opacity=".55"/><stop offset="1" stop-color="#BA7517" stop-opacity=".35"/></linearGradient>
+</defs></svg>`;
+
+const WARNA = { SSS: ['kpEmas', 'url(#kpEmasT)'], S: ['kpEmas', 'url(#kpEmasT)'], A: ['kpPerak', '#4b5563'], B: ['kpPerunggu', '#6b3a16'], N: ['kpAbu', '#5f5f5f'] };
+
+/** lencana heksagon tier. Tanpa tier: heksagon abu-abu bertulisan "?" */
+export const hexTier = (t, z = 70, label = true) => {
+  const [g, isi] = WARNA[t] ?? ['kpAbu', '#8a8a8a'], f = t === 'SSS' ? 19 : 26, y = label ? (t === 'SSS' ? 54 : 57) : (t === 'SSS' ? 57 : 60);
+  return `<svg class="kp-hex" width="${z}" height="${z}" viewBox="0 0 100 100" role="img" aria-label="Tier ${t ?? 'belum ada'}"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="url(#${g})"/><polygon points="50,12 83,31 83,69 50,88 17,69 17,31" fill="url(#kpIsi)"/><g stroke="${t === 'A' || t === 'N' || !t ? '#d5dbe5' : t === 'B' ? '#e3b996' : '#e2c07c'}" stroke-width=".7" fill="none"><polygon points="50,22 74,36 74,64 50,78 26,64 26,36"/><path d="M50 12v10M83 31l-9 5M83 69l-9-5M50 88V78M17 69l9-5M17 31l9 5"/></g><polygon points="50,12 83,31 50,22 17,31" fill="#fff" opacity=".35"/><text x="50" y="${y}" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="${f}" font-weight="700" letter-spacing="${t === 'SSS' ? 1.5 : 0}" fill="${isi}">${t ?? '?'}</text>${label ? '<text x="50" y="66" text-anchor="middle" font-size="7" letter-spacing="2.5" fill="#8a6a2c">TIER</text>' : ''}</svg>`;
+};
+
+/** cincin rating 0 sampai 100 dengan garis skala seperti jam */
+export const cincin = (r, z = 72) => {
+  const k = 2 * Math.PI * 29, isi = r == null ? 0 : Math.max(0, Math.min(100, r)) / 100 * k;
+  const skala = Array.from({ length: 12 }, (_, i) => { const a = (i * 30 - 90) * Math.PI / 180; return `<line x1="${(40 + 35 * Math.cos(a)).toFixed(1)}" y1="${(40 + 35 * Math.sin(a)).toFixed(1)}" x2="${(40 + 32 * Math.cos(a)).toFixed(1)}" y2="${(40 + 32 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
+  return `<svg class="kp-cincin" width="${z}" height="${z}" viewBox="0 0 80 80" role="img" aria-label="Rating ${r ?? 'belum ada'} dari 100"><circle cx="40" cy="40" r="37" fill="none" stroke="url(#kpPerak)" stroke-width="1.4"/><g stroke="#b8c0cc" stroke-width="1">${skala}</g><circle cx="40" cy="40" r="29" fill="#fff"/><circle cx="40" cy="40" r="29" fill="none" stroke="#e6e9ef" stroke-width="5"/>${r == null ? '' : `<circle cx="40" cy="40" r="29" fill="none" stroke="url(#kpEmas)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${isi.toFixed(1)} ${k.toFixed(1)}" transform="rotate(-90 40 40)"/>`}<text x="40" y="29" text-anchor="middle" font-size="6" letter-spacing="1.8" fill="#56627a">RATING</text><text x="40" y="47" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="20" font-weight="700" fill="#0b1c38">${r ?? '-'}</text><text x="40" y="56" text-anchor="middle" font-size="6.5" fill="#8790a0">/ 100</text></svg>`;
+};
+
+const titik = (i, v, R = 105, cx = 170, cy = 150) => { const a = (-90 + i * 72) * Math.PI / 180, r = R * v / 100; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+const poli = (vals) => vals.map((v, i) => titik(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
+
+/** pentagon lima sumbu. rata = garis putus-putus rata-rata kelompok. mini = tanpa angka */
+export const pentagon = (sumbu, rata, { mini = false, label = '' } = {}) => {
+  const V = SUMBU.map(([k]) => sumbu?.[k] ?? 0), cincinL = [20, 40, 60, 80, 100].map((p) => `<polygon points="${poli([p, p, p, p, p])}"${p === 100 ? ' stroke="#c4cad4" stroke-width="1.2"' : ''}/>`).join('');
+  const sumbuL = SUMBU.map((_, i) => { const [x, y] = titik(i, 100); return `<line x1="170" y1="150" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
+  const pos = [[170, 22], [298, 104], [250, 252], [90, 252], [40, 104]];
+  const teks = mini ? '' : SUMBU.map(([, l], i) => `<text x="${pos[i][0]}" y="${pos[i][1]}" font-size="12" fill="#56627a" text-anchor="middle">${l}</text><text x="${pos[i][0]}" y="${pos[i][1] + 15}" font-size="14" font-weight="500" fill="#0b1c38" text-anchor="middle">${V[i]}</text>`).join('');
+  const titikL = mini ? '' : V.map((v, i) => { const [x, y] = titik(i, v); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`; }).join('');
+  return `<svg class="kp-penta${mini ? ' mini' : ''}" viewBox="${mini ? '60 40 220 205' : '0 0 340 275'}" role="img" aria-label="Pentagon kemampuan${label ? ' ' + label : ''}: ${SUMBU.map(([, l], i) => `${l} ${V[i]}`).join(', ')}"><g fill="none" stroke="#e1e5ec" stroke-width=".8">${cincinL}${mini ? '' : sumbuL}</g>${mini ? '' : '<g font-size="9" fill="#a0a8b5"><text x="174" y="127">20</text><text x="174" y="106">40</text><text x="174" y="85">60</text><text x="174" y="64">80</text></g>'}${rata && !mini ? `<polygon points="${poli(SUMBU.map(([k]) => rata[k]))}" fill="#0b1c38" fill-opacity=".05" stroke="#56627a" stroke-dasharray="4 3"/>` : ''}<polygon points="${poli(V)}" fill="url(#kpArea)" stroke="#BA7517" stroke-width="${mini ? 2.5 : 2}"/><g fill="#fff" stroke="#BA7517" stroke-width="2">${titikL}</g>${teks}</svg>`;
+};
+
+/** potret kecil hero; kosong kalau nama tidak dikenal */
+export const fotoHero = (nama, uk = 32) => { const x = cariHero(nama); return x ? `<img class="kp2-hero-img" src="${x.gambar}" alt="" width="${uk}" height="${uk}" loading="lazy" decoding="async">` : ''; };
+export const heroNo = (n) => `<svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="#fff" stroke="url(#kpEmas)" stroke-width="7"/><text x="50" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#7a4c0c">${n}</text></svg>`;
+
+/** kartu lengkap untuk pop-up. semua = daftar pemain untuk pembanding kelompok */
+export const kartuLengkap = (p, semua, { h, wajah, tim }) => {
+  const pr = p.profil, r = rating(pr), nm = namaGrup(pr?.grup);
+  const kepala = `<div class="kp2-kepala"><div class="kp2-foto">${wajah(p)}</div><div class="kp2-nama"><b>${h(p.nick)}</b><span>${h(p.role)}${p.cad ? ' · ' + h(p.cad) : ''}${tim ? ' · ' + tim : ''}</span></div>${hexTier(p.tier)}${cincin(r)}</div>`;
+  if (!pr) return `<div class="kp2">${kepala}<div class="kp2-isi"><p class="mu">Kartu statistik pemain ini belum tersedia.</p></div></div>`;
+  const rata = rataGrup(semua, pr.grup), rk = peringkatGrup(semua, p);
+  const stat = STAT.filter(([k]) => typeof pr.stat?.[k] === 'number');
+  return `<div class="kp2">${kepala}<div class="kp2-isi">
+  <div class="kp2-atas">${pentagon(pr.sumbu, rata, { label: h(p.nick) })}<div class="kp2-samping">${pr.skill?.length ? `<p class="kp2-lb">Spesial skill</p><div class="kp2-skill">${pr.skill.map((x) => `<span>${h(x)}</span>`).join('')}</div>` : ''}${pr.hero?.length ? `<p class="kp2-lb">Hero andalan</p>${pr.hero.map((x, i) => `<div class="kp2-hero">${heroNo(i + 1)}${fotoHero(x)}<span>${h(x)}</span></div>`).join('')}` : ''}</div></div>
+  <div class="kp2-leg"><span><i class="g"></i> ${h(p.nick)}</span>${rata ? `<span><i class="d"></i> Rata-rata ${h(nm)}</span>` : ''}</div>
+  ${stat.length ? `<p class="kp2-lb">Peringkat di antara ${h(nm)}</p>${stat.map(([k, l]) => `<div class="kp2-rk"><span>${l}</span><i><u style="width:${pr.stat[k]}%"></u></i><b>${top(pr.stat[k])}</b></div>`).join('')}` : ''}
+  <div class="kp2-ringkas"><div><small>Gaya main</small><b>${h(gaya(pr))}</b></div><div><small>${pr.grup2 ? 'Bisa juga main' : 'Peringkat peran'}</small><b>${pr.grup2 ? h(namaGrup(pr.grup2)) : rk ? `Top ${rk}% ${h(nm)}` : '-'}</b></div></div>
+  </div></div>`;
+};
+
+/** kartu ringkas untuk daftar di tab Pemain */
+export const kartuMini = (p, { h, wajah }) => {
+  const pr = p.profil;
+  return `<button class="kp2-mini" data-a="kartu" data-id="${p.id}" aria-label="Kartu ${h(p.nick)}"><div class="kp2-mini-atas">${wajah(p)}${hexTier(p.tier, 46, false)}</div><b>${h(p.nick)}</b><span>${pr ? h(namaGrup(pr.grup)) : h(p.role)}</span>${pr ? `<em>${rating(pr) ?? '-'}<small>/100</small></em>` : '<span class="kp2-kosong">Belum ada kartu</span>'}</button>`;
+};
+
+/** kartu Statistik kamu di Beranda */
+export const kartuBeranda = (p, { h }) => {
+  const pr = p.profil, r = rating(pr), nm = namaGrup(pr.grup), st = STAT.filter(([k]) => typeof pr.stat?.[k] === 'number').sort((a, b) => pr.stat[b[0]] - pr.stat[a[0]]).slice(0, 3);
+  return `<section class="kp2-beranda"><div class="kp2-b-kiri">${hexTier(p.tier, 64)}${cincin(r, 64)}${pentagon(pr.sumbu, null, { mini: true })}</div><div class="kp2-b-tengah"><small>STATISTIK KAMU</small><b>${h(p.nick)} · ${h(nm)}</b>${st.length ? `<div class="kp2-b-stat">${st.map(([k, l]) => `<div><strong>${top(pr.stat[k])}</strong><span>${l}</span></div>`).join('')}</div>` : ''}${pr.hero?.length ? `<p class="kp2-b-hero">Andalan: ${pr.hero.map((x) => `<span>${fotoHero(x, 22)}${h(x)}</span>`).join('')}</p>` : ''}</div><button class="go" data-a="kartu" data-id="${p.id}">Lihat kartu lengkap</button></section>`;
+};
+
+export const GRUP_OPSI = GRUP;
