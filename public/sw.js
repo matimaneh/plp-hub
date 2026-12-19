@@ -1,5 +1,5 @@
 // Hanya menyimpan berkas tampilan. Data dan gambar pribadi (/api/) tidak pernah disimpan di HP.
-const N = "plp-hub-5", DASAR = ["/offline", "/logo.webp", "/logo-terang.webp", "/ikon-192.png"];
+const N = "plp-hub-6", DASAR = ["/offline", "/logo.webp", "/logo-terang.webp", "/ikon-192.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(N).then((c) => c.addAll(DASAR)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== N).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
@@ -15,7 +15,7 @@ self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch {}
   const judul = String(d.judul || "PLP HUB").slice(0, 80), hal = HAL.test(d.hal || "") ? d.hal : "beranda";
   const gambar = /^\/api\/notif\/gambar\/[a-f0-9-]{36}$/.test(d.gambar || "") ? d.gambar : undefined;
-  e.waitUntil(self.registration.showNotification(judul, { body: String(d.isi || "").slice(0, 240), icon: "/ikon-192.png", badge: "/ikon-192.png", image: gambar, tag: String(d.tag || "plp").slice(0, 32), renotify: true, data: { hal } }));
+  e.waitUntil(self.registration.showNotification(judul, { body: String(d.isi || "").slice(0, 240), icon: "/ikon-192.png", badge: "/lencana-96.png", image: gambar, tag: String(d.tag || "plp").slice(0, 32), renotify: true, data: { hal } }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
