@@ -2,7 +2,7 @@
 import { Auction as A, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
 import { POSISI, PROVINSI } from "../shared/contoh.js";
 import { cariHero, NAMA_HERO, SEMUA_HERO } from "../shared/hero.js";
-import { bacaHero, pilihHero, segarHero } from "./pilih-hero.js";
+import { bacaHero, pasangPilihHero, pilihHero, segarHero } from "./pilih-hero.js";
 import { buatWikiUI } from "./wiki-ui.js";
 import { buatWajah } from "./wajah.js";
 import { detak as detakAdegan, gambarAdegan, pasPas } from "./adegan.js";
@@ -609,6 +609,6 @@ const tampil=()=>{if(document.visibilityState==='visible'&&ws&&ws.readyState>1&&
  if(lq)try{localStorage.setItem('plp-latihan',lq)}catch{}
  if(s.masuk){let t=null;try{t=localStorage.getItem('plp-latihan');localStorage.removeItem('plp-latihan')}catch{}if(t)return location.replace('/?latihan='+encodeURIComponent(t));return sambung()}
  document.body.classList.add('tamu');$('#main').innerHTML=`<section class="masuk"><img src="/logo-terang.webp" alt="" width="160" height="160"><h1>PLP HUB</h1><p>Auction, squad, dan kegiatan Pak Login Pak.</p>${s.siap?'<a class="gmasuk" href="/api/masuk/google">Masuk dengan Google</a><a class="mu" href="/privasi">Kebijakan privasi</a>':'<p class="card">Login Google belum diaktifkan oleh admin.</p>'}${new URLSearchParams(location.search).has('gagal')?'<p class="warn">Login tidak berhasil. Coba lagi.</p>':''}</section>`})();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});NU.mulai();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});NU.mulai();pasangPilihHero();
 return()=>{tutup=true;henti.abort();clearInterval(jamku);clearInterval(detak);clearTimeout(ulangi);ws?.close();document.body.classList.remove('cast','tamu')};
 }

@@ -2,6 +2,7 @@
 import { GRUP, GRUP_DARI_ROLE, gaya, KUOTA_AWAL, namaGrup, rating, saranTier, simulasi, STAT, SUMBER, SUMBU, YAKIN } from '../shared/profil.js';
 import { hexTier, kartuLengkap, pentagon } from './kartu.js';
 import { rapikanHero } from '../shared/hero.js';
+import { pilihHero } from './pilih-hero.js';
 
 const STATUS_CALON = ['disetujui', 'tunggu', 'bursa', 'daftarbursa'];
 const NSTATUS = { disetujui: 'Disetujui', tunggu: 'Daftar tunggu', bursa: 'Bursa', daftarbursa: 'Daftar bursa' };
@@ -106,7 +107,7 @@ export function buatTieringUI(c) {
     <div class="tt-penta"><div id="tf-prev">${pentagon(pr.sumbu, null, { label: h(p.nick) })}</div><div class="grid tt-sumbu">${SUMBU.map(([k, l]) => `<label>${l}<input id="tf-s-${k}" data-sumbu="1" type="number" min="0" max="100" required value="${pr.sumbu?.[k] ?? ''}"></label>`).join('')}<label>Koreksi rating<input id="tf-ovr" type="number" min="0" max="100" placeholder="Otomatis: ${rating(pr) ?? '-'}" value="${typeof pr.ovr === 'number' ? pr.ovr : ''}"></label></div></div>
     <h3 class="tt-h3">Peringkat statistik <span class="mu">(persentil 0 sampai 100, member hanya melihat "Top X%")</span></h3><div class="grid">${STAT.map(([k, l]) => `<label>${l}<input id="tf-t-${k}" type="number" min="0" max="100" value="${pr.stat?.[k] ?? ''}"></label>`).join('')}</div>
     <h3 class="tt-h3">Spesial skill <span class="mu">(maksimal 5)</span></h3><div class="tt-cek">${sk.map((x) => `<label><input type="checkbox" name="tf-skill" value="${h(x)}" ${pr.skill?.includes(x) ? 'checked' : ''}> ${h(x)}</label>`).join('') || '<span class="mu">Daftar skill masih kosong. Isi di tab Pengaturan.</span>'}</div>
-    <h3 class="tt-h3">Hero andalan</h3><div class="grid">${[0, 1, 2].map((j) => `<label>Hero ${j + 1}<input id="tf-h${j}" list="tf-hero" maxlength="24" value="${h(pr.hero?.[j] ?? '')}"></label>`).join('')}</div><datalist id="tf-hero">${c.HERO.map((x) => `<option value="${h(x)}">`).join('')}</datalist>
+    <div class="tt-hero">${pilihHero('tf-h', pr.hero, h, { judul: 'Hero andalan', wajib: false })}</div>
     <div class="grid" style="margin-top:12px"><label>Gaya main<input id="tf-gaya" maxlength="40" placeholder="Otomatis: ${h(gaya({ ...pr, gaya: '' }))}" value="${h(pr.gaya ?? '')}"></label><label>Sumber data<select id="tf-sumber">${opsi(SUMBER, pr.sumber)}</select></label><label>Keyakinan<select id="tf-yakin">${opsi(YAKIN, pr.yakin)}</select></label></div>
     <label style="margin-top:12px;display:block">Catatan panel <span class="mu">(hanya terlihat admin)</span><textarea id="tf-cat" rows="2" maxlength="300" style="width:100%">${h(pr.catatan ?? '')}</textarea></label>
     <div class="row" style="margin-top:16px"><button class="go" style="flex:1">Simpan profil</button>${p.profil ? `<button type="button" data-a="tthapus" data-id="${mp ? `m${mp.no}` : p.id}">Hapus profil</button>` : ''}<button type="button" data-a="tutup">Tutup</button></div></form>`);
