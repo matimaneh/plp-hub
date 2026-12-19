@@ -12,3 +12,11 @@ test("data hero MLBB lengkap dan semua gambarnya ada", () => {
     assert.ok(existsSync(new URL(`../../public${h.gambar}`, import.meta.url)), `${h.nama}: gambar`);
   }
 });
+
+test("nama hero dicocokkan tanpa peduli huruf dan tanda baca", async () => {
+  const { cariHero, rapikanHero } = await import("../../src/shared/hero.js");
+  assert.equal(cariHero("yu zhong")?.nama, "Yu Zhong");
+  assert.equal(rapikanHero(" xborg "), "X.Borg");
+  assert.equal(rapikanHero("Hero Baru"), "Hero Baru");
+  assert.equal(cariHero(""), undefined);
+});

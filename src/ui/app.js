@@ -1,6 +1,7 @@
 // Tampilan PLP HUB. Semua perubahan dikirim ke server sebagai perintah; berkas ini hanya menggambar data yang diterima.
 import { Auction as A, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
-import { HERO, POSISI, PROVINSI } from "../shared/contoh.js";
+import { POSISI, PROVINSI } from "../shared/contoh.js";
+import { NAMA_HERO } from "../shared/hero.js";
 import { buatWajah } from "./wajah.js";
 import { detak as detakAdegan, gambarAdegan, pasPas } from "./adegan.js";
 import cssTayang from "./tayang.css?url";
@@ -471,7 +472,7 @@ const FORM={
 /* turnamen */
 const TU=buatTurnamenUI({st:()=>({S,TM,B,SAYA,role,me}),h,opsi,logo:(q,z)=>logoSq(q,z),can,kirim,buka,KAKI,jad,tglS,hariIni,urlBerkas,unggah,go:p=>go(p),yakin,tutupDlg});
 const NU=buatNotifUI({st:()=>({S,SAYA,role,page}),h,unggah,tanya,yakin:(...a)=>yakin(...a),can,kirim,buka,tutupDlg,say,waktu,pindah:p=>{go(p);scrollTo(0,0)}});
-const TT=buatTieringUI({st:()=>({S,SAYA,role,U,locked}),h,opsi,can,kirim,buka,face,tg,waktu,go:()=>gambarUlang(),yakin,tutupDlg,say,impor:()=>kartuImpor(),HERO:[...new Set(Object.values(HERO).flat())].sort(),TIERS,ROLES});
+const TT=buatTieringUI({st:()=>({S,SAYA,role,U,locked}),h,opsi,can,kirim,buka,face,tg,waktu,go:()=>gambarUlang(),yakin,tutupDlg,say,impor:()=>kartuImpor(),HERO:NAMA_HERO,TIERS,ROLES});
 P.tiering=TT.halaman;Object.assign(act,TT.act);Object.assign(FORM,TT.FORM);
 Object.assign(act,NU.act);Object.assign(FORM,NU.FORM);
 P.turnamen=TU.halaman;P.mcgg=TU.mcgg;Object.assign(act,TU.act);Object.assign(FORM,TU.FORM);

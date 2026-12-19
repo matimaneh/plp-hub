@@ -1,4 +1,5 @@
 // Kartu pemain bergaya mutiara platinum: lencana heksagon tier, cincin rating, pentagon, hero andalan, peringkat statistik.
+import { cariHero } from '../shared/hero.js';
 import { GRUP, gaya, namaGrup, peringkatGrup, rataGrup, rating, STAT, SUMBU, top } from '../shared/profil.js';
 
 /** gradasi logam dipasang sekali di halaman, lalu dipakai semua kartu lewat url(#...) */
@@ -40,6 +41,8 @@ export const pentagon = (sumbu, rata, { mini = false, label = '' } = {}) => {
   return `<svg class="kp-penta${mini ? ' mini' : ''}" viewBox="${mini ? '60 40 220 205' : '0 0 340 275'}" role="img" aria-label="Pentagon kemampuan${label ? ' ' + label : ''}: ${SUMBU.map(([, l], i) => `${l} ${V[i]}`).join(', ')}"><g fill="none" stroke="#e1e5ec" stroke-width=".8">${cincinL}${mini ? '' : sumbuL}</g>${mini ? '' : '<g font-size="9" fill="#a0a8b5"><text x="174" y="127">20</text><text x="174" y="106">40</text><text x="174" y="85">60</text><text x="174" y="64">80</text></g>'}${rata && !mini ? `<polygon points="${poli(SUMBU.map(([k]) => rata[k]))}" fill="#0b1c38" fill-opacity=".05" stroke="#56627a" stroke-dasharray="4 3"/>` : ''}<polygon points="${poli(V)}" fill="url(#kpArea)" stroke="#BA7517" stroke-width="${mini ? 2.5 : 2}"/><g fill="#fff" stroke="#BA7517" stroke-width="2">${titikL}</g>${teks}</svg>`;
 };
 
+/** potret kecil hero; kosong kalau nama tidak dikenal */
+export const fotoHero = (nama, uk = 32) => { const x = cariHero(nama); return x ? `<img class="kp2-hero-img" src="${x.gambar}" alt="" width="${uk}" height="${uk}" loading="lazy" decoding="async">` : ''; };
 export const heroNo = (n) => `<svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="#fff" stroke="url(#kpEmas)" stroke-width="7"/><text x="50" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#7a4c0c">${n}</text></svg>`;
 
 /** kartu lengkap untuk pop-up. semua = daftar pemain untuk pembanding kelompok */
@@ -50,7 +53,7 @@ export const kartuLengkap = (p, semua, { h, wajah, tim }) => {
   const rata = rataGrup(semua, pr.grup), rk = peringkatGrup(semua, p);
   const stat = STAT.filter(([k]) => typeof pr.stat?.[k] === 'number');
   return `<div class="kp2">${kepala}<div class="kp2-isi">
-  <div class="kp2-atas">${pentagon(pr.sumbu, rata, { label: h(p.nick) })}<div class="kp2-samping">${pr.skill?.length ? `<p class="kp2-lb">Spesial skill</p><div class="kp2-skill">${pr.skill.map((x) => `<span>${h(x)}</span>`).join('')}</div>` : ''}${pr.hero?.length ? `<p class="kp2-lb">Hero andalan</p>${pr.hero.map((x, i) => `<div class="kp2-hero">${heroNo(i + 1)}<span>${h(x)}</span></div>`).join('')}` : ''}</div></div>
+  <div class="kp2-atas">${pentagon(pr.sumbu, rata, { label: h(p.nick) })}<div class="kp2-samping">${pr.skill?.length ? `<p class="kp2-lb">Spesial skill</p><div class="kp2-skill">${pr.skill.map((x) => `<span>${h(x)}</span>`).join('')}</div>` : ''}${pr.hero?.length ? `<p class="kp2-lb">Hero andalan</p>${pr.hero.map((x, i) => `<div class="kp2-hero">${heroNo(i + 1)}${fotoHero(x)}<span>${h(x)}</span></div>`).join('')}` : ''}</div></div>
   <div class="kp2-leg"><span><i class="g"></i> ${h(p.nick)}</span>${rata ? `<span><i class="d"></i> Rata-rata ${h(nm)}</span>` : ''}</div>
   ${stat.length ? `<p class="kp2-lb">Peringkat di antara ${h(nm)}</p>${stat.map(([k, l]) => `<div class="kp2-rk"><span>${l}</span><i><u style="width:${pr.stat[k]}%"></u></i><b>${top(pr.stat[k])}</b></div>`).join('')}` : ''}
   <div class="kp2-ringkas"><div><small>Gaya main</small><b>${h(gaya(pr))}</b></div><div><small>${pr.grup2 ? 'Bisa juga main' : 'Peringkat peran'}</small><b>${pr.grup2 ? h(namaGrup(pr.grup2)) : rk ? `Top ${rk}% ${h(nm)}` : '-'}</b></div></div>
@@ -66,7 +69,7 @@ export const kartuMini = (p, { h, wajah }) => {
 /** kartu Statistik kamu di Beranda */
 export const kartuBeranda = (p, { h }) => {
   const pr = p.profil, r = rating(pr), nm = namaGrup(pr.grup), st = STAT.filter(([k]) => typeof pr.stat?.[k] === 'number').sort((a, b) => pr.stat[b[0]] - pr.stat[a[0]]).slice(0, 3);
-  return `<section class="kp2-beranda"><div class="kp2-b-kiri">${hexTier(p.tier, 64)}${cincin(r, 64)}${pentagon(pr.sumbu, null, { mini: true })}</div><div class="kp2-b-tengah"><small>STATISTIK KAMU</small><b>${h(p.nick)} · ${h(nm)}</b>${st.length ? `<div class="kp2-b-stat">${st.map(([k, l]) => `<div><strong>${top(pr.stat[k])}</strong><span>${l}</span></div>`).join('')}</div>` : ''}${pr.hero?.length ? `<p>Andalan: <span>${pr.hero.map(h).join(', ')}</span></p>` : ''}</div><button class="go" data-a="kartu" data-id="${p.id}">Lihat kartu lengkap</button></section>`;
+  return `<section class="kp2-beranda"><div class="kp2-b-kiri">${hexTier(p.tier, 64)}${cincin(r, 64)}${pentagon(pr.sumbu, null, { mini: true })}</div><div class="kp2-b-tengah"><small>STATISTIK KAMU</small><b>${h(p.nick)} · ${h(nm)}</b>${st.length ? `<div class="kp2-b-stat">${st.map(([k, l]) => `<div><strong>${top(pr.stat[k])}</strong><span>${l}</span></div>`).join('')}</div>` : ''}${pr.hero?.length ? `<p class="kp2-b-hero">Andalan: ${pr.hero.map((x) => `<span>${fotoHero(x, 22)}${h(x)}</span>`).join('')}</p>` : ''}</div><button class="go" data-a="kartu" data-id="${p.id}">Lihat kartu lengkap</button></section>`;
 };
 
 export const GRUP_OPSI = GRUP;
