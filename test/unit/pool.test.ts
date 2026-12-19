@@ -1,0 +1,65 @@
+// @ts-nocheck
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { BAGIAN, dataBaru, ID_POOL, perintah, poolGabung, rawat, Tolak } from "../../src/server/logika.ts";
+
+const now = Date.parse("2026-12-20T02:00:00Z");
+const k = (peran, x = {}) => ({ kunci: `u${x.uid ?? peran}`, uid: x.uid ?? peran, nama: peran, peran: [peran, "member"], pid: x.pid ?? null, sid: x.sid ?? null, demo: false, now });
+const feed = [{ member_id: "101", nickname: "Galon", eligible: true }, { member_id: "102", nickname: "Om Kumis", eligible: true }, { member_id: "103", nickname: "Belum Lolos", eligible: false }];
+const profil = { grup: "gold", sumbu: { farm: 80, dmg: 75, tf: 70, tahan: 60, obj: 65 }, sumber: "manual", yakin: "sedang" };
+/** data contoh dengan satu pendaftar yang disetujui */
+const siap = () => { const g = dataBaru(true, now); g.demo = false; rawat(g, now); return g; };
+
+test("sinkron menambah, memperbarui nickname, dan menandai member yang hilang tanpa menghapus nilainya", () => {
+  const g = siap();
+  assert.deepEqual(poolGabung(g, feed, now), { total: 3, baru: 3, ganti: 0, hilang: 0 });
+  perintah["pool.profil"](g, k("turnamen"), { no: 1, ...profil });
+  const r = poolGabung(g, [{ member_id: "101", nickname: "Galon Baru", eligible: true }, feed[2]], now + 1);
+  assert.deepEqual(r, { total: 2, baru: 0, ganti: 1, hilang: 1 });
+  const x = g.MP.list.find((z) => z.mid === "101");
+  assert.equal(x.nick, "Galon Baru"); assert.ok(x.profil, "nilai tetap ada");
+  assert.equal(g.MP.list.find((z) => z.mid === "102").hilang, true);
+});
+
+test("hanya admin tiering yang bisa menilai member dan melihat daftar member", () => {
+  const g = siap(); poolGabung(g, feed, now);
+  assert.throws(() => perintah["pool.profil"](g, k("member"), { no: 1, ...profil }), Tolak);
+  assert.throws(() => perintah["pool.tier"](g, k("caster"), { no: 1, tier: "S" }), Tolak);
+  perintah["pool.tier"](g, k("turnamen"), { no: 1, tier: "S" });
+  assert.equal(g.MP.list[0].tier, "S");
+  assert.equal(BAGIAN.pool(g, k("member")), null, "member tidak menerima daftar member web lama");
+  assert.equal(BAGIAN.pool(g, k("turnamen")).list.length, 3);
+});
+
+test("menghubungkan pendaftar membawa nilai tiering member, lalu bisa dilepas", () => {
+  const g = siap(); poolGabung(g, feed, now);
+  const p = g.S.players.find((z) => z.status === "disetujui" && !g.S.sales.some((s) => s.pid === z.id));
+  delete p.profil; delete p.tier;
+  perintah["pool.profil"](g, k("turnamen"), { no: 2, ...profil }); perintah["pool.tier"](g, k("turnamen"), { no: 2, tier: "A" });
+  perintah["pool.tautkan"](g, k("turnamen"), { pid: p.id, no: 2 });
+  assert.equal(p.member_id, "102"); assert.equal(p.profil.sumbu.farm, 80); assert.equal(p.tier, "A");
+  assert.throws(() => perintah["pool.profil"](g, k("turnamen"), { no: 2, ...profil }), Tolak, "profil member terhubung diubah lewat pemainnya");
+  const q = g.S.players.find((z) => z.id !== p.id && z.status === "disetujui");
+  assert.throws(() => perintah["pool.tautkan"](g, k("turnamen"), { pid: q.id, no: 2 }), Tolak, "satu member hanya untuk satu pemain");
+  assert.throws(() => perintah["pool.tautkan"](g, k("turnamen"), { pid: p.id, no: 1 }), Tolak, "satu pemain hanya satu member");
+  perintah["pool.lepas"](g, k("turnamen"), { pid: p.id });
+  assert.equal(p.member_id, undefined); assert.equal(g.MP.list[1].pid, undefined); assert.ok(p.profil, "nilai pemain tetap ada");
+});
+
+test("pendaftar yang akunnya membawa member_id terhubung otomatis, tidak pernah lewat nickname", () => {
+  const g = siap(); const p = g.S.players.find((z) => z.status === "disetujui"); delete p.profil;
+  const sama = { member_id: "201", nickname: p.nick, eligible: true }, benar = { member_id: "202", nickname: "Nama Lain", eligible: true };
+  poolGabung(g, [sama, benar], now);
+  assert.equal(g.MP.list.find((z) => z.mid === "201").pid, undefined, "nickname sama tidak membuat terhubung");
+  g.users = { a: { pid: p.id, member_id: "202" } };
+  perintah["pool.profil"](g, k("turnamen"), { no: 2, ...profil });
+  rawat(g, now);
+  assert.equal(p.member_id, "202"); assert.equal(g.MP.list.find((z) => z.mid === "202").pid, p.id); assert.ok(p.profil);
+});
+
+test("saran tier ikut menghitung member yang belum mendaftar", () => {
+  const g = siap(); poolGabung(g, feed, now);
+  perintah["pool.profil"](g, k("turnamen"), { no: 1, ...profil, sumbu: { farm: 100, dmg: 100, tf: 100, tahan: 100, obj: 100 } });
+  perintah["tier.terapkan"](g, k("turnamen"), { pid: [ID_POOL + 1] });
+  assert.equal(g.MP.list[0].tier, "SSS");
+});

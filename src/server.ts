@@ -77,6 +77,12 @@ async function sociabuzz(req: Request, env: Env, asli: boolean): Promise<Respons
 }
 
 export default {
+  /** jadwal otomatis: tarik member terverifikasi dari web lama setiap 30 menit */
+  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
+    if (env.MODE !== "asli" || !env.PLP_PLAYERS_URL || !env.PLP_PLAYERS_TOKEN) return;
+    const h = new Headers({ "X-Orang": encodeURIComponent(JSON.stringify({ uid: "pool-sinkron", nama: "Jadwal", email: "", demo: false, sistem: true })) });
+    ctx.waitUntil(env.HUB.get(env.HUB.idFromName("asli")).fetch(new Request("https://hub/pool-sinkron", { method: "POST", headers: h })).then(async (r) => { if (!r.ok) console.error("sinkron member terjadwal gagal", r.status, (await r.text()).slice(0, 200)); }));
+  },
   async fetch(req: Request, env: Env): Promise<Response> {
     const u = new URL(req.url);
     const r = u.pathname.startsWith("/api/") ? await api(req, env, u) : await (handler as { fetch(r: Request): Promise<Response> }).fetch(req);

@@ -136,3 +136,7 @@ Halaman Coming soon.
 - Kategori: Penting untukmu (selalu nyala), Auction, Turnamen, Kabar PLP (nyala), Merch (mati). Member bisa mengatur kecuali Penting.
 - Semua admin boleh mengirim pengumuman manual ke semua member, semua PIC, semua admin, atau satu squad.
 - Kabar bisa sekaligus dikirim sebagai notifikasi.
+
+## Tiering member web lama (20 Des 2026)
+- Member terverifikasi web lama bisa dinilai di Panel Tiering sebelum mendaftar S4. Nilainya dipakai otomatis saat ia terhubung ke pendaftarannya.
+- Sinkron otomatis setiap 30 menit, plus tombol Sinkron sekarang.

@@ -14,6 +14,8 @@
     "vars": { "MODE": "demo" },
     "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] }
   },
+  // sinkron member terverifikasi dari web lama setiap 30 menit
+  "triggers": { "crons": ["*/30 * * * *"] },
   "vars": {
     "MODE": "asli",
     "PLP_PLAYERS_URL": "https://pakloginpak.web.id/api/hub/members",

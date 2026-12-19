@@ -312,3 +312,11 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .wk-ber-ava{display:grid;grid-template-columns:repeat(2,52px);gap:6px;flex:none}.wk-ber-ava img{border-radius:12px;object-fit:cover;background:var(--p2);box-shadow:0 0 0 2px #fff,0 0 0 3px #e9d3a6}
 @media(max-width:420px){.wk-ber-ava{grid-template-columns:repeat(2,40px)}.wk-ber-ava img{width:40px;height:40px;border-radius:10px}.wk-ber-tx b{font-size:17px}}
 @media(min-width:760px){.wk-ber{padding:20px 24px}.wk-ber-ava{grid-template-columns:repeat(4,52px);gap:10px}}
+/* member web lama di Panel Tiering */
+.tt-sync{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:14px;background:var(--p)}
+.tt-sync>div{flex:1;min-width:220px;display:grid;gap:2px}.tt-sync .mu{font-size:13.5px;line-height:1.45}.warn-t{color:var(--red);font-size:13px;font-weight:600}
+.tt-web{display:inline-block;font-size:12px;font-weight:700;color:#21468a;background:#e7eefb;border-radius:6px;padding:1px 7px;margin-top:3px}
+.tt-ini{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e7eefb;color:#21468a;font-weight:800}
+.tt-taut{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:min(50vh,420px);overflow-y:auto}
+.tt-taut button{display:grid;gap:1px;width:100%;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p);font-weight:400;min-height:0;color:var(--ink)}
+.tt-taut button:hover{border-color:var(--au)}.tt-taut .mu{font-size:12.5px}.tt-taut em{font-style:normal;font-size:12px;font-weight:700;color:var(--em)}

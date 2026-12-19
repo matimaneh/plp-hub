@@ -186,7 +186,7 @@ export function rawat(g: Data, now: number) {
   g.TR.harga.B ??= 20;
   // izin kirim pengumuman untuk semua admin (19 Des 2026)
   if (!g.migrasi.includes("izin-notif")) { for (const r of ["turnamen", "caster", "merch"]) if (g.acc[r] && !g.acc[r].includes("notif")) g.acc[r].push("notif"); g.migrasi.push("izin-notif"); }
-  siapNotif(g); pemicuWaktu(g, now);
+  siapNotif(g); pemicuWaktu(g, now); tautOtomatis(g);
   if (!g.migrasi.includes("izin-turnamen")) { if (g.acc.turnamen && !g.acc.turnamen.includes("turnamen")) g.acc.turnamen.push("turnamen"); g.migrasi.push("izin-turnamen"); }
   for (const e of g.B.events) if (e.auction && !e.daftar) e.daftar = daftarBaru(!!g.demo);
   const w = jendela(g, now);
@@ -228,6 +228,43 @@ const isiProfil = (g: Data, a: Apa, lama: Apa = {}) => {
   if (ovr !== undefined) o.ovr = ovr;
   return o;
 };
+/* ===== Member terverifikasi dari web lama (pool tiering) =====
+ * g.MP.list: { no, mid, nick, eligible, dilihat, hilang?, profil?, tier?, pid? }. Dicocokkan hanya lewat member_id. */
+export const ID_POOL = 1_000_000;
+const siapPool = (g: Data) => (g.MP ??= { list: [], n: 0, t: 0, galat: "" });
+const poolNo = (g: Data, no: Apa) => siapPool(g).list.find((x: Apa) => x.no === Number(no)) ?? tolak("Member tidak ditemukan.");
+/** gabungkan hasil feed web lama. Member yang hilang dari feed tidak dihapus, hanya ditandai, supaya nilai tiering tidak hilang. */
+export function poolGabung(g: Data, rows: { member_id: string; nickname: string; eligible: boolean }[], now: number) {
+  const P = siapPool(g), ada = new Map(P.list.map((x: Apa) => [x.mid, x])), lihat = new Set<string>(); let baru = 0, ganti = 0;
+  for (const r of rows) {
+    const mid = String(r.member_id).trim(), nick = String(r.nickname).replace(/\s+/g, " ").trim().slice(0, 40); if (!mid || !nick) continue;
+    lihat.add(mid); const x: Apa = ada.get(mid);
+    if (!x) { P.list.push({ no: ++P.n, mid, nick, eligible: !!r.eligible, dilihat: now }); baru++; }
+    else { if (x.nick !== nick) { x.nick = nick; ganti++; } x.eligible = !!r.eligible; x.dilihat = now; delete x.hilang; }
+  }
+  let hilang = 0; for (const x of P.list) if (!lihat.has(x.mid) && !x.hilang) { x.hilang = true; hilang++; }
+  P.t = now; P.galat = ""; tautOtomatis(g);
+  return { total: lihat.size, baru, ganti, hilang };
+}
+/** pasangkan member dengan pendaftar yang akunnya sudah membawa member_id */
+export function tautOtomatis(g: Data) {
+  const P = g.MP; if (!P?.list?.length) return;
+  for (const u of Object.values(g.users ?? {}) as Apa[]) {
+    if (u.pid == null || u.member_id == null || u.member_id === "") continue;
+    const p = A.pl(g.S, u.pid), x = P.list.find((z: Apa) => z.mid === String(u.member_id));
+    if (p && x && x.pid == null && (p.member_id == null || String(p.member_id) === x.mid) && !P.list.some((z: Apa) => z.pid === p.id)) pasang(g, p, x);
+  }
+}
+/** pasang member ke pemain: nilai tiering dari pool dipakai kalau pemain belum punya */
+function pasang(g: Data, p: Apa, x: Apa) {
+  p.member_id = x.mid; x.pid = p.id;
+  if (x.profil && !p.profil) p.profil = { ...x.profil };
+  const terjual = g.S.sales.some((s: Apa) => s.pid === p.id) || g.S.lot?.pid === p.id;
+  if (x.tier && !p.tier && !terjual) { p.tier = x.tier; p.rating[p.role] = x.tier; }
+}
+/** member yang belum terhubung ke pendaftar, dalam bentuk yang bisa dinilai seperti pemain */
+export const poolBebas = (g: Data) => (g.MP?.list ?? []).filter((x: Apa) => x.pid == null && x.eligible && !x.hilang);
+
 /** baris impor dicocokkan memakai ID pemain HUB, ID game, atau member_id web lama. Tidak pernah memakai nickname. */
 export const cocokkan = (g: Data, x: Apa) => {
   const ok = (p: Apa) => p && !["ditolak", "mundur"].includes(p.status);
@@ -340,6 +377,28 @@ export const perintah: Record<string, P> = {
     const p = pl(g, a.pid), o = isiProfil(g, a, p.profil); p.profil = { ...o, t: k.now, oleh: k.nama }; catat(g, k, `Profil tiering ${p.nick} diperbarui`); return "Profil disimpan.";
   },
   "profil.hapus": (g, k, a) => { wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci."); const p = pl(g, a.pid); delete p.profil; catat(g, k, `Profil tiering ${p.nick} dihapus`); return "Profil dihapus."; },
+  "pool.profil": (g, k, a) => {
+    wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci. Hanya Pengurus Utama yang bisa mengubah profil.");
+    const x = poolNo(g, a.no); if (x.pid != null) tolak("Member ini sudah terhubung ke pendaftar. Ubah profil di baris pemainnya.");
+    x.profil = { ...isiProfil(g, a, x.profil), t: k.now, oleh: k.nama }; catat(g, k, `Profil tiering ${x.nick} (member web lama) diperbarui`); return "Profil disimpan.";
+  },
+  "pool.profilHapus": (g, k, a) => { wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci."); const x = poolNo(g, a.no); delete x.profil; catat(g, k, `Profil tiering ${x.nick} dihapus`); return "Profil dihapus."; },
+  "pool.tier": (g, k, a) => {
+    wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci."); const x = poolNo(g, a.no); if (x.pid != null) tolak("Member ini sudah terhubung ke pendaftar.");
+    const t = a.tier === "" ? "" : pilih(a.tier, "Tier", TIERS); catat(g, k, `Tier ${x.nick} (member web lama): ${x.tier || "belum ada"} menjadi ${t || "kosong"}`); if (t) x.tier = t; else delete x.tier; return;
+  },
+  /* hubungkan pendaftar dengan member web lama secara manual. Keputusan admin, tidak pernah otomatis dari nickname. */
+  "pool.tautkan": (g, k, a) => {
+    wajib(g, k, "tier"); const p = pl(g, a.pid), x = poolNo(g, a.no);
+    if (x.pid != null && x.pid !== p.id) tolak(`Member ini sudah terhubung ke ${A.pl(g.S, x.pid)?.nick ?? "pemain lain"}.`);
+    if (siapPool(g).list.some((z: Apa) => z.pid === p.id && z !== x)) tolak(`${p.nick} sudah terhubung ke member lain. Lepas dulu.`);
+    const pr = !!p.profil; pasang(g, p, x); catat(g, k, `${p.nick} dihubungkan ke member web lama ${x.nick}`);
+    return pr && x.profil ? "Terhubung. Pemain sudah punya profil, jadi profilnya tetap dipakai." : x.profil ? "Terhubung. Nilai tiering member dipakai untuk pemain ini." : "Terhubung.";
+  },
+  "pool.lepas": (g, k, a) => {
+    wajib(g, k, "tier"); const p = pl(g, a.pid), x = siapPool(g).list.find((z: Apa) => z.pid === p.id) ?? tolak("Pemain ini belum terhubung ke member web lama.");
+    delete x.pid; delete p.member_id; catat(g, k, `${p.nick} dilepas dari member web lama ${x.nick}`); return "Hubungan dilepas. Nilai tiering pemain tetap ada.";
+  },
   // impor nilai pentagon dari CSV/Excel. Dicocokkan lewat ID, tidak pernah lewat nickname. Semua baris dicek dulu.
   "rating.impor": (g, k, a) => {
     wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci.");
@@ -361,8 +420,10 @@ export const perintah: Record<string, P> = {
   },
   "tier.terapkan": (g, k, a) => {
     wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci.");
-    const L = g.S.players.filter((p: Apa) => ["disetujui", "tunggu", "bursa", "daftarbursa"].includes(p.status)), saran = saranTier(L, g.TS);
+    const L = g.S.players.filter((p: Apa) => ["disetujui", "tunggu", "bursa", "daftarbursa"].includes(p.status)), M = poolBebas(g);
+    const saran = saranTier([...L, ...M.map((x: Apa) => ({ id: ID_POOL + x.no, profil: x.profil }))], g.TS);
     const pilihan = Array.isArray(a.pid) ? new Set(a.pid.map(Number)) : null; let n = 0;
+    for (const x of M) { const t = saran.get(ID_POOL + x.no); if (!t || (pilihan && !pilihan.has(ID_POOL + x.no)) || x.tier === t) continue; x.tier = t; n++; }
     for (const p of L) {
       const t = saran.get(p.id); if (!t || (pilihan && !pilihan.has(p.id)) || p.tier === t) continue;
       if (g.S.sales.some((x: Apa) => x.pid === p.id) || g.S.lot?.pid === p.id) continue;
@@ -921,6 +982,7 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   umum: (g, k) => ({ ts: bisa(g, k, "tier") ? g.TS : null, skill: bisa(g, k, "tier") ? g.SKILL : [], tv: bisa(g, k, "tier") ? (g.TV ?? []) : [], umumkan: !!(g.kunci || g.S.mulai || g.demo), latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid })) : [] }),
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),
   notif: (g, k) => BAGIAN_NOTIF(g, k),
+  pool: (g, k) => (bisa(g, k, "tier") && !k.demo ? { t: g.MP?.t ?? 0, galat: g.MP?.galat ?? "", list: (g.MP?.list ?? []).map((x: Apa) => ({ no: x.no, mid: x.mid, nick: x.nick, eligible: x.eligible, hilang: !!x.hilang, profil: x.profil, tier: x.tier, pid: x.pid })) } : null),
   traktir: (g, k) => {
     const T = g.TK, ad = bisa(g, k, "umum"); if (!T || k.peran.includes("tayang") || (!T.aktif && !ad)) return { aktif: false };
     const V = T.list.filter((x: Apa) => ad || !x.sembunyi);

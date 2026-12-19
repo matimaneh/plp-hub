@@ -1,7 +1,7 @@
 import { readPlpPlayers, summarizePlpPlayers } from "./plp-players.ts";
 import { DurableObject } from "cloudflare:workers";
 import { Auction as A } from "../shared/engine.js";
-import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak, traktirMasuk } from "./logika.ts";
+import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, poolGabung, rawat, Tolak, traktirMasuk } from "./logika.ts";
 import type { Env } from "./env.ts";
 import { kirimPush } from "./push.ts";
 import { segel } from "./masuk.ts";
@@ -140,10 +140,10 @@ export class Hub extends DurableObject<Env> {
     if (potong.length) try { ws.send(`{"t":"data","now":${Date.now()},"d":{${potong.join(",")}}}`); } catch {}
   }
 
-  private async daftarPemainPlp(endpoint: string, token: string) {
+  private async daftarPemainPlp(endpoint: string, token: string, segar = false) {
     const key = "verified-plp-player-feed";
     const cached = await this.ctx.storage.get<{ players: Awaited<ReturnType<typeof readPlpPlayers>>; syncedAt: number }>(key);
-    if (cached && Date.now() - cached.syncedAt < 300_000) return cached;
+    if (cached && Date.now() - cached.syncedAt < (segar ? 30_000 : 300_000)) return cached;
     if (Date.now() < this.retryPlpPlayersAfter) throw new Error("PLP feed temporarily unavailable");
     this.refreshPlpPlayers ??= (async () => {
       try {
@@ -159,10 +159,28 @@ export class Hub extends DurableObject<Env> {
     return this.refreshPlpPlayers;
   }
 
+  /** tarik member terverifikasi dari web lama ke pool tiering. Dipanggil tombol Sinkron dan jadwal otomatis. */
+  private async sinkronPool(segar: boolean) {
+    const { PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN } = this.env;
+    if (!PLP_PLAYERS_URL || !PLP_PLAYERS_TOKEN) throw new Tolak("Sinkron member web lama belum disiapkan.");
+    this.mulai(false);
+    try {
+      const { players } = await this.daftarPemainPlp(PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN, segar);
+      const r = poolGabung(this.g, players, Date.now()); this.simpan(); this.kirimSemua(); return r;
+    } catch (e) {
+      if (e instanceof Tolak) throw e;
+      (this.g.MP ??= { list: [], n: 0, t: 0, galat: "" }).galat = "Web lama tidak bisa dihubungi saat sinkron terakhir."; this.simpan(["MP"]); this.kirimSemua(["pool"]);
+      throw new Tolak("Sinkron gagal. Web lama tidak bisa dihubungi, coba lagi sebentar.");
+    }
+  }
+
   async fetch(req: Request): Promise<Response> {
     const u = new URL(req.url), o = JSON.parse(decodeURIComponent(req.headers.get("X-Orang") ?? "null")) as Orang | null;
     if (!o) return new Response("Belum masuk", { status: 401 });
     // kabar traktiran dari webhook Sociabuzz; X-Orang hanya bisa dibuat oleh Worker, tidak oleh pengunjung
+    if (o.sistem && o.uid === "pool-sinkron") {
+      try { return Response.json({ ok: true, ...(await this.sinkronPool(false)) }); } catch (e) { return Response.json({ ok: false, pesan: e instanceof Error ? e.message : "gagal" }, { status: 502 }); }
+    }
     if (o.sistem && o.uid === "notif-gambar") {
       const id = u.pathname.slice(14);
       if (!this.g || !(this.g.NT ?? []).some((n: Apa) => n.gambar === id)) return new Response("Tidak ditemukan", { status: 404 });
@@ -296,6 +314,11 @@ export class Hub extends DurableObject<Env> {
     }
     if (p.c === "demo.ulang" && s.orang.demo) { this.g = dataBaru(true, Date.now()); this.g.demo = true; this.simpan(); this.kirimSemua(); jawab(true, "Demo diulang dari awal."); await this.jadwalkan(); return; }
     const k = this.konteks(s.orang);
+    if (p.c === "pool.sinkron") {
+      if (k.demo || !bisa(this.g, k, "tier")) return jawab(false, "Hanya admin tiering yang bisa sinkron member web lama.");
+      try { const r = await this.sinkronPool(true); return jawab(true, `Sinkron selesai: ${r.total} member terverifikasi${r.baru ? `, ${r.baru} baru` : ""}${r.ganti ? `, ${r.ganti} ganti nickname` : ""}${r.hilang ? `, ${r.hilang} tidak ada lagi di web lama` : ""}.`); }
+      catch (e) { return jawab(false, e instanceof Tolak ? e.message : "Sinkron gagal."); }
+    }
     if (p.c === "latihan.hapus") {
       if (k.demo || !(k.peran.includes("super") || bisa(this.g, k, "kendali"))) return jawab(false, "Hanya Pengurus Utama dan admin yang bisa menghapus ruang latihan.");
       const r = String(p.a?.r ?? ""), x = (this.g.latihan ?? []).find((z: Apa) => z.r === r);

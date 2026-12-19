@@ -110,3 +110,10 @@
 - Worker menolak redirect upstream tanpa mengikuti Location karena runtime Cloudflare ini menolak nilai `redirect: error`. Direktori dan preview kecocokan berbagi satu snapshot, satu fetch aktif, cache lima menit, dan jeda retry 30 detik.
 - `npm test` (43), `npm run typecheck`, `npm run build`, dan `node --test test/integration/plp-players-worker.test.ts` setelah build lulus dengan fixture dan penyimpanan Worker lokal. Tes runtime memeriksa 401/403, Pengurus Utama/PIC/roster, pagination, deduplikasi fetch, backoff dan recovery. Lint menemukan aturan noAssignInExpressions pada baris registrasi pengguna yang sudah ada sebelum patch.
 - Akses Cloudflare pemilik berhasil; rollback Worker `fce16ade-a26b-4df5-b308-b8010c1aae3b`. Tertunda: tes production API berizin, perubahan profil uji dan reimport, browser akun asli, deployment staging terisolasi, smoke production. Jangan promosikan source hingga pasangan secret dan Hub siap diuji.
+
+## Member web lama di Panel Tiering (20 Des 2026)
+- `g.MP.list`: member terverifikasi dari feed web lama `{ no, mid, nick, eligible, dilihat, hilang?, profil?, tier?, pid? }`. Dicocokkan hanya lewat `member_id`. Member yang hilang dari feed ditandai, nilainya tidak dihapus.
+- Sinkron: tombol "Sinkron sekarang" (Panel Tiering dan halaman Pemain, izin `tier`, perintah `pool.sinkron` di hub) dan cron Workers `*/30 * * * *` yang memanggil `/pool-sinkron` pada Durable Object asli. Memakai snapshot dan backoff yang sama dengan `/api/plp-players`.
+- Member yang belum terhubung tampil di Panel Tiering dengan ID semu `1_000_000 + no`, bisa dinilai (`pool.profil`), diberi tier (`pool.tier`), dan ikut saran tier.
+- Pendaftar dihubungkan ke member lewat `pool.tautkan` (pilihan admin, nickname hanya alat bantu cari) atau otomatis kalau akunnya membawa `member_id`. Nilai dan tier member dipakai kalau pemain belum punya. `pool.lepas` melepas hubungan tanpa menghapus nilai.
+- Daftar pool hanya dikirim ke pemegang izin `tier` (bagian `pool`).
