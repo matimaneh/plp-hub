@@ -228,6 +228,8 @@ const isiProfil = (g: Data, a: Apa, lama: Apa = {}) => {
   if (ovr !== undefined) o.ovr = ovr;
   return o;
 };
+const bolehKoleksi = (g: Data, k: Konteks) => k.peran.includes("super") || bisa(g, k, "tier") || bisa(g, k, "event");
+
 /* ===== Member terverifikasi dari web lama (pool tiering) =====
  * g.MP.list: { no, mid, nick, eligible, dilihat, hilang?, profil?, tier?, pid? }. Dicocokkan hanya lewat member_id. */
 export const ID_POOL = 1_000_000;
@@ -400,6 +402,21 @@ export const perintah: Record<string, P> = {
     const p = pl(g, a.pid), o = isiProfil(g, a, p.profil); p.profil = { ...o, t: k.now, oleh: k.nama }; catat(g, k, `Profil tiering ${p.nick} diperbarui`); return "Profil disimpan.";
   },
   "profil.hapus": (g, k, a) => { wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci."); const p = pl(g, a.pid); delete p.profil; catat(g, k, `Profil tiering ${p.nick} dihapus`); return "Profil dihapus."; },
+  /* daftar member buatan admin untuk event ke depan (misalnya peserta fun match) */
+  "koleksi.simpan": (g, k, a) => {
+    if (!bolehKoleksi(g, k)) tolak("Hanya admin yang bisa membuat daftar."); const nama = teks(a.nama, "Nama daftar", 40); g.KO ??= [];
+    if (a.id) { const x = g.KO.find((z: Apa) => z.id === Number(a.id)) ?? tolak("Daftar tidak ditemukan."); x.nama = nama; return "Nama daftar disimpan."; }
+    if (g.KO.length >= 30) tolak("Maksimal 30 daftar. Hapus daftar lama dulu.");
+    const id = (g.KOn = (g.KOn ?? 0) + 1); g.KO.push({ id, nama, isi: [], t: k.now }); catat(g, k, `Daftar member dibuat: ${nama} (#${id})`); return "Daftar dibuat.";
+  },
+  "koleksi.hapus": (g, k, a) => { if (!bolehKoleksi(g, k)) tolak("Hanya admin yang bisa menghapus daftar."); const x = (g.KO ?? []).find((z: Apa) => z.id === Number(a.id)) ?? tolak("Daftar tidak ditemukan."); g.KO = g.KO.filter((z: Apa) => z !== x); catat(g, k, `Daftar member dihapus: ${x.nama}`); return "Daftar dihapus."; },
+  "koleksi.atur": (g, k, a) => {
+    if (!bolehKoleksi(g, k)) tolak("Hanya admin yang bisa mengubah daftar."); const x = (g.KO ?? []).find((z: Apa) => z.id === Number(a.id)) ?? tolak("Daftar tidak ditemukan.");
+    const ref = String(a.ref ?? ""), m = /^([mp]):(\d+)$/.exec(ref) ?? tolak("Member tidak valid.");
+    if (m[1] === "m" ? !(g.MP?.list ?? []).some((z: Apa) => z.no === Number(m[2])) : !A.pl(g.S, Number(m[2]))) tolak("Member tidak ditemukan.");
+    if (a.ya === true) { if (!x.isi.includes(ref)) { if (x.isi.length >= 700) tolak("Daftar sudah penuh."); x.isi.push(ref); } } else x.isi = x.isi.filter((z: string) => z !== ref);
+    return;
+  },
   "pool.profil": (g, k, a) => {
     wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci. Hanya Pengurus Utama yang bisa mengubah profil.");
     const x = poolNo(g, a.no); if (x.pid != null) tolak("Member ini sudah terhubung ke pendaftar. Ubah profil di baris pemainnya.");
@@ -985,7 +1002,8 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   pemain: (g, k) => {
     const ad = bisa(g, k, "setuju"), tr = bisa(g, k, "transfer"), nl = bisa(g, k, "roster") || k.peran.includes("pic");
     // tier dan profil hanya terlihat setelah tier dikunci (atau lelang sudah berjalan); sumber data, keyakinan, catatan, dan usulan hanya untuk admin tier
-    const tr2 = bisa(g, k, "tier"), umumkan = g.kunci || g.S.mulai || g.demo;
+    // kartu pemain terbuka untuk semua member kapan saja (keputusan 20 Des 2026); data internal panel tetap disembunyikan
+    const tr2 = bisa(g, k, "tier"), umumkan = true;
     return g.S.players.filter((p: Apa) => ["disetujui", "bursa", "mundur"].includes(p.status) || p.id === k.pid || ad || (tr && ["tunggu", "daftarbursa"].includes(p.status))).map((p: Apa) => {
       const x = p.id === k.pid || ad ? buang(p, "key") : buang(p, "key", "wa", "gid", "server"); if (!nl) delete x.evals;
       if (!tr2) { delete x.usul; if (!umumkan) { delete x.tier; delete x.profil; x.rating = {}; } else if (x.profil) x.profil = buang(x.profil, "sumber", "yakin", "catatan", "oleh", "t"); }
@@ -1002,9 +1020,14 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   bursa: (g, k) => { const t = bisa(g, k, "transfer"), q = k.peran.includes("pic") ? k.sid : null; return { ...g.TR, list: g.TR.list.filter((x: Apa) => t || x.st === "sah" || (q != null && (x.from === q || x.to === q))), bid: g.TR.bid.map((b: Apa) => t || b.sid === q ? b : { pid: b.pid, sid: 0 }), demoPic: g.demoPic }; },
   timnas: (g, k) => { const t = bisa(g, k, "timnas"); return { tamu: g.TN.tamu ?? [], tim: g.TN.tim ?? [], riwayat: (g.TN.riwayat ?? []).map((x: Apa) => buang(x, "oleh")), skuad: g.TN.skuad, seleksi: g.TN.seleksi.filter((x: Apa) => t || x.status !== "draf"), daftar: g.TN.daftar.filter((d: Apa) => t || (k.pid != null && d.pid === k.pid)) }; },
   kabar: (g, k) => g.KB.filter((x: Apa) => bisa(g, k, "umum") || ((!x.sampai || x.sampai >= hariIni(k.now)) && (!x.terbit || x.terbit <= k.now))).map((x: Apa) => ({ ...x, reaksi: Object.fromEntries(REAKSI.map((e) => [e, x.reaksi?.[e]?.length ?? 0])), saya: REAKSI.filter((e) => x.reaksi?.[e]?.includes(k.kunci)) })),
-  umum: (g, k) => ({ akun: k.demo ? null : (() => { const u = g.users?.[k.uid]; if (!u?.member_id) return { member: null }; return { member: { mid: String(u.member_id), nick: (g.MP?.list ?? []).find((x: Apa) => x.mid === String(u.member_id))?.nick ?? "", lewat: u.lewat ?? "" } }; })(), ts: bisa(g, k, "tier") ? g.TS : null, skill: bisa(g, k, "tier") ? g.SKILL : [], tv: bisa(g, k, "tier") ? (g.TV ?? []) : [], umumkan: !!(g.kunci || g.S.mulai || g.demo), latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid, member_id: u.member_id ?? null })) : [] }),
+  umum: (g, k) => ({ akun: k.demo ? null : (() => { const u = g.users?.[k.uid]; if (!u?.member_id) return { member: null }; const x = (g.MP?.list ?? []).find((z: Apa) => z.mid === String(u.member_id)); return { member: { mid: String(u.member_id), no: x?.no ?? null, nick: x?.nick ?? "", lewat: u.lewat ?? "" } }; })(), ts: bisa(g, k, "tier") ? g.TS : null, skill: bisa(g, k, "tier") ? g.SKILL : [], tv: bisa(g, k, "tier") ? (g.TV ?? []) : [], umumkan: true, latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid, member_id: u.member_id ?? null })) : [] }),
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),
   notif: (g, k) => BAGIAN_NOTIF(g, k),
+  /* kartu semua member PLP dan daftar buatan admin, untuk semua yang login */
+  anggota: (g, k) => ({
+    list: k.demo ? [] : (g.MP?.list ?? []).filter((x: Apa) => x.eligible && !x.hilang).map((x: Apa) => ({ no: x.no, nick: x.nick, tier: x.tier, pid: x.pid, profil: x.profil ? buang(x.profil, "sumber", "yakin", "catatan", "oleh", "t") : undefined })),
+    koleksi: g.KO ?? [],
+  }),
   pool: (g, k) => (bisa(g, k, "tier") && !k.demo ? { t: g.MP?.t ?? 0, galat: g.MP?.galat ?? "", list: (g.MP?.list ?? []).map((x: Apa) => ({ no: x.no, mid: x.mid, nick: x.nick, eligible: x.eligible, hilang: !!x.hilang, profil: x.profil, tier: x.tier, pid: x.pid })) } : null),
   traktir: (g, k) => {
     const T = g.TK, ad = bisa(g, k, "umum"); if (!T || k.peran.includes("tayang") || (!T.aktif && !ad)) return { aktif: false };

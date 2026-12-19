@@ -140,3 +140,7 @@ Halaman Coming soon.
 ## Tiering member web lama (20 Des 2026)
 - Member terverifikasi web lama bisa dinilai di Panel Tiering sebelum mendaftar S4. Nilainya dipakai otomatis saat ia terhubung ke pendaftarannya.
 - Sinkron otomatis setiap 30 menit, plus tombol Sinkron sekarang.
+
+## Halaman Pemain untuk semua member (20 Des 2026)
+- Kartu statistik dan tier terlihat oleh semua member kapan saja. Tidak lagi menunggu tier dikunci. Kunci tier tetap dipakai untuk menyimpan versi dan membatasi perubahan.
+- Tampilan: Semua member (member terverifikasi web lama dan pemain S4), Pemain S4, dan daftar buatan admin untuk event ke depan.

@@ -63,3 +63,29 @@ test("saran tier ikut menghitung member yang belum mendaftar", () => {
   perintah["tier.terapkan"](g, k("turnamen"), { pid: [ID_POOL + 1] });
   assert.equal(g.MP.list[0].tier, "SSS");
 });
+
+test("kartu semua member terlihat oleh member biasa tanpa data internal panel dan tanpa member_id", () => {
+  const g = siap(); poolGabung(g, feed, now);
+  perintah["pool.profil"](g, k("turnamen"), { no: 1, ...profil, catatan: "rahasia panel" });
+  const b = BAGIAN.anggota(g, k("member"));
+  assert.equal(b.list.length, 2, "member yang belum memenuhi syarat tidak ditampilkan");
+  assert.equal(b.list[0].profil.catatan, undefined); assert.equal(b.list[0].profil.sumber, undefined);
+  assert.ok(!JSON.stringify(b).includes("101"), "member_id tidak dikirim ke member biasa");
+});
+
+test("daftar buatan admin: dibuat, diisi, dikosongkan, dan hanya admin yang boleh", () => {
+  const g = siap(); poolGabung(g, feed, now);
+  assert.throws(() => perintah["koleksi.simpan"](g, k("member"), { nama: "Fun Match" }), Tolak);
+  perintah["koleksi.simpan"](g, k("turnamen"), { nama: "Fun Match Januari" });
+  const id = g.KO[0].id, p = g.S.players[0];
+  perintah["koleksi.atur"](g, k("turnamen"), { id, ref: "m:1", ya: true });
+  perintah["koleksi.atur"](g, k("turnamen"), { id, ref: `p:${p.id}`, ya: true });
+  perintah["koleksi.atur"](g, k("turnamen"), { id, ref: "m:1", ya: true });
+  assert.deepEqual(g.KO[0].isi, ["m:1", `p:${p.id}`]);
+  assert.throws(() => perintah["koleksi.atur"](g, k("turnamen"), { id, ref: "m:999", ya: true }), Tolak);
+  assert.throws(() => perintah["koleksi.atur"](g, k("turnamen"), { id, ref: "x:1", ya: true }), Tolak);
+  perintah["koleksi.atur"](g, k("turnamen"), { id, ref: "m:1", ya: false });
+  assert.deepEqual(g.KO[0].isi, [`p:${p.id}`]);
+  assert.equal(BAGIAN.anggota(g, k("member")).koleksi[0].nama, "Fun Match Januari");
+  perintah["koleksi.hapus"](g, k("super"), { id }); assert.equal(g.KO.length, 0);
+});

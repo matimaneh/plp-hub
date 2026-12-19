@@ -110,8 +110,8 @@ test("panel tiering: profil pentagon, impor lewat ID, saran tier, kunci, dan pri
   assert.equal(JSON.stringify(g.S.players), sebelum, "impor gagal tidak boleh mengubah sebagian data");
   perintah["rating.impor"](g, K.turnamen, { rows: [{ id: p.id, sumbu: { farm: 50 } }, { gid: q.gid, grup: "exp", sumbu: { farm: 40, dmg: 40, tf: 40, tahan: 40, obj: 40 }, ovr: 60 }] });
   assert.equal(p.profil.sumbu.farm, 50); assert.equal(p.profil.sumbu.dmg, 95); assert.equal(q.profil.ovr, 60);
-  // sebelum dikunci, member tidak melihat tier dan profil
-  let lihat = BAGIAN.pemain(g, K.member).find((x) => x.id === p.id); assert.equal(lihat.profil, undefined); assert.equal(lihat.tier, undefined);
+  // kartu terbuka kapan saja (keputusan 20 Des 2026), tetapi data internal panel tidak pernah terkirim ke member
+  let lihat = BAGIAN.pemain(g, K.member).find((x) => x.id === p.id); assert.ok(lihat.profil); assert.equal(lihat.profil.catatan, undefined); assert.equal(lihat.profil.sumber, undefined);
   perintah["tier.kuota"](g, K.turnamen, { sss: 1, s: 10, a: 20, b: 30 }); tolak(g, K.turnamen, "tier.kuota", { sss: 1, s: 50, a: 40, b: 30 });
   perintah["tier.terapkan"](g, K.turnamen, {}); assert.ok(["SSS", "S", "A", "B", "N"].includes(p.tier));
   perintah["lelang.kunci"](g, K.turnamen, { ya: true }); assert.equal(g.TV[0].v, 1); assert.equal(g.TV[0].tier[p.id], p.tier);
