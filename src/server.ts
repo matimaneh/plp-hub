@@ -19,6 +19,8 @@ async function api(req: Request, env: Env, u: URL): Promise<Response> {
   const m = await rute(req, env, u);
   if (m) return m;
   const s = asli ? await sesi(req, env) : null;
+  // kunci publik notifikasi HP: aman dibagikan, dipakai browser untuk berlangganan
+  if (u.pathname === "/api/notif/kunci") return Response.json({ kunci: asli ? (env.VAPID_PUBLIC_KEY ?? null) : null }, { headers: { "Cache-Control": "no-store" } });
   if (u.pathname === "/api/status") return Response.json({ mode: asli ? "asli" : "demo", masuk: !asli || !!s, siap: !asli || siap(env) }, { headers: { "Cache-Control": "no-store" } });
   let ruang = "asli", orang: object | null = s && { uid: s.uid, nama: s.nama, email: s.email, demo: false };
   // layar tayangan OBS tidak login; aksesnya diperiksa lewat token tayangan di dalam ruang data

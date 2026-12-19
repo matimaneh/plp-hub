@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { Auction as A } from "../shared/engine.js";
 import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, rawat, Tolak, traktirMasuk } from "./logika.ts";
 import type { Env } from "./env.ts";
+import { kirimPush } from "./push.ts";
 import { segel } from "./masuk.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: isi pesan diperiksa oleh tiap perintah
@@ -50,8 +51,13 @@ export class Hub extends DurableObject<Env> {
       A.note(S, "Sistem", "Koneksi server sempat terputus, lelang dijeda");
     }
   }
-  private mulai(demo: boolean) { if (!this.g) { this.g = dataBaru(demo, Date.now()); this.g.demo = demo; rawat(this.g, Date.now()); this.simpan(); } }
+  private mulai(demo: boolean) { if (!this.g) { this.g = dataBaru(demo, Date.now()); this.g.demo = demo; if (demo) this.g.NQ = []; rawat(this.g, Date.now()); this.simpan(); } }
 
+  private async antarPush() {
+    const Q: number[] = this.g.NQ.splice(0); this.simpan(["NQ"]);
+    const mati = await kirimPush(this.g, Q, this.env);
+    if (mati.length) { for (const [u, L] of Object.entries(this.g.LG) as [string, Apa[]][]) this.g.LG[u] = L.filter((x) => !mati.includes(x.endpoint)); this.simpan(["LG"]); }
+  }
   private simpan(hanya?: string[]) {
     const { S, ...lain } = this.g, isi: Record<string, Apa> = { ...lain };
     for (const [k, f] of Object.entries(bagianS)) isi[`S.${k}`] = f(S);
@@ -99,8 +105,17 @@ export class Hub extends DurableObject<Env> {
     if (t) await this.ctx.storage.setAlarm(Math.max(t, now + 20));
   }
 
+  private ntSimpan = -1;
   private kirimSemua(bagian?: string[]) {
     rawat(this.g, Date.now());
+    if (this.ntSimpan < 0) this.ntSimpan = this.g.NTn ?? 0;
+    if ((this.g.NTn ?? 0) !== this.ntSimpan) {
+      // notifikasi baru: simpan, ikut siarkan bagian lonceng, lalu kirim push di latar
+      const hanyaBid = this.g.NT.slice(0, this.g.NTn - this.ntSimpan).every((n: Apa) => n.gabung === "dilewati");
+      this.ntSimpan = this.g.NTn; this.simpan(hanyaBid ? ["NT", "NTn", "NQ", "NX"] : undefined);
+      if (bagian && !bagian.includes("notif")) bagian = [...bagian, "notif"];
+      if (this.g.NQ?.length) this.ctx.waitUntil(this.antarPush());
+    }
     const kelas = new Map<string, string>();
     for (const ws of this.ctx.getWebSockets()) this.kirim(ws, bagian, kelas);
   }

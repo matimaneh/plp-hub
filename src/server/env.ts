@@ -8,4 +8,7 @@ export interface Env {
   SOCIABUZZ_TOKEN?: string;
   SESSION_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
+  /** kunci publik notifikasi HP (Text). Pasangannya VAPID_PRIVATE_KEY disimpan sebagai secret */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
 }

@@ -208,3 +208,33 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
  .ac-baris label:nth-of-type(1)::before{content:"Harga awal"}.ac-baris label:nth-of-type(2)::before{content:"Kelipatan bid"}
  .ac-simpan{bottom:76px}.ac-simpan #ac-status{flex-basis:100%}.ac-simpan button{flex:1;white-space:nowrap}
 }
+/* lonceng notifikasi */
+#lonceng{position:relative;display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);padding:0 14px;min-height:40px;font-weight:500;white-space:nowrap}
+#lonceng svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lonceng .nb{position:absolute;left:28px;top:2px;margin:0;font-size:11px;padding:0 6px;line-height:17px;box-shadow:0 0 0 2px var(--p)}
+#lonceng:hover{background:var(--p2)}
+@media(min-width:900px){#lonceng{margin:0 0 8px;border-radius:12px}#lonceng .lb{opacity:0;transition:opacity .15s}#side:hover #lonceng .lb,#side:has(:focus-visible) #lonceng .lb{opacity:1;transition-delay:.06s}}
+@media(max-width:899px){#lonceng{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;justify-content:center;border-radius:12px}#lonceng .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#lonceng .nb{left:24px;top:4px}}
+.nt-panel{display:grid;gap:12px;min-width:min(440px,100%)}
+.nt-kepala{display:flex;align-items:center;gap:10px}.nt-kepala h2{margin-right:auto}.nt-kepala button{font-size:14px;padding:6px 12px;min-height:36px}
+.nt-hp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--p2);border-radius:12px;padding:10px 12px;margin:0;font-size:14px;line-height:1.45}
+.nt-hp>span{flex:1;min-width:180px}.nt-hp.ok{background:#e7f3ec;color:var(--ok)}.nt-hp.ok button{background:var(--p)}
+.nt-hp ol,.nt-langkah{margin:4px 0 2px 18px;padding:0;display:grid;gap:3px}.nt-hp:has(ol){display:block}
+.nt-list{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain}
+.nt-i{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:10px 8px;border-radius:12px;font-weight:400}
+.nt-i:hover{background:var(--p2)}.nt-i.baru{background:#fcf5e8}.nt-i.baru b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--au);margin-left:6px;vertical-align:middle}
+.nt-tx{display:grid;gap:2px;min-width:0}.nt-tx>span{color:var(--ink);font-size:14px;line-height:1.4}.nt-tx small{color:var(--mu);font-size:12px}
+.nt-ik{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--p2);color:var(--em)}
+.nt-ik svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.k-penting{background:#fbe9e5;color:var(--red)}.k-auction{background:#fcf0dc;color:var(--em)}.k-turnamen{background:#e7eefb;color:#21468a}.k-merch{background:#e7f3ec;color:var(--ok)}
+.nt-kosong{text-align:center;padding:24px 0}
+.nt-atur summary{cursor:pointer;font-weight:600;padding:6px 0}.nt-sw{display:grid;gap:4px;margin-top:6px}
+.nt-sw label{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;color:var(--ink)}.nt-sw label:hover{background:var(--p2)}.nt-sw input{margin-top:3px;width:18px;height:18px;flex:none}
+.nt-sw span{display:grid;gap:1px}.nt-sw small{color:var(--mu);font-size:12.5px;line-height:1.4}.nt-sw .dis{opacity:.75}
+.nt-tutup{width:100%}
+.nt-form{display:grid;gap:10px}.nt-form label{display:grid;gap:5px;font-size:14px;color:var(--mu)}.nt-form textarea{resize:vertical}
+.nt-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nt-kaki{justify-content:flex-end;margin-top:4px}
+@media(max-width:520px){.nt-2{grid-template-columns:1fr}.nt-kaki>button{flex:1}}
+.nt-ajak{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px;border:1px solid #f0dfbf;background:linear-gradient(120deg,#fffaf1,#fff)}
+.nt-ajak>div:nth-child(2){flex:1;min-width:200px;display:grid;gap:3px}.nt-ajak .mu{font-size:14px;line-height:1.45}.nt-ajak .row{gap:8px}
+.nt-kunci{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--mu)}.nt-kunci .row{flex-wrap:nowrap;gap:8px}.nt-kunci input{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:13px}

@@ -78,3 +78,11 @@
 - Privasi: tanpa izin tier, tier dan profil hanya dikirim setelah tier dikunci atau lelang berjalan (demo selalu tampil). Sumber, keyakinan, catatan, dan usulan tidak pernah dikirim ke member.
 - `rawat` sekarang juga dipanggil saat data dibuat dan dimuat ulang di Durable Object.
 - UI: `src/ui/kartu.js` (lencana heksagon, cincin rating, pentagon, kartu lengkap, kartu mini, kartu Beranda), `src/ui/tiering-ui.js` (Panel Tiering). Halaman `tiering` di menu Admin untuk izin `tier`.
+
+## Notifikasi (19 Des 2026)
+- Data di Durable Object: `NT` riwayat (maks 300), `NB` waktu terakhir dibaca per pengguna, `NP` pilihan kategori, `LG` langganan push per uid (tidak pernah dikirim ke klien), `NQ` antrean push, `NX` penanda pemicu berbasis waktu.
+- Pemicu: bid dilewati (digabung, satu per squad), dibeli di auction (dideteksi dari `S.sales` di `rawat`), auction mulai, pendaftaran disetujui, tawaran dan pengesahan transfer, menang bursa bebas, turnamen mulai/selesai, merch baru, status pesanan, kabar bercentang notifikasi, pengumuman admin.
+- Pengumuman: izin `notif`, bawaan untuk semua peran admin lewat migrasi `izin-notif`. Kategori "penting" hanya Pengurus Utama. Batas 10 per jam.
+- Push: `@block65/webcrypto-web-push` (aes128gcm). Dikirim di latar dengan `waitUntil`; per orang satu push per gelombang (digabung jadi ringkasan). Langganan yang dibalas 404/410 dihapus. Alamat langganan dibatasi ke penyedia push resmi (FCM, Mozilla, Apple, Windows).
+- Kunci VAPID dibuat di browser Pengurus Utama (halaman Hak akses) dan disimpan Reza sendiri sebagai Secret `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY`. `/api/notif/kunci` hanya memberi kunci publik. Tanpa kunci, lonceng tetap jalan tanpa push.
+- Ruang demo: lonceng jalan, push mati.
