@@ -3,6 +3,7 @@ import { Auction as A, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/eng
 import { POSISI, PROVINSI } from "../shared/contoh.js";
 import { NAMA_HERO } from "../shared/hero.js";
 import { bacaHero, pilihHero, segarHero } from "./pilih-hero.js";
+import { buatWikiUI } from "./wiki-ui.js";
 import { buatWajah } from "./wajah.js";
 import { detak as detakAdegan, gambarAdegan, pasPas } from "./adegan.js";
 import cssTayang from "./tayang.css?url";
@@ -23,16 +24,16 @@ const $=q=>document.querySelector(q),h=x=>String(x??'').replace(/[&<>"']/g,c=>'&
 const ROLE={super:'Pengurus Utama',turnamen:'Admin Turnamen',caster:'Admin Caster',merch:'Admin Merch',pic:'PIC',member:'Member'};
 const PERM={kendali:'Mengendalikan auction',bid:'Memasang bid untuk squad sendiri',siaran:'Membuka layar siaran',setuju:'Menyetujui pendaftaran dan melihat WA',tier:'Menetapkan tier pemain',tag:'Memberi tag pemain',event:'Membuat dan mengatur event',roster:'Menyusun lineup semua squad dan menilai pemain',umum:'Membuat pengumuman dan rumor transfer',transfer:'Mengatur bursa dan mengesahkan transfer',timnas:'Mengatur Timnas PLP',atur:'Mengubah harga dan aturan lelang',log:'Melihat log aktivitas',caster:'Mengelola broadcast dan caster',merch:'Mengelola merch dan pesanan',notif:'Mengirim pengumuman ke semua member'};
 const DEF={turnamen:1,caster:1,merch:1,pic:1,member:1};
-const IKON={beranda:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',auction:'M14.5 3.5l6 6-3 3-6-6zM11.5 6.5l-8 8 3 3 8-8M3 21h10',event:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',lineup:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',squad:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',transfer:'M4 8h15l-4-4M20 16H5l4 4',timnas:'M5 21V4h12l-2 4 2 4H5',tiering:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 8l4 2.3v4.4L12 17l-4-2.3v-4.4z',pemain:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',daftar:'M9 3h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4',broadcast:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',merch:'M8 3L3 6l2 5 3-1v11h8V10l3 1 2-5-5-3q-4 3-8 0z',mcgg:'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',atur:'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4',akses:'M6 11h12v10H6zM9 11V8a3 3 0 0 1 6 0v3',log:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',turnamen:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6',menu:'M4 7h16M4 12h16M4 17h16'},ik=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
-const KELOMPOK=[['',['beranda']],['Turnamen',['turnamen','auction','event','lineup','squad','transfer','timnas','pemain','daftar']],['Komunitas',['broadcast','merch','mcgg']],['Admin',['tiering','atur','akses','log']]],CEPAT=['beranda','auction','turnamen','squad','merch'];
-const PAGES={beranda:'Beranda',turnamen:'Turnamen',auction:'Auction',event:'Event',lineup:'Lineup',squad:'Squad',transfer:'Transfer',timnas:'Timnas',pemain:'Pemain',tiering:'Panel Tiering',daftar:'Pendaftaran',broadcast:'Broadcast',merch:'Merch',mcgg:'MCGG',atur:'Pengaturan',akses:'Hak akses',log:'Log'};
+const IKON={wiki:'M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3M8 7h8M8 11h6',beranda:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',auction:'M14.5 3.5l6 6-3 3-6-6zM11.5 6.5l-8 8 3 3 8-8M3 21h10',event:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',lineup:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',squad:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',transfer:'M4 8h15l-4-4M20 16H5l4 4',timnas:'M5 21V4h12l-2 4 2 4H5',tiering:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 8l4 2.3v4.4L12 17l-4-2.3v-4.4z',pemain:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',daftar:'M9 3h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4',broadcast:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',merch:'M8 3L3 6l2 5 3-1v11h8V10l3 1 2-5-5-3q-4 3-8 0z',mcgg:'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',atur:'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4',akses:'M6 11h12v10H6zM9 11V8a3 3 0 0 1 6 0v3',log:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',turnamen:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6',menu:'M4 7h16M4 12h16M4 17h16'},ik=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
+const KELOMPOK=[['',['beranda']],['Turnamen',['turnamen','auction','event','lineup','squad','transfer','timnas','pemain','daftar']],['Komunitas',['wiki','broadcast','merch','mcgg']],['Admin',['tiering','atur','akses','log']]],CEPAT=['beranda','auction','turnamen','squad','merch'];
+const PAGES={beranda:'Beranda',turnamen:'Turnamen',auction:'Auction',event:'Event',lineup:'Lineup',squad:'Squad',transfer:'Transfer',timnas:'Timnas',pemain:'Pemain',tiering:'Panel Tiering',daftar:'Pendaftaran',broadcast:'Broadcast',merch:'Merch',mcgg:'MCGG',wiki:'PLP Wiki',atur:'Pengaturan',akses:'Hak akses',log:'Log'};
 /* data dari server */
 let U={},S=null,D={picBaru:[]},B,M,TN,KB,TK={aktif:false},SIAR=null,TM=[],R={},AV={},NOTE=[],TR,SAYA=null,acc={},tagList=[],locked=false,USERS=[],selisihJam=0;
 /* keadaan tampilan */
 let role='member',me=1,page='beranda',btab='kendali',form='inti',evSel=2,asal='auction',mtab='pesanan',mfil='',kbAll=false,tagFor=null,editSale=null,pick=0,pickFor=null,held=null,bidJalan=false,ctlKey='',tt;
 const fl={q:'',role:'',tier:''},L={ev:null,sid:null,slot:null,q:'',role:'',av:''};
 /* isian yang belum dikirim: selama ada, halaman tidak digambar ulang supaya ketikan tidak hilang */
-const kotor=new Map(),SARING=['ttq','ttg','ttt','ttk','fq','fr','ft','lq','lr','la','lev','lsq','aamt','asq'];
+const kotor=new Map(),SARING=['wq','ttq','ttg','ttt','ttk','fq','fr','ft','lq','lr','la','lev','lsq','aamt','asq'];
 const can=p=>(SAYA?.izin[role]||[]).includes(p);
 const waktu=t=>typeof t==='number'&&t>1e11?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':h(t??'');
 const sisaDetik=()=>!S.lot?0:S.status==='jalan'?Math.max(0,S.lot.left-(Date.now()+selisihJam-S.at)/1000):S.lot.left;
@@ -473,6 +474,7 @@ const FORM={
 const TU=buatTurnamenUI({st:()=>({S,TM,B,SAYA,role,me}),h,opsi,logo:(q,z)=>logoSq(q,z),can,kirim,buka,KAKI,jad,tglS,hariIni,urlBerkas,unggah,go:p=>go(p),yakin,tutupDlg});
 const NU=buatNotifUI({st:()=>({S,SAYA,role,page}),h,unggah,tanya,yakin:(...a)=>yakin(...a),can,kirim,buka,tutupDlg,say,waktu,pindah:p=>{go(p);scrollTo(0,0)}});
 const TT=buatTieringUI({st:()=>({S,SAYA,role,U,locked}),h,opsi,can,kirim,buka,face,tg,waktu,go:()=>gambarUlang(),yakin,tutupDlg,say,impor:()=>kartuImpor(),HERO:NAMA_HERO,TIERS,ROLES});
+const WK=buatWikiUI({h,go:()=>gambarUlang()});P.wiki=WK.halaman;Object.assign(act,WK.act);
 P.tiering=TT.halaman;Object.assign(act,TT.act);Object.assign(FORM,TT.FORM);
 Object.assign(act,NU.act);Object.assign(FORM,NU.FORM);
 P.turnamen=TU.halaman;P.mcgg=TU.mcgg;Object.assign(act,TU.act);Object.assign(FORM,TU.FORM);
@@ -489,6 +491,7 @@ pakai2('input',e=>{const t=e.target;if($('#main')?.contains(t)&&t.id!=='tpl'&&!S
  if(t.dataset.aliansi!==undefined)TU.ubah(t);
  if(t.dataset.sumbu||t.id==='ttq')TT.ubah(t);
  if(t.dataset.hero)segarHero(t);
+ if(t.id==='wq')WK.ubah(t);
  if(t.form?.id==='cfg')segarCfg();
  if(t.id==='fq'){fl.q=t.value;$('#list').innerHTML=rows()}if(t.id==='lq'){L.q=t.value;$('#lp').innerHTML=poolL()}if(t.id==='oq'||t.dataset.harga!==undefined)hitungSub()});
 pakai2('change',async e=>{const t=e.target,d=t.dataset;
