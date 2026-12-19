@@ -66,5 +66,7 @@ export function buatWikiUI(c) {
   };
   /* ketikan pencarian hanya mengganti kisi, supaya kotak cari tidak kehilangan fokus */
   const ubah = (t) => { if (t.id !== 'wq') return; q = t.value; const k = document.getElementById('wk-kisi'); if (k) k.innerHTML = kisi(); };
-  return { halaman, act, ubah };
+  /** dipanggil dari tautan hero andalan di kartu pemain */
+  const pilih = (n) => { sel = cariHero(n)?.nama ?? ''; };
+  return { halaman, act, ubah, pilih };
 }
