@@ -355,3 +355,53 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .ph-kosong{grid-column:1/-1;text-align:center;color:var(--mu);padding:16px 0;margin:0}
 .tt-hero{margin-top:16px}.ph-h{height:auto!important;grid-template-rows:52px auto;align-content:start;overflow:visible}.ph-h span{display:block;line-height:1.25;padding-top:1px}
 .ph-kisi{grid-auto-rows:max-content;align-content:start}.ph-h{min-height:max-content!important;flex:none}.ph-panel{grid-auto-rows:max-content}
+/* lencana kehormatan: label di samping nama dan bingkai kartu */
+.lc-s1{--lc:linear-gradient(135deg,#fff3c4,#e2b15a 25%,#9c6512 50%,#f3d391 72%,#8a5712);--lc-t:#4b2c04;--lc-glow:#e2b15a66}
+.lc-s2{--lc:linear-gradient(135deg,#ffffff,#c4cad4 28%,#6e7889 50%,#eef1f5 74%,#8790a0);--lc-t:#2b3240;--lc-glow:#9aa3b366}
+.lc-s3{--lc:linear-gradient(135deg,#ffe0c4,#c98a55 28%,#7c4620 50%,#e7b48a 74%,#83491f);--lc-t:#4a2408;--lc-glow:#c98a5566}
+.lc-by1{--lc:linear-gradient(135deg,#d9fbef,#2bb389 28%,#0b6b55 50%,#7fe0c0 74%,#0a5a48);--lc-t:#063d31;--lc-glow:#2bb38955}
+.lc-timnas{--lc:linear-gradient(135deg,#ff5a5f,#c8102e 34%,#8e0a20 50%,#ffffff 51%,#f1f1f1 70%,#c8102e 100%);--lc-t:#7a0618;--lc-glow:#c8102e44}
+.lc-tag-w{display:inline-flex;flex-wrap:wrap;gap:4px;margin:3px 0 2px;vertical-align:middle;justify-content:inherit}
+.kp2.lc{border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--lc) border-box;box-shadow:0 6px 22px var(--lc-glow)}
+.kp2-mini.lc{border:2.5px solid transparent;background:linear-gradient(160deg,#fff 0%,#f2f4f8 70%,#e7ebf1 100%) padding-box,var(--lc) border-box;box-shadow:0 4px 14px var(--lc-glow)}
+.kp2-beranda.lc{border:2.5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--lc) border-box}
+.kp2-mini .lc-tag-w{justify-content:center}.kp2-nama .lc-tag-w{display:flex;margin:2px 0 3px}
+.lc-pilih{display:grid;gap:8px}.lc-opsi{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--p)}.lc-opsi input{width:18px;height:18px}.lc-opsi .lc-tag{font-size:13px;padding:4px 12px}
+/* bandingkan kartu */
+.bd{background:#fff;border:1px solid #d5dbe5;border-radius:14px;overflow:hidden;color:#0b1c38;display:block}
+.bd-atas{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;padding:14px 10px;background:linear-gradient(120deg,#fff,#f2f4f8 60%,#e3e7ee);border-bottom:1px solid #d5dbe5}
+.bd-org{display:grid;justify-items:center;text-align:center;gap:2px;min-width:0;padding:8px 4px;border-radius:12px}
+.bd-org.lc{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--lc) border-box}
+.bd-org .kp2-foto{width:56px;height:56px}.bd-org b{font-size:15px;overflow-wrap:anywhere}.bd-org>span{font-size:12px;color:#56627a}.bd-org .lc-tag-w{justify-content:center}
+.bd-a b{color:#8a5712}.bd-b b{color:#21468a}.bd-tr{display:flex;align-items:center;gap:4px;margin-top:4px}
+.bd-vs{align-self:center;font-weight:900;font-size:13px;letter-spacing:.1em;color:#fff;background:#0b1c38;border-radius:99px;padding:5px 9px}
+.bd-penta{padding:8px 12px 0}.bd-penta .kp-penta{width:100%;max-width:420px;display:block;margin:0 auto}.kp2-leg .b{height:2px;background:#2f5bb7}
+.bd-tabel{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:4px}
+.bd-tabel th{font-size:12.5px;font-weight:600;color:#56627a;text-align:center;padding:7px 4px}.bd-tabel td{width:30%;text-align:center;font-weight:700;font-size:16px;padding:7px 4px}
+.bd-tabel tr+tr{border-top:1px solid #eef0f4}.bd-tabel td.unggul{position:relative}.bd-tabel td:first-child.unggul{color:#a8650f;background:#fcf3e2}.bd-tabel td:last-child.unggul{color:#2f5bb7;background:#e9effa}
+.bd-hasil{margin:0;padding:10px 16px;font-size:14px;text-align:center;border-top:1px solid #eef0f4;background:#fafbfc}
+.bd-dua{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #eef0f4}.bd-dua small{color:#56627a;font-size:11.5px}.bd-dua>div{display:flex;gap:4px;justify-content:center}.bd-dua img{border-radius:8px}
+.bd-pilih{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:min(52vh,440px);overflow-y:auto}
+.bd-pilih button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid var(--ln);border-radius:12px;background:var(--p);text-align:left;font-weight:400;color:var(--ink);min-height:0}
+.bd-pilih button:hover{border-color:#e2b15a}.bd-pilih button>span:nth-child(2){flex:1;display:grid;min-width:0}.bd-pilih small{color:var(--mu);font-size:12px}
+.bd-pf{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;display:block}.bd-pf>*{width:100%;height:100%;display:block;object-fit:cover}
+@media(max-width:480px){.kp2-kepala{flex-wrap:wrap;row-gap:6px}.kp2-kepala .kp2-nama{flex:1 1 calc(100% - 70px)}.kp2-kepala>.kp-hex{margin-left:auto}.kp2-kepala>.kp-hex,.kp2-kepala>.kp-cincin{width:56px;height:56px}
+ .bd-atas{padding:10px 6px}.bd-org .kp2-foto{width:48px;height:48px}.bd-org b{font-size:14px}.bd-tabel td{font-size:15px}}
+.kp2-leg .d{border-top:2px dashed #2f5bb7}
+
+/* lencana futuristik: chip gelap bersudut potong, ikon dan garis aksen menyala sesuai lencana */
+.lc-s1{--lc-a:#f5c451;--lc-b:#ffe9a6}.lc-s2{--lc-a:#c9d4e6;--lc-b:#ffffff}.lc-s3{--lc-a:#e0915a;--lc-b:#ffc89b}.lc-by1{--lc-a:#2fe0b4;--lc-b:#a5ffe6}.lc-timnas{--lc-a:#ff3b55;--lc-b:#ffffff}
+.lc-tag{--pot:6px;position:relative;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px 0 8px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:#fff;
+ background:linear-gradient(100deg,#0b1c38 0%,#14284d 60%,#0b1c38 100%);clip-path:polygon(var(--pot) 0,100% 0,100% calc(100% - var(--pot)),calc(100% - var(--pot)) 100%,0 100%,0 var(--pot));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc-a) 55%,transparent)}
+.lc-tag::before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--lc-a);box-shadow:0 0 8px var(--lc-a)}
+.lc-tag::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,var(--lc-a),transparent 85%)}
+.lc-tag svg{width:13px;height:13px;flex:none;fill:none;stroke:var(--lc-a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--lc-a) 70%,transparent))}
+.lc-tag b{font-weight:800;background:linear-gradient(180deg,var(--lc-b),var(--lc-a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lc-tag.lc-timnas b{background:none;color:#fff;-webkit-text-fill-color:#fff}
+.lc-tag.lc-s2 b{background:linear-gradient(180deg,#fff,#b9c4d6);-webkit-background-clip:text;background-clip:text}
+.lc-opsi .lc-tag{height:26px;font-size:11.5px;padding:0 12px 0 10px}
+.kp2-mini .lc-tag{height:20px;font-size:9.5px;padding:0 8px 0 7px}.kp2-mini .lc-tag svg{width:11px;height:11px}
+/* bingkai kartu mengikuti warna aksen lencana */
+.kp2.lc,.kp2-mini.lc,.kp2-beranda.lc,.bd-org.lc{--lc:linear-gradient(135deg,var(--lc-b),var(--lc-a) 35%,#0b1c38 50%,var(--lc-a) 65%,var(--lc-b));--lc-glow:color-mix(in srgb,var(--lc-a) 45%,transparent)}
+.kp2.lc-timnas,.kp2-mini.lc-timnas,.kp2-beranda.lc-timnas,.bd-org.lc-timnas{--lc:linear-gradient(135deg,#ff3b55,#c8102e 45%,#fff 50%,#fff 60%,#ff3b55)}

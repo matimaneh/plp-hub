@@ -144,3 +144,7 @@ Halaman Coming soon.
 ## Halaman Pemain untuk semua member (20 Des 2026)
 - Kartu statistik dan tier terlihat oleh semua member kapan saja. Tidak lagi menunggu tier dikunci. Kunci tier tetap dipakai untuk menyimpan versi dan membatasi perubahan.
 - Tampilan: Semua member (member terverifikasi web lama dan pemain S4), Pemain S4, dan daftar buatan admin untuk event ke depan.
+
+## Lencana dan banding kartu (20 Des 2026)
+- Lencana kehormatan diberi admin tiering di Panel Tiering: Juara S1, Juara S2, Juara S3, Juara BY1, Timnas PLP. Tampil sebagai label di samping nama dan bingkai khusus kartu. Kalau lebih dari satu, bingkai mengikuti urutan itu.
+- Setiap member bisa membandingkan kartu dengan member lain (tombol Bandingkan di kartu).

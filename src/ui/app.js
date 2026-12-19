@@ -8,7 +8,7 @@ import { buatWajah } from "./wajah.js";
 import { detak as detakAdegan, gambarAdegan, pasPas } from "./adegan.js";
 import cssTayang from "./tayang.css?url";
 import { buatTurnamenUI } from "./turnamen-ui.js";
-import { DEFS, hexTier, kartuBeranda, kartuLengkap, kartuMini } from "./kartu.js";
+import { DEFS, hexTier, kartuBanding, kartuBeranda, kartuLengkap, kartuMini } from "./kartu.js";
 import { buatTieringUI } from "./tiering-ui.js";
 import { buatNotifUI } from "./notif-ui.js";
 import { GRUP as GRUP_P, GRUP_DARI_ROLE, rating as ratingP, SUMBU as SUMBU_P } from "../shared/profil.js";
@@ -33,7 +33,7 @@ let U={},S=null,D={picBaru:[]},B,M,TN,KB,TK={aktif:false},POOL=null,AKUN=null,AN
 let role='member',me=1,page='beranda',btab='kendali',form='inti',evSel=2,asal='auction',mtab='pesanan',mfil='',kbAll=false,tagFor=null,editSale=null,pick=0,pickFor=null,held=null,bidJalan=false,ctlKey='',tt;
 const fl={q:'',role:'',tier:'',vw:'semua',n:60},L={ev:null,sid:null,slot:null,q:'',role:'',av:''};
 /* isian yang belum dikirim: selama ada, halaman tidak digambar ulang supaya ketikan tidak hilang */
-const kotor=new Map(),SARING=['wq','pmcari','pmnama','pmbn','wlane','wurut','tta','tt-cari','ttq','ttg','ttt','ttk','fq','fr','ft','lq','lr','la','lev','lsq','aamt','asq'];
+const kotor=new Map(),SARING=['kbq','wq','pmcari','pmnama','pmbn','wlane','wurut','tta','tt-cari','ttq','ttg','ttt','ttk','fq','fr','ft','lq','lr','la','lev','lsq','aamt','asq'];
 const can=p=>(SAYA?.izin[role]||[]).includes(p);
 const waktu=t=>typeof t==='number'&&t>1e11?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':h(t??'');
 const sisaDetik=()=>!S.lot?0:S.status==='jalan'?Math.max(0,S.lot.left-(Date.now()+selisihJam-S.at)/1000):S.lot.left;
@@ -129,7 +129,7 @@ const semuaP=()=>S.players.filter(p=>['disetujui','bursa','tunggu','daftarbursa'
 /* ===== halaman Pemain: kartu semua member PLP, pemain S4, dan daftar buatan admin ===== */
 const ID_POOL=1e6;
 /** member web lama yang belum terhubung ke pendaftar, dibentuk seperti pemain */
-const memberLama=()=>ANG.list.filter(x=>x.pid==null||!A.pl(S,x.pid)).map(x=>({id:ID_POOL+x.no,no:x.no,nick:x.nick,tier:x.tier,profil:x.profil,role:'',heroes:x.profil?.hero??[],lama:true}));
+const memberLama=()=>ANG.list.filter(x=>x.pid==null||!A.pl(S,x.pid)).map(x=>({id:ID_POOL+x.no,no:x.no,nick:x.nick,tier:x.tier,profil:x.profil,role:'',heroes:x.profil?.hero??[],lencana:x.lencana,lama:true}));
 const pemainS4=()=>S.players.filter(p=>['disetujui','bursa'].includes(p.status));
 const semuaMember=()=>[...pemainS4(),...memberLama()];
 const refDari=p=>p.lama?`m:${p.no}`:`p:${p.id}`;
@@ -138,7 +138,13 @@ const isiView=()=>{if(fl.vw==='s4')return pemainS4();if(fl.vw==='semua')return s
 const laneP=p=>p.profil?.grup??GRUP_DARI_ROLE[p.role]??'';
 const cocokFl=p=>(!fl.q||p.nick.toLowerCase().includes(fl.q.toLowerCase()))&&(!fl.role||laneP(p)===fl.role||p.profil?.grup2===fl.role)&&(!fl.tier||(fl.tier==='-'?!p.tier:p.tier===fl.tier));
 const urutKartu=(a,b)=>(a.tier?TIERS.indexOf(a.tier):99)-(b.tier?TIERS.indexOf(b.tier):99)||(ratingP(b.profil)??-1)-(ratingP(a.profil)??-1)||a.nick.localeCompare(b.nick);
-const kartuPemain=i=>{const p=+i>=ID_POOL?memberLama().find(x=>x.id===+i):A.pl(S,+i);if(!p)return;const x=p.lama?null:saleOf(p);buka(`${kartuLengkap(p,semuaMember().filter(z=>z.profil),{h,wajah:face,tim:x?h(A.sq(S,x.sid).name):p.lama?'Belum daftar S4':''})}<button class="go" data-a="tutup" style="width:100%;margin-top:14px">Tutup</button>`)};
+const cariOrang=i=>+i>=ID_POOL?memberLama().find(x=>x.id===+i):A.pl(S,+i);
+const kartuPemain=i=>{const p=cariOrang(i);if(!p)return;const x=p.lama?null:saleOf(p);buka(`${kartuLengkap(p,semuaMember().filter(z=>z.profil),{h,wajah:face,tim:x?h(A.sq(S,x.sid).name):p.lama?'Belum daftar S4':''})}<div class="row" style="margin-top:14px;gap:8px">${p.profil?`<button data-a="bandingpilih" data-id="${p.id}" style="flex:1">Bandingkan</button>`:''}<button class="go" data-a="tutup" style="flex:1">Tutup</button></div>`)};
+/* bandingkan dua kartu: pilih pembanding dari semua member yang sudah punya kartu */
+let cariBanding='';
+const isiPilihBanding=i=>{const q=cariBanding.trim().toLowerCase(),L=semuaMember().filter(z=>z.profil&&z.id!==+i&&(!q||z.nick.toLowerCase().includes(q))).sort(urutKartu).slice(0,40);
+ return L.length?`<ul class="bd-pilih">${L.map(z=>`<li><button type="button" data-a="bandinglihat" data-id="${i}:${z.id}"><span class="bd-pf">${face(z)}</span><span><b>${h(z.nick)}</b><small>${h(GRUP_P.find(g=>g[0]===z.profil.grup)?.[1]??'')} · rating ${ratingP(z.profil)??'-'}</small></span>${hexTier(z.tier,34,false)}</button></li>`).join('')}</ul>`:'<p class="mu">Tidak ada pemain yang cocok.</p>'};
+const bandingPilih=i=>{const p=cariOrang(i);if(!p)return;cariBanding='';buka(`<div class="bd-cari"><h2>Bandingkan ${h(p.nick)} dengan</h2><label style="margin-top:10px;display:grid;gap:5px;color:var(--mu);font-size:14px">Cari nickname<input id="kbq" data-id="${p.id}" type="search" autocomplete="off"></label><div id="kbl" style="margin-top:10px">${isiPilihBanding(p.id)}</div><button type="button" data-a="kartu" data-id="${p.id}" style="width:100%;margin-top:12px">Kembali ke kartu</button></div>`)};
 const rows=()=>{const L=isiView().filter(cocokFl).sort(urutKartu),n=Math.min(L.length,fl.n);
  return L.length?`<p class="mu kp2-jml">${L.length} member${L.length>n?`, tampil ${n}`:''}</p><div class="kp2-grid">${L.slice(0,n).map(p=>kartuMini(p,{h,wajah:face})).join('')}</div>${L.length>n?'<button data-a="pmlagi" style="width:100%;margin-top:14px">Tampilkan 60 lagi</button>':''}`:`<p class="card">${fl.vw.startsWith('k')&&!isiView().length?'Daftar ini masih kosong.'+(bolehDaftar()?' Tekan Kelola daftar untuk menambah member.':''):'Tidak ada member yang cocok.'}</p>`};
 const bolehDaftar=()=>role==='super'||can('tier')||can('event');
@@ -533,6 +539,7 @@ const TT=buatTieringUI({st:()=>({S,SAYA,role,U,locked,POOL}),h,opsi,can,kirim,bu
 const kartuWiki=p=>{const andalan=(p?.profil?.hero?.length?p.profil.hero:p?.heroes??[]).map(cariHero).filter(Boolean),pop=[...SEMUA_HERO].sort((a,b)=>b.statistik.pick_rate-a.statistik.pick_rate),x=andalan[0],ava=[...andalan,...pop.filter(z=>!andalan.includes(z))].slice(0,4);
  return`<button type="button" class="card wk-ber" data-a="wikiberanda" data-id="${x?h(x.nama):''}"><span class="wk-ber-tx"><span class="wk-label">PLP Wiki</span><b>${x?`Mau tahu counter ${h(x.nama)}?`:'Mau tahu counter hero andalanmu?'}</b><span class="mu">Lihat hero yang perlu diwaspadai, lawan yang mudah dikalahkan, rekan satu tim terbaik, dan build inti ${SEMUA_HERO.length} hero Mobile Legends.</span><span class="wk-ber-cta">${x?`Buka halaman ${h(x.nama)}`:'Buka PLP Wiki'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span><span class="wk-ber-ava" aria-hidden="true">${ava.map(z=>`<img src="${z.gambar}" alt="" width="52" height="52" loading="lazy" decoding="async">`).join('')}</span></button>`};
 const WK=buatWikiUI({h,go:()=>gambarUlang()});P.wiki=WK.halaman;Object.assign(act,WK.act);
+act.bandingpilih=i=>bandingPilih(i);act.bandinglihat=v=>{const[a,b]=String(v).split(':'),A1=cariOrang(a),B1=cariOrang(b);if(!A1||!B1)return;buka(`${kartuBanding(A1,B1,{h,wajah:face})}<div class="row" style="margin-top:14px;gap:8px"><button data-a="bandingpilih" data-id="${A1.id}" style="flex:1">Ganti pembanding</button><button class="go" data-a="tutup" style="flex:1">Tutup</button></div>`)};
 act.pmview=v=>{fl.vw=v;fl.n=60;go()};act.pmlagi=()=>{fl.n+=60;$('#list').innerHTML=rows()};act.pmkelola=i=>kelolaDaftar(i);
 act.pmbaru=()=>buka(`<form id="pmbf"><h2>Daftar baru</h2><p class="mu" style="margin:4px 0 12px">Contoh: Peserta Fun Match Januari. Isi membernya setelah dibuat.</p><label>Nama daftar<input id="pmbn" maxlength="40" required></label><div class="row" style="margin-top:14px"><button class="go" style="flex:1">Buat daftar</button><button type="button" data-a="tutup">Batal</button></div></form>`);
 act.pmhapus=async i=>{const k=ANG.koleksi.find(x=>x.id===+i);if(!await yakin('Hapus daftar?',`Daftar "${k?.nama??''}" dihapus. Member dan kartunya tidak terhapus.`,'Hapus',true))return;if(await kirim('koleksi.hapus',{id:+i})){tutupDlg(true);fl.vw='semua';go()}};
@@ -557,7 +564,7 @@ pakai2('input',e=>{const t=e.target;if($('#main')?.contains(t)&&t.id!=='tpl'&&!S
  if(t.dataset.hero)segarHero(t);
  if(t.id==='wq')WK.ubah(t);
  if(t.form?.id==='cfg')segarCfg();
- if(t.id==='fq'){fl.q=t.value;fl.n=60;$('#list').innerHTML=rows()}if(t.id==='pmcari'){cariKol=t.value;const w=$('#pmisi');if(w)w.innerHTML=isiKelola($('#pmkf').dataset.id)}if(t.id==='lq'){L.q=t.value;$('#lp').innerHTML=poolL()}if(t.id==='oq'||t.dataset.harga!==undefined)hitungSub()});
+ if(t.id==='fq'){fl.q=t.value;fl.n=60;$('#list').innerHTML=rows()}if(t.id==='kbq'){cariBanding=t.value;const w=$('#kbl');if(w)w.innerHTML=isiPilihBanding(t.dataset.id)}if(t.id==='pmcari'){cariKol=t.value;const w=$('#pmisi');if(w)w.innerHTML=isiKelola($('#pmkf').dataset.id)}if(t.id==='lq'){L.q=t.value;$('#lp').innerHTML=poolL()}if(t.id==='oq'||t.dataset.harga!==undefined)hitungSub()});
 pakai2('change',async e=>{const t=e.target,d=t.dataset;
  if(TT.ubah(t)||NU.ubah(t))return;
  if((t.id==='wlane'||t.id==='wurut')&&WK.ubah(t))return;

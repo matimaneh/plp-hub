@@ -89,3 +89,16 @@ test("daftar buatan admin: dibuat, diisi, dikosongkan, dan hanya admin yang bole
   assert.equal(BAGIAN.anggota(g, k("member")).koleksi[0].nama, "Fun Match Januari");
   perintah["koleksi.hapus"](g, k("super"), { id }); assert.equal(g.KO.length, 0);
 });
+
+test("lencana: hanya admin tiering, hanya yang dikenal, dan ikut saat member terhubung", () => {
+  const g = siap(); poolGabung(g, feed, now);
+  assert.throws(() => perintah["lencana.atur"](g, k("member"), { no: 1, daftar: ["s1"] }), Tolak);
+  assert.throws(() => perintah["lencana.atur"](g, k("turnamen"), { no: 1, daftar: ["juara-palsu"] }), Tolak);
+  perintah["lencana.atur"](g, k("turnamen"), { no: 1, daftar: ["timnas", "s1"] });
+  assert.deepEqual(BAGIAN.anggota(g, k("member")).list[0].lencana, ["timnas", "s1"]);
+  const p = g.S.players.find((z) => z.status === "disetujui"); delete p.lencana;
+  perintah["pool.tautkan"](g, k("turnamen"), { pid: p.id, no: 1 });
+  assert.deepEqual(p.lencana.sort(), ["s1", "timnas"]);
+  perintah["lencana.atur"](g, k("turnamen"), { pid: p.id, daftar: [] });
+  assert.equal(p.lencana, undefined); assert.equal(g.MP.list[0].lencana, undefined);
+});

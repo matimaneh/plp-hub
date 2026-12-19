@@ -2,6 +2,9 @@
 // Dipakai bersama oleh server (validasi, saran) dan tampilan (kartu, panel).
 
 /** lima sumbu pentagon, nilai 0 sampai 100 dibanding pemain di kelompok peran yang sama */
+/** lencana kehormatan yang diberi admin. Urutan = prioritas bingkai kartu kalau seseorang punya lebih dari satu. */
+export const LENCANA = [['s1', 'Juara S1'], ['s2', 'Juara S2'], ['s3', 'Juara S3'], ['by1', 'Juara BY1'], ['timnas', 'Timnas PLP']];
+export const lencanaUtama = (L) => LENCANA.find(([k]) => L?.includes(k))?.[0] ?? '';
 export const SUMBU = [['farm', 'Farming'], ['dmg', 'Damage'], ['tf', 'Teamfight'], ['tahan', 'Ketahanan'], ['obj', 'Objektif']];
 
 /** peran tiering mengikuti lane yang benar-benar dimainkan. Pemain dibandingkan dengan pemain di lane yang sama. */

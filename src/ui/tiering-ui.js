@@ -1,6 +1,6 @@
 // Panel Tiering: khusus Pengurus Utama dan Admin Turnamen. Semua keputusan tetap diperiksa server.
-import { GRUP, GRUP_DARI_ROLE, gaya, KUOTA_AWAL, namaGrup, rating, saranTier, simulasi, STAT, SUMBER, SUMBU, YAKIN } from '../shared/profil.js';
-import { hexTier, kartuLengkap, pentagon } from './kartu.js';
+import { GRUP, GRUP_DARI_ROLE, gaya, KUOTA_AWAL, LENCANA, namaGrup, rating, saranTier, simulasi, STAT, SUMBER, SUMBU, YAKIN } from '../shared/profil.js';
+import { hexTier, kartuLengkap, pentagon, tagLencana } from './kartu.js';
 import { rapikanHero } from '../shared/hero.js';
 import { pilihHero } from './pilih-hero.js';
 
@@ -16,7 +16,7 @@ export function buatTieringUI(c) {
   const bolehUbah = () => c.can('tier') && (!c.st().locked || c.st().role === 'super');
   const pool = () => c.st().POOL;
   /* member web lama yang belum terhubung ke pendaftar, dibentuk seperti pemain supaya bisa dinilai */
-  const bebas = () => (pool()?.list ?? []).filter((x) => x.pid == null && x.eligible && !x.hilang).map((x) => ({ id: ID_POOL + x.no, no: x.no, mid: x.mid, nick: x.nick, profil: x.profil, tier: x.tier, pool: true }));
+  const bebas = () => (pool()?.list ?? []).filter((x) => x.pid == null && x.eligible && !x.hilang).map((x) => ({ id: ID_POOL + x.no, no: x.no, mid: x.mid, nick: x.nick, profil: x.profil, tier: x.tier, lencana: x.lencana, pool: true }));
   const semua = () => [...calon(), ...bebas()];
   const tautan = (p) => (pool()?.list ?? []).find((x) => x.pid === p.id);
   const saran = () => saranTier(semua(), c.st().U.ts ?? KUOTA_AWAL);
@@ -38,13 +38,13 @@ export function buatTieringUI(c) {
 
   const barisPool = (p, s, ed) => {
     const r = rating(p.profil);
-    return `<tr class="tt-pool"><td><span class="tt-ini" aria-hidden="true">${h(p.nick.slice(0, 1).toUpperCase())}</span></td><td data-l="Pemain"><b>${h(p.nick)}</b><br><span class="tt-web">Web lama</span> <span class="mu">belum daftar S4</span></td>
+    return `<tr class="tt-pool"><td><span class="tt-ini" aria-hidden="true">${h(p.nick.slice(0, 1).toUpperCase())}</span></td><td data-l="Pemain"><b>${h(p.nick)}</b>${tagLencana(p.lencana, h)}<br><span class="tt-web">Web lama</span> <span class="mu">belum daftar S4</span></td>
       <td data-l="Lane">${p.profil ? h(namaGrup(p.profil.grup)) + (p.profil.grup2 ? `<br><span class="mu">+ ${h(namaGrup(p.profil.grup2))}</span>` : '') : '<span class="mu">Belum dinilai</span>'}</td>
       <td data-l="Rating"><b class="tt-r">${r ?? '-'}</b></td>
       <td data-l="Tier">${ed ? `<select data-ptier="${p.no}" aria-label="Tier ${h(p.nick)}" style="width:96px"><option value="">-</option>${c.TIERS.map((t) => `<option ${t === p.tier ? 'selected' : ''}>${t}</option>`).join('')}</select>` : hexTier(p.tier, 40, false)}</td>
       <td data-l="Saran">${s ? `<b>${s}</b>${s !== p.tier && ed ? `<br><button data-a="ttpakai" data-id="${p.id}" style="padding:4px 10px">Pakai</button>` : s === p.tier ? '<br><span class="mu">sesuai</span>' : ''}` : '<span class="mu">-</span>'}</td>
       <td data-l="Data">${p.profil ? `${h(SUMBER.find((z) => z[0] === p.profil.sumber)?.[1] ?? '')}<br><span class="tt-yakin ${p.profil.yakin}">${h(YAKIN.find((z) => z[0] === p.profil.yakin)?.[1] ?? '')}</span>` : '-'}</td>
-      <td data-l="Aksi">${c.can('tier') ? `<button data-a="ttedit" data-id="m${p.no}" style="padding:4px 10px">${p.profil ? 'Edit profil' : 'Beri nilai'}</button>` : ''}</td></tr>`;
+      <td data-l="Aksi"><div class="row" style="gap:6px">${c.can('tier') ? `<button data-a="ttedit" data-id="m${p.no}" style="padding:4px 10px">${p.profil ? 'Edit profil' : 'Beri nilai'}</button><button data-a="ttlencana" data-id="m${p.no}" style="padding:4px 10px">Lencana</button>` : ''}</div></td></tr>`;
   };
 
   /* tab pemain */
@@ -58,13 +58,13 @@ export function buatTieringUI(c) {
     ${L.length > batas ? `<p class="mu" style="margin:0 0 8px">Menampilkan ${batas} dari ${L.length}. Pakai pencarian atau saringan untuk mempersempit.</p>` : ''}${L.length ? `<table class="stack tt-tabel"><thead><tr><th></th><th>Pemain</th><th>Lane</th><th>Rating</th><th>Tier</th><th>Saran</th><th>Data</th><th></th></tr></thead><tbody>${L.slice(0, batas).map((p) => {
       if (p.pool) return barisPool(p, sar.get(p.id), ed);
       const r = rating(p.profil), s = sar.get(p.id), x = terjual(p), tt = tautan(p);
-      return `<tr><td>${c.face(p)}</td><td data-l="Pemain"><b>${h(p.nick)}</b><br><span class="mu">${h(p.role)} · ${NSTATUS[p.status] ?? ''}${p.kind === 'cadangan' ? ' · cadangan' : ''}</span>${tt ? `<br><span class="tt-web" title="member_id ${h(tt.mid)}">Web lama: ${h(tt.nick)}</span>` : ''}${p.tags?.length ? `<div>${c.tg(p)}</div>` : ''}</td>
+      return `<tr><td>${c.face(p)}</td><td data-l="Pemain"><b>${h(p.nick)}</b>${tagLencana(p.lencana, h)}<br><span class="mu">${h(p.role)} · ${NSTATUS[p.status] ?? ''}${p.kind === 'cadangan' ? ' · cadangan' : ''}</span>${tt ? `<br><span class="tt-web" title="member_id ${h(tt.mid)}">Web lama: ${h(tt.nick)}</span>` : ''}${p.tags?.length ? `<div>${c.tg(p)}</div>` : ''}</td>
       <td data-l="Lane">${p.profil ? h(namaGrup(p.profil.grup)) + (p.profil.grup2 ? `<br><span class="mu">+ ${h(namaGrup(p.profil.grup2))}</span>` : '') : '<span class="mu">Belum dinilai</span>'}</td>
       <td data-l="Rating"><b class="tt-r">${r ?? '-'}</b>${typeof p.profil?.ovr === 'number' ? '<br><span class="mu">dikoreksi</span>' : ''}</td>
       <td data-l="Tier">${ed && !x ? `<select data-tier="${p.id}" aria-label="Tier ${h(p.nick)}" style="width:96px">${[p.tier ? '' : '<option value="">-</option>', ...c.TIERS.map((t) => `<option ${t === p.tier ? 'selected' : ''}>${t}</option>`)].join('')}</select>` : `${hexTier(p.tier, 40, false)}${x ? '<br><span class="mu">sudah dilelang</span>' : ''}`}</td>
       <td data-l="Saran">${s ? `<b>${s}</b>${s !== p.tier && ed && !x ? `<br><button data-a="ttpakai" data-id="${p.id}" style="padding:4px 10px">Pakai</button>` : s === p.tier ? '<br><span class="mu">sesuai</span>' : ''}` : '<span class="mu">-</span>'}</td>
       <td data-l="Data">${p.profil ? `${h(SUMBER.find((z) => z[0] === p.profil.sumber)?.[1] ?? '')}<br><span class="tt-yakin ${p.profil.yakin}">${h(YAKIN.find((z) => z[0] === p.profil.yakin)?.[1] ?? '')}</span>` : '-'}</td>
-      <td data-l="Aksi"><div class="row" style="gap:6px">${c.can('tier') ? `<button data-a="ttedit" data-id="${p.id}" style="padding:4px 10px">${p.profil ? 'Edit profil' : 'Beri nilai'}</button>` : ''}${p.profil ? `<button data-a="kartu" data-id="${p.id}" style="padding:4px 10px">Kartu</button>` : ''}${c.can('tier') && pool() ? (tt ? `<button data-a="ttlepas" data-id="${p.id}" style="padding:4px 10px">Lepas member</button>` : `<button data-a="tttaut" data-id="${p.id}" style="padding:4px 10px">Hubungkan member</button>`) : ''}${c.can('tag') ? `<button data-a="tag" data-id="${p.id}" style="padding:4px 10px">Tag</button>` : ''}${c.can('setuju') && p.status === 'disetujui' && !x ? `<button data-a="mundur" data-id="${p.id}" style="padding:4px 10px">Mundur</button>` : ''}</div></td></tr>`;
+      <td data-l="Aksi"><div class="row" style="gap:6px">${c.can('tier') ? `<button data-a="ttedit" data-id="${p.id}" style="padding:4px 10px">${p.profil ? 'Edit profil' : 'Beri nilai'}</button>` : ''}${p.profil ? `<button data-a="kartu" data-id="${p.id}" style="padding:4px 10px">Kartu</button>` : ''}${c.can('tier') ? `<button data-a="ttlencana" data-id="${p.id}" style="padding:4px 10px">Lencana</button>` : ''}${c.can('tier') && pool() ? (tt ? `<button data-a="ttlepas" data-id="${p.id}" style="padding:4px 10px">Lepas member</button>` : `<button data-a="tttaut" data-id="${p.id}" style="padding:4px 10px">Hubungkan member</button>`) : ''}${c.can('tag') ? `<button data-a="tag" data-id="${p.id}" style="padding:4px 10px">Tag</button>` : ''}${c.can('setuju') && p.status === 'disetujui' && !x ? `<button data-a="mundur" data-id="${p.id}" style="padding:4px 10px">Mundur</button>` : ''}</div></td></tr>`;
     }).join('')}</tbody></table>${L.length > batas ? `<button data-a="ttlagi" style="width:100%;margin-top:10px">Tampilkan 100 lagi</button>` : ''}` : '<p class="card">Tidak ada pemain yang cocok dengan filter.</p>'}`;
   };
 
@@ -129,6 +129,10 @@ export function buatTieringUI(c) {
     ttedit: (i) => formulir(i),
     ttpakai: (i) => c.kirim('tier.terapkan', { pid: [+i] }),
     ttlagi: () => { batas += 100; c.go(); },
+    ttlencana: (i) => {
+      const m = String(i).startsWith('m'), p = m ? bebas().find((x) => x.no === +String(i).slice(1)) ?? (pool()?.list ?? []).find((x) => x.no === +String(i).slice(1)) : c.st().S.players.find((x) => x.id === +i); if (!p) return;
+      c.buka(`<form id="ttlc" data-id="${i}"><h2>Lencana ${h(p.nick)}</h2><p class="mu" style="margin:4px 0 12px">Lencana tampil di samping nama dan memberi bingkai khusus pada kartu. Kalau lebih dari satu, bingkai mengikuti yang paling atas.</p><div class="lc-pilih">${LENCANA.map(([k, l]) => `<label class="lc-opsi lc-${k}"><input type="checkbox" name="lc" value="${k}" ${p.lencana?.includes(k) ? 'checked' : ''}><span class="lc-tag lc-${k}">${h(l)}</span></label>`).join('')}</div><div class="row" style="margin-top:16px"><button class="go" style="flex:1">Simpan lencana</button><button type="button" data-a="tutup">Batal</button></div></form>`);
+    },
     ttsinkron: () => { c.say('Mengambil data dari web lama.'); c.kirim('pool.sinkron', {}); },
     tttaut: (i) => { cariTaut = ''; dialogTaut(+i); },
     ttpasang: async (x) => { const [pid, no] = String(x).split(':').map(Number); const ok = await c.kirim('pool.tautkan', { pid, no }); if (ok) c.tutupDlg(true); },
@@ -143,6 +147,7 @@ export function buatTieringUI(c) {
       const id = fm.dataset.id, kunci = id.startsWith('m') ? ['pool.profil', { no: +id.slice(1) }] : ['profil.simpan', { pid: +id }];
       return c.kirim(kunci[0], { ...kunci[1], grup: v('tf-grup'), grup2: v('tf-grup2'), sumbu: Object.fromEntries(SUMBU.map(([k]) => [k, num(v(`tf-s-${k}`))])), stat: Object.fromEntries(STAT.map(([k]) => [k, num(v(`tf-t-${k}`))]).filter(([, x]) => x !== undefined)), skill, hero: [0, 1, 2].map((j) => rapikanHero(v(`tf-h${j}`))).filter(Boolean), gaya: v('tf-gaya'), ovr: v('tf-ovr') === '' ? null : +v('tf-ovr'), sumber: v('tf-sumber'), yakin: v('tf-yakin'), catatan: v('tf-cat') });
     },
+    ttlc: (fm) => { const i = fm.dataset.id, daftar = [...fm.querySelectorAll('[name=lc]:checked')].map((x) => x.value); return c.kirim('lencana.atur', { ...(i.startsWith('m') ? { no: +i.slice(1) } : { pid: +i }), daftar }); },
     ttkuota: (_, v) => c.kirim('tier.kuota', { sss: +v('tq-sss'), s: +v('tq-s'), a: +v('tq-a'), b: +v('tq-b') }),
     ttskill: (_, v) => c.kirim('skill.atur', { daftar: v('tsk').split('\n').map((x) => x.trim()).filter(Boolean) }),
   };
