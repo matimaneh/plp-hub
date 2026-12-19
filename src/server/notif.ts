@@ -16,7 +16,7 @@ const MAKS = 300;
 const rapi = (s: Apa, n: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 export function siapNotif(g: Data) {
-  g.NT ??= []; g.NTn ??= 0; g.NB ??= {}; g.NP ??= {}; g.LG ??= {}; g.NQ ??= [];
+  g.NT ??= []; g.NTn ??= 0; g.NB ??= {}; g.NP ??= {}; g.LG ??= {}; g.NQ ??= []; g.NH ??= {};
 }
 
 /** buat notifikasi baru. gabung = kunci untuk mengganti notifikasi sejenis yang belum dibaca (misalnya bid dilewati) */
@@ -63,7 +63,8 @@ export const endpointSah = (e: Apa) => {
 
 export const BAGIAN_NOTIF = (g: Data, k: Konteks) => {
   siapNotif(g);
-  const kunci = k.demo ? k.kunci : k.uid, baca = g.NB[kunci] ?? 0, L = g.NT.filter((n: Apa) => untuk(g, n, k)).slice(0, 60);
+  const kunci = k.demo ? k.kunci : k.uid, baca = g.NB[kunci] ?? 0, H = g.NH[kunci] ?? { t: 0, id: [] };
+  const L = g.NT.filter((n: Apa) => n.t > H.t && !H.id.includes(n.id) && untuk(g, n, k)).slice(0, 60);
   return {
     list: L.map((n: Apa) => ({ id: n.id, t: n.t, kat: n.kat, judul: n.judul, isi: n.isi, hal: n.hal, oleh: n.oleh, gambar: n.gambar || undefined })),
     baru: L.filter((n: Apa) => n.t > baca).length,

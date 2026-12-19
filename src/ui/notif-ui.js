@@ -66,7 +66,8 @@ export function buatNotifUI(c) {
     return `<div class="nt-hp"><span>Dapatkan kabar langsung di HP, walau aplikasi ditutup.</span><button type="button" class="go" data-a="ntnyala">Nyalakan</button></div>`;
   };
 
-  const daftar = () => !N.list.length ? '<p class="mu nt-kosong">Belum ada notifikasi.</p>' : `<ul class="nt-list">${N.list.map((n) => `<li><button type="button" data-a="ntbuka" data-id="${h(n.hal || 'beranda')}" class="nt-i${n.t > (N.bacaDulu ?? 0) ? ' baru' : ''}"><span class="nt-ik k-${h(n.kat)}">${ikon(n.kat)}</span><span class="nt-tx"><b>${h(n.judul)}</b>${n.isi ? `<span>${h(n.isi)}</span>` : ''}${n.gambar ? `<img class="nt-img" src="/api/berkas/${h(n.gambar)}${c.tanya?.() ?? ''}" alt="" loading="lazy">` : ''}<small>${(KAT[n.kat] ?? KAT.kabar)[0]} · ${lalu(n.t)}${n.oleh ? ` · dari ${h(n.oleh)}` : ''}</small></span></button></li>`).join('')}</ul>`;
+  const admin = () => c.can('notif'), sup = () => st().SAYA?.peran?.includes('super');
+  const daftar = () => !N.list.length ? '<p class="mu nt-kosong">Belum ada notifikasi.</p>' : `<div class="nt-bersih"><button type="button" data-a="ntbersih">Bersihkan semua</button></div><ul class="nt-list">${N.list.map((n) => `<li class="nt-li${n.t > (N.bacaDulu ?? 0) ? ' baru' : ''}"><button type="button" class="nt-x" data-a="ntsembunyi" data-id="${n.id}" aria-label="Hapus dari daftarku" title="Hapus dari daftarku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" data-a="ntbuka" data-id="${h(n.hal || 'beranda')}" class="nt-i"><span class="nt-ik k-${h(n.kat)}">${ikon(n.kat)}</span><span class="nt-tx"><b>${h(n.judul)}</b>${n.isi ? `<span>${h(n.isi)}</span>` : ''}${n.gambar ? `<img class="nt-img" src="/api/berkas/${h(n.gambar)}${c.tanya?.() ?? ''}" alt="" loading="lazy">` : ''}<small>${(KAT[n.kat] ?? KAT.kabar)[0]} · ${lalu(n.t)}${n.oleh ? ` · dari ${h(n.oleh)}` : ''}</small></span></button>${admin() && (n.oleh || sup()) ? `<button type="button" class="nt-hps" data-a="nthapus" data-id="${n.id}">Hapus untuk semua member</button>` : ''}</li>`).join('')}</ul>`;
 
   const atur = () => `<details class="nt-atur"><summary>Atur jenis notifikasi</summary><div class="nt-sw"><label class="dis"><input type="checkbox" checked disabled><span><b>Penting untukmu</b><small>Kamu dibeli squad, tawaran transfer, pendaftaran disetujui, pesanan. Selalu menyala.</small></span></label>${Object.entries(PENJELAS).map(([k, l]) => `<label><input type="checkbox" data-ntpref="${k}" ${N.pref[k] !== false ? 'checked' : ''}><span><b>${KAT[k][0]}</b><small>${l}</small></span></label>`).join('')}</div></details>`;
 
@@ -124,6 +125,9 @@ export function buatNotifUI(c) {
     ntnyala: () => aktifkan(),
     ntmati: () => matikan(),
     nttes: () => c.kirim('notif.tes', {}),
+    ntsembunyi: (id) => { N.list = N.list.filter((n) => n.id !== +id); segar(); c.kirim('notif.sembunyi', { id: +id }); },
+    ntbersih: async () => { if (!await c.yakin('Bersihkan semua notifikasi?', 'Daftar notifikasimu dikosongkan. Notifikasi baru tetap masuk seperti biasa.', 'Bersihkan')) return; N.list = []; segar(); c.kirim('notif.sembunyi', { semua: true }); },
+    nthapus: async (id) => { const n = N.list.find((x) => x.id === +id); if (!await c.yakin('Hapus untuk semua member?', `"${n?.judul ?? 'Notifikasi ini'}" hilang dari lonceng semua orang. Notifikasi yang sudah muncul di HP mereka tidak bisa ditarik.`, 'Hapus', true)) return; c.kirim('notif.hapus', { id: +id }); },
     ntnanti: () => { try { localStorage.setItem(LS, '1'); } catch {} segar(); },
     ntbuka: (hal) => {
       // tutup panel dulu (ikut mundur satu langkah riwayat), baru pindah halaman

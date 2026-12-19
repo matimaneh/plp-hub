@@ -659,6 +659,20 @@ export const perintah: Record<string, P> = {
     kabari(g, { kat: "penting", judul: "Tes notifikasi PLP HUB", isi: "Kalau ini muncul di HP, notifikasi sudah berjalan.", hal: "beranda", ke: { uid: [k.uid] }, gabung: "tes" }, k.now);
     return "Tes dikirim. Tunggu beberapa detik.";
   },
+  /* sembunyikan dari daftar sendiri; "semua" membersihkan semua yang sudah ada */
+  "notif.sembunyi": (g, k, a) => {
+    siapNotif(g); const kunci = k.demo ? k.kunci : k.uid, H = (g.NH[kunci] ??= { t: 0, id: [] });
+    if (a?.semua === true) { H.t = k.now; H.id = []; return "Notifikasi dibersihkan."; }
+    const id = Number(a?.id); if (!Number.isInteger(id)) tolak("Notifikasi tidak ditemukan.");
+    if (!H.id.includes(id)) H.id.push(id); if (H.id.length > 300) H.id = H.id.slice(-300); return;
+  },
+  /* hapus pengumuman untuk semua orang; push yang sudah sampai di HP tidak bisa ditarik */
+  "notif.hapus": (g, k, a) => {
+    wajib(g, k, "notif"); siapNotif(g); const n = g.NT.find((z: Apa) => z.id === Number(a?.id)) ?? tolak("Notifikasi tidak ditemukan.");
+    if (!n.oleh && !k.peran.includes("super")) tolak("Notifikasi otomatis hanya bisa dihapus Pengurus Utama.");
+    g.NT = g.NT.filter((z: Apa) => z !== n); g.NQ = g.NQ.filter((i: number) => i !== n.id); catat(g, k, `Notifikasi dihapus: ${n.judul}`);
+    return "Notifikasi dihapus untuk semua member.";
+  },
   "notif.berhenti": (g, k, a) => { siapNotif(g); if (g.LG[k.uid]) g.LG[k.uid] = g.LG[k.uid].filter((x: Apa) => x.endpoint !== a?.endpoint); return "Notifikasi di HP ini dimatikan."; },
   "notif.pref": (g, k, a) => { siapNotif(g); const kunci = k.demo ? k.kunci : k.uid; g.NP[kunci] = Object.fromEntries(KATEGORI.map(([x, , v]) => [x, typeof a?.[x] === "boolean" ? a[x] : (g.NP[kunci]?.[x] ?? v)])); return "Pengaturan notifikasi disimpan."; },
   "notif.baca": (g, k) => { siapNotif(g); g.NB[k.demo ? k.kunci : k.uid] = k.now; return; },

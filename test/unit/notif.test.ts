@@ -92,3 +92,21 @@ test("gambar pengumuman hanya menerima ID berkas yang sah", () => {
   perintah["notif.kirim"](g, k("super"), { judul: "Jersey baru", isi: "y", gambar: "0123abcd-0123-4567-89ab-0123456789ab" });
   assert.equal(BAGIAN.notif(g, k("member", { uid: "m" })).list[0].gambar, "0123abcd-0123-4567-89ab-0123456789ab");
 });
+
+test("member bisa menyembunyikan notifikasi, admin bisa menghapus pengumuman untuk semua", () => {
+  const g = asli(), m = k("member", { uid: "m" }), n = k("member", { uid: "n" });
+  perintah["notif.kirim"](g, k("turnamen"), { judul: "A", isi: "a" });
+  perintah["notif.kirim"](g, k("turnamen"), { judul: "B", isi: "b" });
+  const [b, a] = g.NT;
+  perintah["notif.sembunyi"](g, m, { id: b.id });
+  assert.deepEqual(BAGIAN.notif(g, m).list.map((x) => x.judul), ["A"]);
+  assert.equal(BAGIAN.notif(g, n).list.length, 2, "orang lain tidak terpengaruh");
+  perintah["notif.sembunyi"](g, m, { semua: true });
+  assert.equal(BAGIAN.notif(g, m).list.length, 0);
+  assert.throws(() => perintah["notif.hapus"](g, m, { id: a.id }), Tolak);
+  perintah["notif.hapus"](g, k("caster"), { id: a.id });
+  assert.deepEqual(BAGIAN.notif(g, n).list.map((x) => x.judul), ["B"]);
+  kabari(g, { kat: "turnamen", judul: "Otomatis", isi: "", ke: { semua: true } }, now);
+  assert.throws(() => perintah["notif.hapus"](g, k("caster"), { id: g.NT[0].id }), Tolak, "notifikasi otomatis hanya Pengurus Utama");
+  perintah["notif.hapus"](g, k("super"), { id: g.NT[0].id });
+});

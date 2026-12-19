@@ -91,3 +91,4 @@
 
 ## Hapus ruang latihan (19 Des 2026)
 - `latihan.hapus` (Pengurus Utama atau izin kendali) mengosongkan Durable Object `latihan:<r>` dan menandainya `dihapus`. Link lama ditolak dengan kode tutup 4004 dan layar "Ruang latihan sudah dihapus".
+- Hapus notifikasi: tiap orang bisa menyembunyikan satu atau semua dari daftarnya (NH). Admin dengan izin notif bisa menghapus pengumuman untuk semua; notifikasi otomatis hanya oleh Pengurus Utama. Push yang sudah sampai tidak bisa ditarik.
