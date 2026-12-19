@@ -20,6 +20,7 @@ export class Hub extends DurableObject<Env> {
   private g!: Data;
   private tersimpan = new Map<string, string>();
   private terkirim = new WeakMap<WebSocket, Map<string, string>>();
+  private refreshPlpPlayers?: Promise<{ players: Awaited<ReturnType<typeof readPlpPlayers>>; syncedAt: number }>;
   private laju = new Map<string, { t: number; n: number }>();
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -121,9 +122,42 @@ export class Hub extends DurableObject<Env> {
     if (potong.length) try { ws.send(`{"t":"data","now":${Date.now()},"d":{${potong.join(",")}}}`); } catch {}
   }
 
+  private async daftarPemainPlp(endpoint: string, token: string) {
+    const key = "verified-plp-player-feed";
+    const cached = await this.ctx.storage.get<{ players: Awaited<ReturnType<typeof readPlpPlayers>>; syncedAt: number }>(key);
+    if (cached && Date.now() - cached.syncedAt < 300_000) return cached;
+    this.refreshPlpPlayers ??= (async () => {
+      const players = (await readPlpPlayers(endpoint, token)).filter((p) => p.eligible);
+      const snapshot = { players, syncedAt: Date.now() };
+      await this.ctx.storage.put(key, snapshot);
+      return snapshot;
+    })().finally(() => { this.refreshPlpPlayers = undefined; });
+    return this.refreshPlpPlayers;
+  }
+
   async fetch(req: Request): Promise<Response> {
     const u = new URL(req.url), o = JSON.parse(decodeURIComponent(req.headers.get("X-Orang") ?? "null")) as Orang | null;
     if (!o) return new Response("Belum masuk", { status: 401 });
+    if (u.pathname === "/plp-players") {
+      const headers = { "Cache-Control": "private, no-store" };
+      if (req.method !== "GET" || o.demo || o.tayang ||
+          (!this.superAdmin(o.email) && (!this.g || !bisa(this.g, this.konteks(o), "roster") && this.g.users[o.uid]?.sid == null))) {
+        return Response.json({ error: "Akses ditolak" }, { status: 403, headers });
+      }
+      const { PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN } = this.env;
+      if (!PLP_PLAYERS_URL || !PLP_PLAYERS_TOKEN) {
+        return Response.json({ error: "Sync pemain PLP belum dikonfigurasi." }, { status: 503, headers });
+      }
+      try {
+        const snapshot = await this.daftarPemainPlp(PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN);
+        return Response.json({
+          players: snapshot.players.map(({ nickname }) => ({ nickname })),
+          syncedAt: snapshot.syncedAt,
+        }, { headers });
+      } catch {
+        return Response.json({ error: "Sync pemain PLP gagal. Coba buka halaman Pemain lagi." }, { status: 502, headers });
+      }
+    }
     if (u.pathname === "/plp-player-preview") {
       const headers = { "Cache-Control": "no-store" };
       if (req.method !== "POST" || o.demo || o.tayang || !this.superAdmin(o.email)) {
