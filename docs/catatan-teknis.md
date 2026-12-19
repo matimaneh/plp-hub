@@ -99,3 +99,10 @@
 - `src/shared/hero.js`: `NAMA_HERO`, `cariHero`, `rapikanHero`. Nama dicocokkan tanpa huruf besar, spasi, dan tanda baca ("xborg" jadi "X.Borg").
 - Dipakai di form Hero andalan (Panel Tiering, pilihan 134 hero, nama dirapikan saat disimpan) dan di kartu lengkap serta kartu Beranda (potret bulat bergaris emas). Nama yang tidak dikenal tetap boleh, tampil tanpa gambar. Server tidak memeriksa nama hero.
 - Form pendaftaran pemain, pendaftaran bursa, dan Ubah profil memakai `src/ui/pilih-hero.js`: tiga kotak (rh0-2, dh0-2, qh0-2) dengan daftar 134 hero dan potret yang berganti saat diketik. Nama dirapikan saat dikirim. `HERO` di `contoh.js` tetap untuk data demo.
+
+## Sync direktori member PLP (19 Des 2026)
+- Status rilis: belum live. Source production masih deployment `dpl_7hNbB1VuTDp9uZkPmiDz8WJMcxdM`. Baseline TeamSplitter `ec94b58c0945f3e8ec1788525bdd0b91ccd6c8c6` cocok untuk 1.946 dari 1.948 file source deployment; dua beda adalah catatan optimasi dan lock scheduler lokal. PR source #30 dipindahkan sebagai patch ke baseline itu.
+- URL production `https://pakloginpak.web.id/api/hub/members`. Pasangan token hanya di secret manager (`PLP_HUB_PLAYERS_TOKEN` di Vercel, `PLP_PLAYERS_TOKEN` di Worker akun berakhiran 988567).
+- Worker menolak redirect upstream tanpa mengikuti Location karena runtime Cloudflare ini menolak nilai `redirect: error`. Direktori dan preview kecocokan berbagi satu snapshot, satu fetch aktif, cache lima menit, dan jeda retry 30 detik.
+- `npm test` (43), `npm run typecheck`, `npm run build`, dan `node --test test/integration/plp-players-worker.test.ts` setelah build lulus dengan fixture dan penyimpanan Worker lokal. Tes runtime memeriksa 401/403, Pengurus Utama/PIC/roster, pagination, deduplikasi fetch, backoff dan recovery. Lint menemukan aturan noAssignInExpressions pada baris registrasi pengguna yang sudah ada sebelum patch.
+- Tertunda: akses akun Cloudflare pemilik Worker, tes production API berizin, perubahan profil uji dan reimport, browser akun asli, deployment staging terisolasi, smoke production. Jangan promosikan source hingga pasangan secret dan Hub siap diuji.

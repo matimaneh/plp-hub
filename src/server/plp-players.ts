@@ -16,7 +16,7 @@ export async function readPlpPlayers(endpoint: string, token: string, request = 
   for (let page = 0; page < 100; page++) {
     const response = await request(url.toString(), {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-      redirect: "error",
+      redirect: "manual",
       signal,
     });
     if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json")) {

@@ -16,6 +16,7 @@
   },
   "vars": {
     "MODE": "asli",
+    "PLP_PLAYERS_URL": "https://pakloginpak.web.id/api/hub/members",
     "GOOGLE_CLIENT_ID": "395164109139-a8u59o694fto2njf8fmbv8ie9aagqqb6.apps.googleusercontent.com"
   }
 }

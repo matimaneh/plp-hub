@@ -147,7 +147,7 @@ export class Hub extends DurableObject<Env> {
     if (Date.now() < this.retryPlpPlayersAfter) throw new Error("PLP feed temporarily unavailable");
     this.refreshPlpPlayers ??= (async () => {
       try {
-        const players = (await readPlpPlayers(endpoint, token)).filter((p) => p.eligible);
+        const players = await readPlpPlayers(endpoint, token);
         const snapshot = { players, syncedAt: Date.now() };
         await this.ctx.storage.put(key, snapshot);
         return snapshot;
@@ -204,7 +204,7 @@ export class Hub extends DurableObject<Env> {
       try {
         const snapshot = await this.daftarPemainPlp(PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN);
         return Response.json({
-          players: snapshot.players.map(({ nickname }) => ({ nickname })),
+          players: snapshot.players.filter((p) => p.eligible).map(({ nickname }) => ({ nickname })),
           syncedAt: snapshot.syncedAt,
         }, { headers });
       } catch {
@@ -221,7 +221,7 @@ export class Hub extends DurableObject<Env> {
         return Response.json({ error: "Integrasi PLP belum dikonfigurasi" }, { status: 503, headers });
       }
       try {
-        const players = await readPlpPlayers(PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN);
+        const { players } = await this.daftarPemainPlp(PLP_PLAYERS_URL, PLP_PLAYERS_TOKEN);
         const linked = new Set<string>();
         for (const user of Object.values(this.g?.users ?? {}) as Apa[]) {
           if (user.pid != null && typeof user.member_id === "string" && A.pl(this.g.S, user.pid)) {
