@@ -52,6 +52,16 @@ const GAMBAR_LC = {
   bintang: '<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.3 6.6 19.2l1.3-6-4.5-4 6-.6z"/>',
   petir: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
   kunci: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',
+  medali: '<circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 4 2-4h4l-2.5 8M12 13l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z"/>',
+  api: '<path d="M12 21c-4 0-6.5-2.7-6.5-6.3 0-3.2 2.2-5 3.5-7.2.6 1.5 1.6 2.5 2.6 2.9C11.6 7.8 12.5 5 14.5 3c.4 3 4 5.3 4 10.2C18.5 18.3 15.9 21 12 21z"/><path d="M12 21c-1.8 0-3-1.2-3-2.9 0-1.8 1.5-2.6 2.2-4.1.9 1.2 3.8 2.2 3.8 4.3 0 1.6-1.3 2.7-3 2.7z"/>',
+  pedang: '<path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6.5 17.5L3 21M5 12.5l6.5 6.5"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  permata: '<path d="M6 4h12l4 5-10 11L2 9z"/><path d="M2 9h20M9 4l3 16M15 4l-3 16"/>',
+  roket: '<path d="M12 2c4 2.5 6 6.5 5.5 11.5L15 16H9l-2.5-2.5C6 8.5 8 4.5 12 2z"/><circle cx="12" cy="9" r="1.8"/><path d="M9 16l-2 5 3.5-2.5M15 16l2 5-3.5-2.5"/>',
+  hati: '<path d="M12 20.5S3.5 15.5 3.5 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 2.3c0 6.2-8.5 11.2-8.5 11.2z"/>',
+  mikrofon: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  topi: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v5"/>',
+  jempol: '<path d="M7 11v9H3.5v-9zM7 11l4-7.5c1.5 0 2.5 1 2.2 2.6L12.5 10H19a2 2 0 0 1 2 2.3l-1.2 6A2.5 2.5 0 0 1 17.4 20H7"/>',
 };
 /* daftar lencana yang berlaku, dikirim server. Sebelum data datang memakai daftar awal. */
 let DAFTAR_LC = LENCANA_AWAL;

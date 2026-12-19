@@ -385,7 +385,7 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .kp2-leg .d{border-top:2px dashed #2f5bb7}
 
 /* lencana futuristik: chip gelap bersudut potong, ikon dan garis aksen menyala sesuai lencana */
-.lc-w-emas{--lc-a:#f5c451;--lc-b:#ffe9a6}.lc-w-platina{--lc-a:#c9d4e6;--lc-b:#ffffff}.lc-w-perunggu{--lc-a:#e0915a;--lc-b:#ffc89b}.lc-w-toska{--lc-a:#2fe0b4;--lc-b:#a5ffe6}.lc-w-merah{--lc-a:#ff3b55;--lc-b:#ffffff}.lc-w-ungu{--lc-a:#b38bff;--lc-b:#ead9ff}.lc-w-biru{--lc-a:#4da3ff;--lc-b:#d2e8ff}.lc-w-oranye{--lc-a:#ff9a3c;--lc-b:#ffdcb8}
+.lc-w-emas{--lc-a:#f5c451;--lc-b:#ffe9a6}.lc-w-platina{--lc-a:#c9d4e6;--lc-b:#ffffff}.lc-w-perunggu{--lc-a:#e0915a;--lc-b:#ffc89b}.lc-w-toska{--lc-a:#2fe0b4;--lc-b:#a5ffe6}.lc-w-merah{--lc-a:#ff3b55;--lc-b:#ffffff}.lc-w-hijau{--lc-a:#4ade80;--lc-b:#d1fadf}.lc-w-langit{--lc-a:#38d9ff;--lc-b:#cdf6ff}.lc-w-pink{--lc-a:#ff6fb5;--lc-b:#ffd6ea}.lc-w-kuning{--lc-a:#ffe14a;--lc-b:#fff6c2}.lc-w-merahtua{--lc-a:#e1314b;--lc-b:#ffb3be}.lc-w-obsidian{--lc-a:#8e9ab0;--lc-b:#e3e8f0}.lc-w-ungu{--lc-a:#b38bff;--lc-b:#ead9ff}.lc-w-biru{--lc-a:#4da3ff;--lc-b:#d2e8ff}.lc-w-oranye{--lc-a:#ff9a3c;--lc-b:#ffdcb8}
 .lc-tag{--pot:6px;position:relative;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px 0 8px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:#fff;
  background:linear-gradient(100deg,#0b1c38 0%,#14284d 60%,#0b1c38 100%);clip-path:polygon(var(--pot) 0,100% 0,100% calc(100% - var(--pot)),calc(100% - var(--pot)) 100%,0 100%,0 var(--pot));
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc-a) 55%,transparent)}
@@ -405,3 +405,19 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .lc-aksi{display:flex;gap:4px}.lc-aksi button{min-height:34px;padding:0 10px;font-size:13px}
 .lc-tambah{margin-top:10px;width:100%;border-style:dashed}
 @media(max-width:720px){.lc-baris{grid-template-columns:1fr 1fr;padding:12px 0}.lc-prev{grid-column:1/-1}.lc-baris>input{grid-column:1/-1}.lc-aksi{grid-column:1/-1;justify-content:flex-end}}
+
+/* lencana lebih kecil di kartu */
+.kp2-mini .lc-tag{height:15px;font-size:7.5px;letter-spacing:.05em;padding:0 6px 0 5px;gap:3px;--pot:4px}.kp2-mini .lc-tag svg{width:9px;height:9px}
+.kp2-nama .lc-tag,.bd-org .lc-tag{height:17px;font-size:8.5px;letter-spacing:.06em;padding:0 7px 0 6px;gap:3px;--pot:4px}.kp2-nama .lc-tag svg,.bd-org .lc-tag svg{width:10px;height:10px}
+.kp2-mini .lc-tag-w{gap:3px;margin:2px 0}
+/* efek kilat di bingkai kartu Ketua PLP saat kartu dibuka */
+.kp2.kilat{position:relative;overflow:visible;animation:kilat-bingkai 2.6s ease-out 1}
+.kp2.kilat::before,.kp2.kilat::after{content:"";position:absolute;inset:-3px;pointer-events:none;z-index:3;background-repeat:no-repeat;opacity:0}
+.kp2.kilat::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 80'%3E%3Cpath d='M24 0L6 44h14L10 80l26-50H22z' fill='%23f4ecff' stroke='%23b38bff' stroke-width='3'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 80'%3E%3Cpath d='M24 0L6 44h14L10 80l26-50H22z' fill='%23f4ecff' stroke='%23b38bff' stroke-width='3'/%3E%3C/svg%3E");
+ background-size:26px 52px,22px 44px;background-position:0 6%,100% 58%;animation:kilat-a 2.6s steps(1) 1}
+.kp2.kilat::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 80'%3E%3Cpath d='M24 0L6 44h14L10 80l26-50H22z' fill='%23ffffff' stroke='%239b6bff' stroke-width='3'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 80'%3E%3Cpath d='M24 0L6 44h14L10 80l26-50H22z' fill='%23ffffff' stroke='%239b6bff' stroke-width='3'/%3E%3C/svg%3E");
+ background-size:24px 48px,28px 56px;background-position:100% 2%,0 94%;animation:kilat-b 2.6s steps(1) 1}
+@keyframes kilat-bingkai{0%{box-shadow:0 0 0 0 #b38bff00}6%{box-shadow:0 0 0 3px #fff,0 0 34px 10px #b38bffcc}12%{box-shadow:0 0 10px 1px #b38bff66}20%{box-shadow:0 0 0 2px #f4ecff,0 0 40px 14px #9b6bffdd}28%{box-shadow:0 0 12px 2px #b38bff55}44%{box-shadow:0 0 0 2px #fff,0 0 30px 10px #b38bffbb}60%{box-shadow:0 0 18px 4px #b38bff44}100%{box-shadow:0 6px 22px var(--lc-glow)}}
+@keyframes kilat-a{0%,3%{opacity:0}4%,11%{opacity:1}12%,19%{opacity:0}20%,25%{opacity:1}26%,40%{opacity:0}41%,47%{opacity:1}48%,100%{opacity:0}}
+@keyframes kilat-b{0%,8%{opacity:0}9%,16%{opacity:1}17%,29%{opacity:0}30%,36%{opacity:1}37%,52%{opacity:0}53%,58%{opacity:1}59%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.kp2.kilat,.kp2.kilat::before,.kp2.kilat::after{animation:none}}
