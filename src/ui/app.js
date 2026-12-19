@@ -1,7 +1,7 @@
 // Tampilan PLP HUB. Semua perubahan dikirim ke server sebagai perintah; berkas ini hanya menggambar data yang diterima.
 import { Auction as A, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
 import { POSISI, PROVINSI } from "../shared/contoh.js";
-import { NAMA_HERO } from "../shared/hero.js";
+import { cariHero, NAMA_HERO, SEMUA_HERO } from "../shared/hero.js";
 import { bacaHero, pilihHero, segarHero } from "./pilih-hero.js";
 import { buatWikiUI } from "./wiki-ui.js";
 import { buatWajah } from "./wajah.js";
@@ -337,6 +337,7 @@ P.beranda=()=>{const u=aku(),p=role==='member'?A.pl(S,u.fid):null,x=p&&saleOf(p)
  return`<h1 style="margin-bottom:16px">Halo, ${h(u?u.nick:ROLE[role])}</h1>${NU.ajakan()}<div class="ber"><section class="hero"><div class="tx"><div id="htx"></div><button data-p="${live()?'auction':can('event')?'event':'broadcast'}">${live()?(role==='pic'?'Ikut menawar':can('kendali')?'Kendalikan auction':'Tonton auction'):'Lihat jadwal'}</button></div><div class="gb" id="hgb"></div></section>
  <section class="card"><h2 style="margin-bottom:10px">${u?'Untuk kamu':'Perlu diproses'}</h2><div class="tgs">${G.slice(0,6).map(([t,n,g])=>`<button data-p="${g}"><span>${h(t)}</span><b>${n}</b></button>`).join('')||'<p>Semua sudah beres. Saatnya mabar.</p>'}</div></section></div>
  ${p&&p.profil&&(U.umumkan||can('tier'))?kartuBeranda(p,{h}):p&&!U.umumkan?'<section class="card kp2-tunggu"><b>Kartu statistikmu sedang disiapkan admin.</b><p class="mu">Kartu muncul di sini setelah tier diumumkan.</p></section>':''}
+ ${kartuWiki(p)}
  ${traktir()}
  ${kabar()}
  ${q?`<div class="row" style="margin:28px 0 12px">${logoSq(q,40)}<h2 style="margin-right:auto">Squad kamu: ${h(q.name)}</h2><button data-p="squad">Semua squad</button></div>${O.length?`<div class="baris">${O.map(y=>{const z=A.pl(S,y.pid);return`<div class="${p&&z.id===p.id?'saya':''}">${face(z)}<p><b>${h(z.nick)}</b><br><span class="mu">${z.role}${y.kind==='cadangan'?', cadangan':''}</span></p></div>`}).join('')}</div>`:'<p class="card">Belum ada pemain. Squad terisi saat auction berjalan.</p>'}`:p?`<p class="card" style="margin-top:16px">${S.status==='selesai'?'Kamu belum punya squad. Cek bursa transfer untuk kesempatan berikutnya.':`Kamu terdaftar sebagai <b>${p.kind==='inti'?'pemain inti':'cadangan'}</b> tier <b class="au">${h(p.tier)}</b>. Squad kamu ditentukan saat auction.`}</p>`:''}
@@ -474,7 +475,11 @@ const FORM={
 const TU=buatTurnamenUI({st:()=>({S,TM,B,SAYA,role,me}),h,opsi,logo:(q,z)=>logoSq(q,z),can,kirim,buka,KAKI,jad,tglS,hariIni,urlBerkas,unggah,go:p=>go(p),yakin,tutupDlg});
 const NU=buatNotifUI({st:()=>({S,SAYA,role,page}),h,unggah,tanya,yakin:(...a)=>yakin(...a),can,kirim,buka,tutupDlg,say,waktu,pindah:p=>{go(p);scrollTo(0,0)}});
 const TT=buatTieringUI({st:()=>({S,SAYA,role,U,locked}),h,opsi,can,kirim,buka,face,tg,waktu,go:()=>gambarUlang(),yakin,tutupDlg,say,impor:()=>kartuImpor(),HERO:NAMA_HERO,TIERS,ROLES});
+/* kartu PLP Wiki di Beranda: memakai hero andalan pemain kalau ada */
+const kartuWiki=p=>{const andalan=(p?.profil?.hero?.length?p.profil.hero:p?.heroes??[]).map(cariHero).filter(Boolean),pop=[...SEMUA_HERO].sort((a,b)=>b.statistik.pick_rate-a.statistik.pick_rate),x=andalan[0],ava=[...andalan,...pop.filter(z=>!andalan.includes(z))].slice(0,4);
+ return`<button type="button" class="card wk-ber" data-a="wikiberanda" data-id="${x?h(x.nama):''}"><span class="wk-ber-tx"><span class="wk-label">PLP Wiki</span><b>${x?`Mau tahu counter ${h(x.nama)}?`:'Mau tahu counter hero andalanmu?'}</b><span class="mu">Lihat hero yang perlu diwaspadai, lawan yang mudah dikalahkan, rekan satu tim terbaik, dan build inti ${SEMUA_HERO.length} hero Mobile Legends.</span><span class="wk-ber-cta">${x?`Buka halaman ${h(x.nama)}`:'Buka PLP Wiki'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span><span class="wk-ber-ava" aria-hidden="true">${ava.map(z=>`<img src="${z.gambar}" alt="" width="52" height="52" loading="lazy" decoding="async">`).join('')}</span></button>`};
 const WK=buatWikiUI({h,go:()=>gambarUlang()});P.wiki=WK.halaman;Object.assign(act,WK.act);
+act.wikiberanda=n=>{WK.pilih(n??'');go('wiki');scrollTo(0,0)};
 act.wikihero=n=>{tutupDlg(true);WK.pilih(n);go('wiki');scrollTo(0,0)};
 P.tiering=TT.halaman;Object.assign(act,TT.act);Object.assign(FORM,TT.FORM);
 Object.assign(act,NU.act);Object.assign(FORM,NU.FORM);
