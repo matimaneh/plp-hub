@@ -20,6 +20,13 @@ async function api(req: Request, env: Env, u: URL): Promise<Response> {
   if (m) return m;
   const s = asli ? await sesi(req, env) : null;
   // kunci publik notifikasi HP: aman dibagikan, dipakai browser untuk berlangganan
+  // gambar notifikasi HP: dibuka oleh HP tanpa sesi login, hanya gambar yang memang dipasang di notifikasi
+  const gm = /^\/api\/notif\/gambar\/([a-f0-9-]{36})$/.exec(u.pathname);
+  if (gm && req.method === "GET") {
+    if (!asli) return new Response("Tidak ditemukan", { status: 404 });
+    const h = new Headers({ "X-Orang": encodeURIComponent(JSON.stringify({ uid: "notif-gambar", nama: "Notifikasi", email: "", demo: false, sistem: true })) });
+    return env.HUB.get(env.HUB.idFromName("asli")).fetch(new Request(`https://hub/notif-gambar/${gm[1]}`, { headers: h }));
+  }
   if (u.pathname === "/api/notif/kunci") return Response.json({ kunci: asli ? (env.VAPID_PUBLIC_KEY ?? null) : null }, { headers: { "Cache-Control": "no-store" } });
   if (u.pathname === "/api/status") return Response.json({ mode: asli ? "asli" : "demo", masuk: !asli || !!s, siap: !asli || siap(env) }, { headers: { "Cache-Control": "no-store" } });
   let ruang = "asli", orang: object | null = s && { uid: s.uid, nama: s.nama, email: s.email, demo: false };

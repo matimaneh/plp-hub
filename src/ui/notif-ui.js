@@ -66,7 +66,7 @@ export function buatNotifUI(c) {
     return `<div class="nt-hp"><span>Dapatkan kabar langsung di HP, walau aplikasi ditutup.</span><button type="button" class="go" data-a="ntnyala">Nyalakan</button></div>`;
   };
 
-  const daftar = () => !N.list.length ? '<p class="mu nt-kosong">Belum ada notifikasi.</p>' : `<ul class="nt-list">${N.list.map((n) => `<li><button type="button" data-a="ntbuka" data-id="${h(n.hal || 'beranda')}" class="nt-i${n.t > (N.bacaDulu ?? 0) ? ' baru' : ''}"><span class="nt-ik k-${h(n.kat)}">${ikon(n.kat)}</span><span class="nt-tx"><b>${h(n.judul)}</b>${n.isi ? `<span>${h(n.isi)}</span>` : ''}<small>${(KAT[n.kat] ?? KAT.kabar)[0]} · ${lalu(n.t)}${n.oleh ? ` · dari ${h(n.oleh)}` : ''}</small></span></button></li>`).join('')}</ul>`;
+  const daftar = () => !N.list.length ? '<p class="mu nt-kosong">Belum ada notifikasi.</p>' : `<ul class="nt-list">${N.list.map((n) => `<li><button type="button" data-a="ntbuka" data-id="${h(n.hal || 'beranda')}" class="nt-i${n.t > (N.bacaDulu ?? 0) ? ' baru' : ''}"><span class="nt-ik k-${h(n.kat)}">${ikon(n.kat)}</span><span class="nt-tx"><b>${h(n.judul)}</b>${n.isi ? `<span>${h(n.isi)}</span>` : ''}${n.gambar ? `<img class="nt-img" src="/api/berkas/${h(n.gambar)}${c.tanya?.() ?? ''}" alt="" loading="lazy">` : ''}<small>${(KAT[n.kat] ?? KAT.kabar)[0]} · ${lalu(n.t)}${n.oleh ? ` · dari ${h(n.oleh)}` : ''}</small></span></button></li>`).join('')}</ul>`;
 
   const atur = () => `<details class="nt-atur"><summary>Atur jenis notifikasi</summary><div class="nt-sw"><label class="dis"><input type="checkbox" checked disabled><span><b>Penting untukmu</b><small>Kamu dibeli squad, tawaran transfer, pendaftaran disetujui, pesanan. Selalu menyala.</small></span></label>${Object.entries(PENJELAS).map(([k, l]) => `<label><input type="checkbox" data-ntpref="${k}" ${N.pref[k] !== false ? 'checked' : ''}><span><b>${KAT[k][0]}</b><small>${l}</small></span></label>`).join('')}</div></details>`;
 
@@ -75,6 +75,7 @@ export function buatNotifUI(c) {
     return `<form id="ntf" class="nt-form"><h2>Kirim pengumuman</h2><p class="mu">Langsung masuk ke lonceng dan HP penerima. Maksimal 10 pengumuman per jam.</p>
 <label>Judul<input id="ntj" maxlength="80" required placeholder="Contoh: Auction diundur 30 menit"></label>
 <label>Isi<textarea id="nti" maxlength="240" rows="3" required placeholder="Tulis singkat dan jelas"></textarea></label>
+<label>Gambar (boleh dikosongkan)<input type="file" id="ntg" accept="image/jpeg,image/png,image/webp"><span class="mu nt-catat">Tampil besar di notifikasi HP Android. Di iPhone, gambar hanya terlihat di panel lonceng.</span></label><img id="ntgp" class="nt-gp" alt="" hidden>
 <div class="nt-2"><label>Untuk<select id="ntke"><option value="semua">Semua member</option><option value="pic">Semua PIC</option><option value="admin">Semua admin</option><option value="squad">Satu squad</option></select></label>
 <label id="ntsqw" hidden>Squad<select id="ntsq">${(S?.squads ?? []).map((q) => `<option value="${q.id}">${h(q.name)}</option>`).join('')}</select></label>
 <label>Saat diketuk buka<select id="nthal">${Object.entries(HAL).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
@@ -134,11 +135,15 @@ export function buatNotifUI(c) {
     ntsalin: async (n) => { const i = document.querySelector(`#ntk-${n}`); try { await navigator.clipboard.writeText(i.value); c.say('Tersalin.'); } catch { i.select(); c.say('Tekan lama lalu salin.'); } },
   };
   const FORM = {
-    ntf: async (_f, v) => { const ok = await c.kirim('notif.kirim', { judul: v('ntj'), isi: v('nti'), ke: v('ntke'), sid: +v('ntsq'), hal: v('nthal'), kat: v('ntkat') }); if (ok) { tulis = false; const p = document.querySelector('.nt-panel'); if (p) p.innerHTML = isiPanel(); } return false; },
+    ntf: async (_f, v) => {
+      const f = document.querySelector('#ntg')?.files?.[0]; let gambar = '';
+      if (f) { c.say('Mengunggah gambar.'); gambar = await c.unggah(f, 'foto', 1200); if (!gambar) return false; }
+      const ok = await c.kirim('notif.kirim', { judul: v('ntj'), isi: v('nti'), ke: v('ntke'), sid: +v('ntsq'), hal: v('nthal'), kat: v('ntkat'), gambar }); if (ok) { tulis = false; const p = document.querySelector('.nt-panel'); if (p) p.innerHTML = isiPanel(); } return false; },
   };
   /** perubahan isian di dalam panel; mengembalikan true kalau sudah ditangani */
   const ubah = (t) => {
     if (t.dataset.ntpref) { c.kirim('notif.pref', { [t.dataset.ntpref]: t.checked }); return true; }
+    if (t.id === 'ntg') { const p = document.querySelector('#ntgp'), f = t.files?.[0]; if (p) { if (p.src) URL.revokeObjectURL(p.src); p.hidden = !f; if (f) p.src = URL.createObjectURL(f); } return true; }
     if (t.id === 'ntke') { document.querySelector('#ntsqw').hidden = t.value !== 'squad'; return true; }
     return false;
   };

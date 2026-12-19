@@ -29,6 +29,7 @@ export class Hub extends DurableObject<Env> {
       sql.exec("CREATE TABLE IF NOT EXISTS data (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
       sql.exec("CREATE TABLE IF NOT EXISTS berkas (id TEXT PRIMARY KEY, jenis TEXT NOT NULL, kunci TEXT NOT NULL, tipe TEXT NOT NULL, isi BLOB NOT NULL, t INTEGER NOT NULL)");
       const rows = sql.exec("SELECT k, v FROM data").toArray() as { k: string; v: string }[];
+      if (rows.some((r) => r.k === "dihapus")) { this.dihapus = true; return; }
       if (rows.length) {
         const d: Data = {};
         for (const r of rows) { d[r.k] = JSON.parse(r.v); this.tersimpan.set(r.k, r.v); }
@@ -106,6 +107,7 @@ export class Hub extends DurableObject<Env> {
   }
 
   private ntSimpan = -1;
+  private dihapus = false;
   private kirimSemua(bagian?: string[]) {
     rawat(this.g, Date.now());
     if (this.ntSimpan < 0) this.ntSimpan = this.g.NTn ?? 0;
@@ -140,6 +142,25 @@ export class Hub extends DurableObject<Env> {
     const u = new URL(req.url), o = JSON.parse(decodeURIComponent(req.headers.get("X-Orang") ?? "null")) as Orang | null;
     if (!o) return new Response("Belum masuk", { status: 401 });
     // kabar traktiran dari webhook Sociabuzz; X-Orang hanya bisa dibuat oleh Worker, tidak oleh pengunjung
+    if (o.sistem && o.uid === "notif-gambar") {
+      const id = u.pathname.slice(14);
+      if (!this.g || !(this.g.NT ?? []).some((n: Apa) => n.gambar === id)) return new Response("Tidak ditemukan", { status: 404 });
+      const r = this.ctx.storage.sql.exec("SELECT tipe, isi FROM berkas WHERE id = ? AND jenis = 'foto'", id).toArray()[0] as Apa;
+      if (!r) return new Response("Tidak ditemukan", { status: 404 });
+      return new Response(r.isi, { headers: { "Content-Type": r.tipe, "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox", "Cache-Control": "public, max-age=604800" } });
+    }
+    // ruang latihan dihapus admin dari ruang utama
+    if (o.sistem && o.uid === "latihan-hapus") {
+      for (const w of this.ctx.getWebSockets()) { try { w.close(4004, "Ruang latihan dihapus"); } catch {} }
+      const sql = this.ctx.storage.sql; sql.exec("DELETE FROM data"); sql.exec("DELETE FROM berkas"); sql.exec("INSERT INTO data (k, v) VALUES ('dihapus', 'true')");
+      await this.ctx.storage.deleteAlarm(); this.g = undefined as Apa; this.dihapus = true; this.tersimpan.clear();
+      return Response.json({ ok: true });
+    }
+    if (this.dihapus) {
+      if (u.pathname !== "/ws") return new Response("Ruang latihan sudah dihapus", { status: 410 });
+      const p = new WebSocketPair(); p[1].accept(); p[1].close(4004, "Ruang latihan dihapus");
+      return new Response(null, { status: 101, webSocket: p[0] });
+    }
     if (o.sistem) {
       if (o.uid !== "sociabuzz" || u.pathname !== "/traktir-masuk" || req.method !== "POST") return new Response("Tidak ditemukan", { status: 404 });
       this.mulai(false); rawat(this.g, Date.now());
@@ -212,6 +233,15 @@ export class Hub extends DurableObject<Env> {
     }
     if (p.c === "demo.ulang" && s.orang.demo) { this.g = dataBaru(true, Date.now()); this.g.demo = true; this.simpan(); this.kirimSemua(); jawab(true, "Demo diulang dari awal."); await this.jadwalkan(); return; }
     const k = this.konteks(s.orang);
+    if (p.c === "latihan.hapus") {
+      if (k.demo || !(k.peran.includes("super") || bisa(this.g, k, "kendali"))) return jawab(false, "Hanya Pengurus Utama dan admin yang bisa menghapus ruang latihan.");
+      const r = String(p.a?.r ?? ""), x = (this.g.latihan ?? []).find((z: Apa) => z.r === r);
+      if (!/^[a-z0-9]{10,32}$/.test(r) || !x) return jawab(false, "Ruang latihan tidak ditemukan.");
+      const h = new Headers({ "X-Orang": encodeURIComponent(JSON.stringify({ uid: "latihan-hapus", nama: "Sistem", email: "", demo: true, sistem: true })) });
+      try { await this.env.HUB.get(this.env.HUB.idFromName(`latihan:${r}`)).fetch(new Request("https://hub/hapus-ruang", { method: "POST", headers: h })); } catch { return jawab(false, "Ruang latihan gagal dihapus. Coba lagi."); }
+      this.g.latihan = this.g.latihan.filter((z: Apa) => z.r !== r);
+      A.note(this.g.S, k.nama, "Ruang latihan auction dihapus"); this.simpan(["latihan", "S.log"]); this.kirimSemua(["umum", "log"]); return jawab(true, "Ruang latihan dihapus. Linknya tidak bisa dipakai lagi.");
+    }
     if (p.c === "latihan.buat") {
       if (k.demo || !(k.peran.includes("super") || bisa(this.g, k, "kendali"))) return jawab(false, "Hanya Pengurus Utama dan admin yang bisa membuat ruang latihan.");
       if (!this.boleh(`l${k.kunci}`, 5, 60_000)) return jawab(false, "Terlalu cepat. Tunggu sebentar.");

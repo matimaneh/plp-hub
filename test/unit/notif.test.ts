@@ -85,3 +85,10 @@ test("pengumuman untuk admin sampai ke Pengurus Utama dan admin turnamen", () =>
   perintah["notif.kirim"](g, k("super", { uid: "reza" }), { judul: "Uji", isi: "uji", ke: "admin" });
   assert.deepEqual(penerima(g, g.NT[0]).sort(), ["budi", "reza"]);
 });
+
+test("gambar pengumuman hanya menerima ID berkas yang sah", () => {
+  const g = asli();
+  assert.throws(() => perintah["notif.kirim"](g, k("super"), { judul: "x", isi: "y", gambar: "../../rahasia" }), Tolak);
+  perintah["notif.kirim"](g, k("super"), { judul: "Jersey baru", isi: "y", gambar: "0123abcd-0123-4567-89ab-0123456789ab" });
+  assert.equal(BAGIAN.notif(g, k("member", { uid: "m" })).list[0].gambar, "0123abcd-0123-4567-89ab-0123456789ab");
+});

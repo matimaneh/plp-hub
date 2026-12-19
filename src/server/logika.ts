@@ -1,6 +1,6 @@
 // Semua perintah dan hak akses PLP HUB. Murni: tidak menyentuh jaringan atau penyimpanan, jadi bisa diuji langsung.
 import { Auction as A, CFG, LANGKAH, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
-import { BAGIAN_NOTIF, endpointSah, kabari, KATEGORI, siapNotif } from "./notif.ts";
+import { BAGIAN_NOTIF, endpointSah, ID_BERKAS, kabari, KATEGORI, siapNotif } from "./notif.ts";
 import { GRUP, GRUP_DARI_ROLE, grupLama, KUOTA_AWAL, SKILL_AWAL, STAT, SUMBER, SUMBU, saranTier, YAKIN } from "../shared/profil.js";
 import { makeBroadcast, makeData, makeKabar, makeMerch, makeTimnas, POSISI, PROVINSI } from "../shared/contoh.js";
 import { bagiGrup, buatDE, buatRR, buatSE, cekSkor, FORMAT, hapusSkor, hitungUlang, juara, KOSONG, klasemen, POIN_FFA, rondeFFA, rondeSwiss, skorAliansi, terapkanSkor } from "../shared/turnamen.js";
@@ -158,7 +158,7 @@ function pemicuWaktu(g: Data, now: number) {
   g.NX.sales = g.S.sales.length;
   if (g.S.mulai && !g.NX.mulai) kabari(g, { kat: "auction", judul: "Auction dimulai", isi: "Auction pemain sudah berjalan. Buka PLP HUB untuk menonton langsung.", hal: "auction", ke: { semua: true } }, now);
   g.NX.mulai = !!g.S.mulai;
-  for (const x of g.KB ?? []) if (x.notif && !x.dikabari && (!x.terbit || x.terbit <= now)) { x.dikabari = true; kabari(g, { kat: "kabar", judul: x.judul, isi: x.isi, hal: "beranda", ke: { semua: true } }, now); }
+  for (const x of g.KB ?? []) if (x.notif && !x.dikabari && (!x.terbit || x.terbit <= now)) { x.dikabari = true; kabari(g, { kat: "kabar", judul: x.judul, isi: x.isi, hal: "beranda", ke: { semua: true }, gambar: x.fotos?.[0] ?? x.foto ?? "" }, now); }
   for (const t of g.TM ?? []) if (t.status === "selesai" && !t.dikabari) { t.dikabari = true; const j = juara(t)[0], p = pesertaTm(g, t).find((z: Apa) => z.id === j); kabari(g, { kat: "turnamen", judul: `${t.nama} selesai`, isi: p ? `Selamat untuk ${p.nama}, juara ${t.nama}!` : `${t.nama} sudah selesai.`, hal: "turnamen", ke: { semua: true } }, now); }
 }
 const uidPesanan = (o: Apa) => (typeof o.key === "string" && o.key.startsWith("u") ? o.key.slice(1) : "");
@@ -662,7 +662,8 @@ export const perintah: Record<string, P> = {
     const kat = pilih(a.kat ?? "kabar", "Kategori", ["penting", ...KATEGORI.map((x) => x[0])]);
     if (kat === "penting" && !k.peran.includes("super")) tolak("Hanya Pengurus Utama yang bisa mengirim notifikasi penting.");
     const baru = (g.NT ?? []).filter((n: Apa) => n.oleh && n.t > k.now - 36e5).length; if (baru >= 10) tolak("Maksimal 10 pengumuman per jam supaya member tidak terganggu.");
-    kabari(g, { kat, judul, isi, hal, ke: sas, oleh: k.nama }, k.now); catat(g, k, `Pengumuman dikirim: ${judul}`); return "Pengumuman terkirim.";
+    const gambar = a.gambar ? (ID_BERKAS.test(String(a.gambar)) ? String(a.gambar) : tolak("Gambar tidak valid.")) : "";
+    kabari(g, { kat, judul, isi, hal, ke: sas, oleh: k.nama, gambar }, k.now); catat(g, k, `Pengumuman dikirim: ${judul}`); return "Pengumuman terkirim.";
   },
 
   /* hak akses, khusus Pengurus Utama */

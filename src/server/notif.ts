@@ -9,7 +9,8 @@ export const KATEGORI: [string, string, boolean][] = [["auction", "Auction", tru
 export const KAT_SEMUA = ["penting", ...KATEGORI.map((x) => x[0])];
 /** sasaran: semua, sejumlah pemain (pid), squad (sid), pengguna (uid), atau peran */
 export type Sasaran = { semua?: boolean; pid?: number[]; sid?: number[]; uid?: string[]; peran?: string[] };
-export type Kabar = { kat: string; judul: string; isi: string; hal?: string; ke: Sasaran; gabung?: string; oleh?: string };
+export type Kabar = { kat: string; judul: string; isi: string; hal?: string; ke: Sasaran; gabung?: string; oleh?: string; gambar?: string };
+export const ID_BERKAS = /^[a-f0-9-]{36}$/;
 
 const MAKS = 300;
 const rapi = (s: Apa, n: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -21,7 +22,7 @@ export function siapNotif(g: Data) {
 /** buat notifikasi baru. gabung = kunci untuk mengganti notifikasi sejenis yang belum dibaca (misalnya bid dilewati) */
 export function kabari(g: Data, x: Kabar, now: number) {
   siapNotif(g);
-  const n = { id: ++g.NTn, t: now, kat: KAT_SEMUA.includes(x.kat) ? x.kat : "kabar", judul: rapi(x.judul, 80), isi: rapi(x.isi, 240), hal: x.hal ? rapi(x.hal, 20) : "", ke: x.ke, gabung: x.gabung ?? "", oleh: x.oleh ?? "" };
+  const n = { id: ++g.NTn, t: now, kat: KAT_SEMUA.includes(x.kat) ? x.kat : "kabar", judul: rapi(x.judul, 80), isi: rapi(x.isi, 240), hal: x.hal ? rapi(x.hal, 20) : "", ke: x.ke, gabung: x.gabung ?? "", oleh: x.oleh ?? "", gambar: x.gambar && ID_BERKAS.test(x.gambar) ? x.gambar : "" };
   if (n.gabung) g.NT = g.NT.filter((z: Apa) => !(z.gabung === n.gabung && JSON.stringify(z.ke) === JSON.stringify(n.ke)));
   g.NT.unshift(n); if (g.NT.length > MAKS) g.NT.length = MAKS;
   if (!g.demo) g.NQ.push(n.id);
@@ -64,7 +65,7 @@ export const BAGIAN_NOTIF = (g: Data, k: Konteks) => {
   siapNotif(g);
   const kunci = k.demo ? k.kunci : k.uid, baca = g.NB[kunci] ?? 0, L = g.NT.filter((n: Apa) => untuk(g, n, k)).slice(0, 60);
   return {
-    list: L.map((n: Apa) => ({ id: n.id, t: n.t, kat: n.kat, judul: n.judul, isi: n.isi, hal: n.hal, oleh: n.oleh })),
+    list: L.map((n: Apa) => ({ id: n.id, t: n.t, kat: n.kat, judul: n.judul, isi: n.isi, hal: n.hal, oleh: n.oleh, gambar: n.gambar || undefined })),
     baru: L.filter((n: Apa) => n.t > baca).length,
     dibaca: baca,
     pref: prefDari(g, kunci),

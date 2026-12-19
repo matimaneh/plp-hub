@@ -19,7 +19,7 @@ export async function kirimPush(g: Data, antrean: number[], env: Env): Promise<s
     for (const uid of penerima(g, n)) { const L = perOrang.get(uid) ?? []; L.push(n); perOrang.set(uid, L); }
   }
   for (const [uid, L] of perOrang) {
-    const n = L[0], data = L.length === 1 ? { judul: n.judul, isi: n.isi, hal: n.hal, tag: n.gabung || `n${n.id}` } : { judul: `${L.length} kabar baru di PLP HUB`, isi: L.slice(0, 3).map((x) => x.judul).join(" · "), hal: "notif", tag: "ringkas" };
+    const n = L[0], data = L.length === 1 ? { judul: n.judul, isi: n.isi, hal: n.hal, tag: n.gabung || `n${n.id}`, ...(n.gambar ? { gambar: `/api/notif/gambar/${n.gambar}` } : {}) } : { judul: `${L.length} kabar baru di PLP HUB`, isi: L.slice(0, 3).map((x) => x.judul).join(" · "), hal: "notif", tag: "ringkas" };
     for (const sub of g.LG?.[uid] ?? []) {
       kerja.push((async () => {
         try {

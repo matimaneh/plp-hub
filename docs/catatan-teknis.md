@@ -86,3 +86,8 @@
 - Push: `@block65/webcrypto-web-push` (aes128gcm). Dikirim di latar dengan `waitUntil`; per orang satu push per gelombang (digabung jadi ringkasan). Langganan yang dibalas 404/410 dihapus. Alamat langganan dibatasi ke penyedia push resmi (FCM, Mozilla, Apple, Windows).
 - Kunci VAPID dibuat di browser Pengurus Utama (halaman Hak akses) dan disimpan Reza sendiri sebagai Secret `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY`. `/api/notif/kunci` hanya memberi kunci publik. Tanpa kunci, lonceng tetap jalan tanpa push.
 - Ruang demo: lonceng jalan, push mati.
+- Gambar notifikasi (19 Des 2026): pengumuman boleh membawa satu foto. Di HP dibuka lewat `/api/notif/gambar/<id>` tanpa login, tetapi hanya untuk foto yang memang dipasang di notifikasi. Kabar bercentang notifikasi memakai foto pertamanya. iPhone tidak menampilkan gambar di notifikasi.
+- Penerima "Semua admin" memakai `u.admin` dan peran yang dicatat saat berlangganan (Pengurus Utama berasal dari daftar email).
+
+## Hapus ruang latihan (19 Des 2026)
+- `latihan.hapus` (Pengurus Utama atau izin kendali) mengosongkan Durable Object `latihan:<r>` dan menandainya `dihapus`. Link lama ditolak dengan kode tutup 4004 dan layar "Ruang latihan sudah dihapus".
