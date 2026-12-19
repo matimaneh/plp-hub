@@ -4,3 +4,6 @@ dist
 .dev.vars
 .env
 test-results
+
+# peta kode graphify, dibuat ulang dengan: graphify update .
+graphify-out/
