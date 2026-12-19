@@ -385,7 +385,7 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .kp2-leg .d{border-top:2px dashed #2f5bb7}
 
 /* lencana futuristik: chip gelap bersudut potong, ikon dan garis aksen menyala sesuai lencana */
-.lc-w-emas{--lc-a:#f5c451;--lc-b:#ffe9a6}.lc-w-platina{--lc-a:#c9d4e6;--lc-b:#ffffff}.lc-w-perunggu{--lc-a:#e0915a;--lc-b:#ffc89b}.lc-w-toska{--lc-a:#2fe0b4;--lc-b:#a5ffe6}.lc-w-merah{--lc-a:#ff3b55;--lc-b:#ffffff}.lc-w-hijau{--lc-a:#4ade80;--lc-b:#d1fadf}.lc-w-langit{--lc-a:#38d9ff;--lc-b:#cdf6ff}.lc-w-pink{--lc-a:#ff6fb5;--lc-b:#ffd6ea}.lc-w-kuning{--lc-a:#ffe14a;--lc-b:#fff6c2}.lc-w-merahtua{--lc-a:#e1314b;--lc-b:#ffb3be}.lc-w-obsidian{--lc-a:#8e9ab0;--lc-b:#e3e8f0}.lc-w-ungu{--lc-a:#b38bff;--lc-b:#ead9ff}.lc-w-biru{--lc-a:#4da3ff;--lc-b:#d2e8ff}.lc-w-oranye{--lc-a:#ff9a3c;--lc-b:#ffdcb8}
+.lc-w-hitamemas{--lc-a:#f5c451;--lc-b:#fff3c4}.lc-w-emas{--lc-a:#f5c451;--lc-b:#ffe9a6}.lc-w-platina{--lc-a:#c9d4e6;--lc-b:#ffffff}.lc-w-perunggu{--lc-a:#e0915a;--lc-b:#ffc89b}.lc-w-toska{--lc-a:#2fe0b4;--lc-b:#a5ffe6}.lc-w-merah{--lc-a:#ff3b55;--lc-b:#ffffff}.lc-w-hijau{--lc-a:#4ade80;--lc-b:#d1fadf}.lc-w-langit{--lc-a:#38d9ff;--lc-b:#cdf6ff}.lc-w-pink{--lc-a:#ff6fb5;--lc-b:#ffd6ea}.lc-w-kuning{--lc-a:#ffe14a;--lc-b:#fff6c2}.lc-w-merahtua{--lc-a:#e1314b;--lc-b:#ffb3be}.lc-w-obsidian{--lc-a:#8e9ab0;--lc-b:#e3e8f0}.lc-w-ungu{--lc-a:#b38bff;--lc-b:#ead9ff}.lc-w-biru{--lc-a:#4da3ff;--lc-b:#d2e8ff}.lc-w-oranye{--lc-a:#ff9a3c;--lc-b:#ffdcb8}
 .lc-tag{--pot:6px;position:relative;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px 0 8px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:#fff;
  background:linear-gradient(100deg,#0b1c38 0%,#14284d 60%,#0b1c38 100%);clip-path:polygon(var(--pot) 0,100% 0,100% calc(100% - var(--pot)),calc(100% - var(--pot)) 100%,0 100%,0 var(--pot));
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc-a) 55%,transparent)}
@@ -410,3 +410,12 @@ ol.seed{list-style:none;padding:0;margin:0;display:grid;gap:6px}ol.seed li{displ
 .kp2-mini .lc-tag{height:15px;font-size:7.5px;letter-spacing:.05em;padding:0 6px 0 5px;gap:3px;--pot:4px}.kp2-mini .lc-tag svg{width:9px;height:9px}
 .kp2-nama .lc-tag,.bd-org .lc-tag{height:17px;font-size:8.5px;letter-spacing:.06em;padding:0 7px 0 6px;gap:3px;--pot:4px}.kp2-nama .lc-tag svg,.bd-org .lc-tag svg{width:10px;height:10px}
 .kp2-mini .lc-tag-w{gap:3px;margin:2px 0}
+
+/* Ketua PLP: chip dan bingkai hitam emas, video latar di belakang kartu */
+.lc-tag.lc-w-hitamemas{background:linear-gradient(100deg,#000 0%,#1c160a 60%,#000 100%);box-shadow:inset 0 0 0 1px #f5c45199}
+.kp2.lc-w-hitamemas,.kp2-mini.lc-w-hitamemas,.kp2-beranda.lc-w-hitamemas,.bd-org.lc-w-hitamemas{--lc:linear-gradient(135deg,#fff3c4,#f5c451 22%,#0a0805 42%,#0a0805 58%,#f5c451 78%,#fff3c4);--lc-glow:#f5c45155}
+#dlg.dlg-ketua{background:transparent;border:0;box-shadow:none}
+#dlg.dlg-ketua::backdrop{background:#000}
+.dlg-latar{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-1;pointer-events:none;animation:latar-masuk .5s ease-out}
+@keyframes latar-masuk{from{opacity:0}to{opacity:1}}
+#dlg.dlg-ketua .kp2{box-shadow:0 0 0 1px #f5c45166,0 18px 60px #000,0 0 40px #f5c45133}

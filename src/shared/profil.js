@@ -4,12 +4,12 @@
 /** lima sumbu pentagon, nilai 0 sampai 100 dibanding pemain di kelompok peran yang sama */
 /** lencana kehormatan yang diberi admin. Urutan = prioritas bingkai kartu kalau seseorang punya lebih dari satu. */
 /** warna lencana: [aksen, terang]. "merah" memakai bingkai merah-putih */
-export const WARNA_LC = { emas: ['#f5c451', '#ffe9a6'], platina: ['#c9d4e6', '#ffffff'], perunggu: ['#e0915a', '#ffc89b'], toska: ['#2fe0b4', '#a5ffe6'], merah: ['#ff3b55', '#ffffff'], ungu: ['#b38bff', '#ead9ff'], biru: ['#4da3ff', '#d2e8ff'], oranye: ['#ff9a3c', '#ffdcb8'], hijau: ['#4ade80', '#d1fadf'], langit: ['#38d9ff', '#cdf6ff'], pink: ['#ff6fb5', '#ffd6ea'], kuning: ['#ffe14a', '#fff6c2'], merahtua: ['#e1314b', '#ffb3be'], obsidian: ['#8e9ab0', '#e3e8f0'] };
-export const NAMA_WARNA_LC = { emas: 'Emas', platina: 'Platina', perunggu: 'Perunggu', toska: 'Toska', merah: 'Merah-putih', ungu: 'Ungu', biru: 'Biru', oranye: 'Oranye', hijau: 'Hijau', langit: 'Biru langit', pink: 'Merah muda', kuning: 'Kuning', merahtua: 'Merah', obsidian: 'Obsidian' };
+export const WARNA_LC = { hitamemas: ['#f5c451', '#fff3c4'], emas: ['#f5c451', '#ffe9a6'], platina: ['#c9d4e6', '#ffffff'], perunggu: ['#e0915a', '#ffc89b'], toska: ['#2fe0b4', '#a5ffe6'], merah: ['#ff3b55', '#ffffff'], ungu: ['#b38bff', '#ead9ff'], biru: ['#4da3ff', '#d2e8ff'], oranye: ['#ff9a3c', '#ffdcb8'], hijau: ['#4ade80', '#d1fadf'], langit: ['#38d9ff', '#cdf6ff'], pink: ['#ff6fb5', '#ffd6ea'], kuning: ['#ffe14a', '#fff6c2'], merahtua: ['#e1314b', '#ffb3be'], obsidian: ['#8e9ab0', '#e3e8f0'] };
+export const NAMA_WARNA_LC = { hitamemas: 'Hitam emas', emas: 'Emas', platina: 'Platina', perunggu: 'Perunggu', toska: 'Toska', merah: 'Merah-putih', ungu: 'Ungu', biru: 'Biru', oranye: 'Oranye', hijau: 'Hijau', langit: 'Biru langit', pink: 'Merah muda', kuning: 'Kuning', merahtua: 'Merah', obsidian: 'Obsidian' };
 export const IKON_LC = { piala: 'Piala', medali: 'Medali', perisai: 'Perisai', mahkota: 'Mahkota', bintang: 'Bintang', petir: 'Petir', kunci: 'Kunci', api: 'Api', pedang: 'Pedang', target: 'Target', permata: 'Permata', roket: 'Roket', hati: 'Hati', mikrofon: 'Mikrofon', topi: 'Topi wisuda', jempol: 'Jempol' };
 /** daftar awal. Urutan = prioritas bingkai kartu kalau seseorang punya lebih dari satu lencana. Bisa diubah Pengurus Utama. */
 export const LENCANA_AWAL = [
-  { k: 'ketua', nama: 'Ketua PLP', warna: 'ungu', ikon: 'mahkota' },
+  { k: 'ketua', nama: 'Ketua PLP', warna: 'hitamemas', ikon: 'mahkota' },
   { k: 's1', nama: 'Juara S1', warna: 'emas', ikon: 'piala' }, { k: 's2', nama: 'Juara S2', warna: 'platina', ikon: 'piala' }, { k: 's3', nama: 'Juara S3', warna: 'perunggu', ikon: 'piala' },
   { k: 'by1', nama: 'Juara BY1', warna: 'toska', ikon: 'piala' }, { k: 'timnas', nama: 'Timnas PLP', warna: 'merah', ikon: 'perisai' },
   { k: 'admin', nama: 'Admin PLP', warna: 'biru', ikon: 'kunci' },

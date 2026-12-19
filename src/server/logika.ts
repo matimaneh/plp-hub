@@ -187,6 +187,8 @@ export function rawat(g: Data, now: number) {
   // izin kirim pengumuman untuk semua admin (19 Des 2026)
   if (!g.migrasi.includes("izin-notif")) { for (const r of ["turnamen", "caster", "merch"]) if (g.acc[r] && !g.acc[r].includes("notif")) g.acc[r].push("notif"); g.migrasi.push("izin-notif"); }
   siapNotif(g); pemicuWaktu(g, now); tautOtomatis(g);
+  // Ketua PLP pindah ke warna hitam emas (20 Des 2026)
+  if (!g.migrasi.includes("ketua-hitamemas")) { const x = (g.LC ?? []).find((z: Apa) => z.k === "ketua" && z.warna === "ungu"); if (x) x.warna = "hitamemas"; g.migrasi.push("ketua-hitamemas"); }
   if (!g.migrasi.includes("izin-turnamen")) { if (g.acc.turnamen && !g.acc.turnamen.includes("turnamen")) g.acc.turnamen.push("turnamen"); g.migrasi.push("izin-turnamen"); }
   for (const e of g.B.events) if (e.auction && !e.daftar) e.daftar = daftarBaru(!!g.demo);
   const w = jendela(g, now);
