@@ -61,7 +61,7 @@ export const pasangPilihHero = (akar = document) => {
     else if (t.dataset.phpilih) pasang(t.dataset.phpilih);
     else if (t.dataset.phhapus) pasang('');
     else if (t.dataset.phtutup) tutup();
-    else if (t.dataset.phrole !== undefined && aktif) { role = t.dataset.phrole; aktif.fs.querySelectorAll('[data-phrole]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.phrole === role))); aktif.fs.querySelector('.ph-kisi').innerHTML = daftar(aktif.fs); }
+    else if (t.dataset.phrole !== undefined && aktif) { role = t.dataset.phrole; aktif.fs.querySelectorAll('[data-phrole]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.phrole === role)); }); aktif.fs.querySelector('.ph-kisi').innerHTML = daftar(aktif.fs); }
   });
   akar.addEventListener('input', (e) => { if (e.target.classList?.contains('ph-cari') && aktif) { cari = e.target.value; aktif.fs.querySelector('.ph-kisi').innerHTML = daftar(aktif.fs); } });
   akar.addEventListener('keydown', (e) => {
