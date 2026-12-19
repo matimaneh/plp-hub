@@ -1,7 +1,7 @@
 // Semua perintah dan hak akses PLP HUB. Murni: tidak menyentuh jaringan atau penyimpanan, jadi bisa diuji langsung.
 import { Auction as A, CFG, LANGKAH, NOL, PERTIER, ROLES, SSSSAJA, TIERS } from "../shared/engine.js";
 import { BAGIAN_NOTIF, endpointSah, ID_BERKAS, kabari, KATEGORI, siapNotif } from "./notif.ts";
-import { GRUP, GRUP_DARI_ROLE, grupLama, KUOTA_AWAL, SKILL_AWAL, STAT, SUMBER, SUMBU, saranTier, YAKIN, LENCANA } from "../shared/profil.js";
+import { GRUP, GRUP_DARI_ROLE, grupLama, KUOTA_AWAL, SKILL_AWAL, STAT, SUMBER, SUMBU, saranTier, YAKIN, IKON_LC, LENCANA_AWAL, WARNA_LC } from "../shared/profil.js";
 import { makeBroadcast, makeData, makeKabar, makeMerch, makeTimnas, POSISI, PROVINSI } from "../shared/contoh.js";
 import { bagiGrup, buatDE, buatRR, buatSE, cekSkor, FORMAT, hapusSkor, hitungUlang, juara, KOSONG, klasemen, POIN_FFA, rondeFFA, rondeSwiss, skorAliansi, terapkanSkor } from "../shared/turnamen.js";
 
@@ -421,13 +421,29 @@ export const perintah: Record<string, P> = {
   /* lencana kehormatan (Juara S1-S3, Juara BY1, Timnas PLP) untuk pemain S4 atau member web lama */
   "lencana.atur": (g, k, a) => {
     wajib(g, k, "tier"); const L = Array.isArray(a.daftar) ? [...new Set(a.daftar.map(String))] : tolak("Daftar lencana tidak valid.");
-    for (const x of L) if (!LENCANA.some(([z]) => z === x)) tolak("Lencana tidak dikenal.");
+    const D: Apa[] = g.LC ?? LENCANA_AWAL; for (const x of L) if (!D.some((z) => z.k === x)) tolak("Lencana tidak dikenal.");
     const t = a.pid != null ? pl(g, a.pid) : poolNo(g, a.no), nama = t.nick;
     if (L.length) t.lencana = L; else delete t.lencana;
     // pemain dan member yang sudah terhubung memakai lencana yang sama
     if (a.pid != null) { const x = (g.MP?.list ?? []).find((z: Apa) => z.pid === t.id); if (x) { if (L.length) x.lencana = L; else delete x.lencana; } }
     else if (t.pid != null) { const p = A.pl(g.S, t.pid); if (p) { if (L.length) p.lencana = L; else delete p.lencana; } }
-    catat(g, k, `Lencana ${nama}: ${L.length ? L.map((x) => LENCANA.find(([z]) => z === x)?.[1]).join(", ") : "dihapus"}`); return "Lencana disimpan.";
+    catat(g, k, `Lencana ${nama}: ${L.length ? L.map((x) => D.find((z) => z.k === x)?.nama).join(", ") : "dihapus"}`); return "Lencana disimpan.";
+  },
+  /* jenis lencana: tambah, ubah nama, warna, ikon, dan urutan. Khusus Pengurus Utama. */
+  "lencana.daftar": (g, k, a) => {
+    if (!k.peran.includes("super")) tolak("Hanya Pengurus Utama yang bisa mengatur jenis lencana.");
+    const L = Array.isArray(a.daftar) ? a.daftar : tolak("Daftar lencana tidak valid."); if (!L.length || L.length > 20) tolak("Isi 1 sampai 20 jenis lencana.");
+    const lama = new Set((g.LC ?? LENCANA_AWAL).map((x: Apa) => x.k)), pakai = new Set<string>();
+    const baru = L.map((x: Apa) => {
+      let kk = typeof x.k === "string" && lama.has(x.k) ? x.k : ""; if (!kk) { g.LCn = (g.LCn ?? 0) + 1; kk = `c${g.LCn}`; }
+      if (pakai.has(kk)) tolak("Ada lencana ganda."); pakai.add(kk);
+      return { k: kk, nama: teks(x.nama, "Nama lencana", 18), warna: pilih(x.warna, "Warna", Object.keys(WARNA_LC)), ikon: pilih(x.ikon, "Ikon", Object.keys(IKON_LC)) };
+    });
+    const nama = new Set<string>(); for (const x of baru) { const n = x.nama.toLowerCase(); if (nama.has(n)) tolak(`Nama lencana "${x.nama}" dipakai dua kali.`); nama.add(n); }
+    // lencana yang dihapus ikut dilepas dari semua pemain dan member
+    const hapus = [...lama].map(String).filter((x) => !pakai.has(x));
+    if (hapus.length) for (const t of [...g.S.players, ...(g.MP?.list ?? [])]) if (t.lencana) { t.lencana = t.lencana.filter((x: string) => !hapus.includes(x)); if (!t.lencana.length) delete t.lencana; }
+    g.LC = baru; catat(g, k, "Daftar lencana diubah"); return "Daftar lencana disimpan.";
   },
   "pool.profil": (g, k, a) => {
     wajib(g, k, "tier"); if (g.kunci && !k.peran.includes("super")) tolak("Tier sudah dikunci. Hanya Pengurus Utama yang bisa mengubah profil.");
@@ -1032,7 +1048,7 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   bursa: (g, k) => { const t = bisa(g, k, "transfer"), q = k.peran.includes("pic") ? k.sid : null; return { ...g.TR, list: g.TR.list.filter((x: Apa) => t || x.st === "sah" || (q != null && (x.from === q || x.to === q))), bid: g.TR.bid.map((b: Apa) => t || b.sid === q ? b : { pid: b.pid, sid: 0 }), demoPic: g.demoPic }; },
   timnas: (g, k) => { const t = bisa(g, k, "timnas"); return { tamu: g.TN.tamu ?? [], tim: g.TN.tim ?? [], riwayat: (g.TN.riwayat ?? []).map((x: Apa) => buang(x, "oleh")), skuad: g.TN.skuad, seleksi: g.TN.seleksi.filter((x: Apa) => t || x.status !== "draf"), daftar: g.TN.daftar.filter((d: Apa) => t || (k.pid != null && d.pid === k.pid)) }; },
   kabar: (g, k) => g.KB.filter((x: Apa) => bisa(g, k, "umum") || ((!x.sampai || x.sampai >= hariIni(k.now)) && (!x.terbit || x.terbit <= k.now))).map((x: Apa) => ({ ...x, reaksi: Object.fromEntries(REAKSI.map((e) => [e, x.reaksi?.[e]?.length ?? 0])), saya: REAKSI.filter((e) => x.reaksi?.[e]?.includes(k.kunci)) })),
-  umum: (g, k) => ({ akun: k.demo ? null : (() => { const u = g.users?.[k.uid]; if (!u?.member_id) return { member: null }; const x = (g.MP?.list ?? []).find((z: Apa) => z.mid === String(u.member_id)); return { member: { mid: String(u.member_id), no: x?.no ?? null, nick: x?.nick ?? "", lewat: u.lewat ?? "" } }; })(), ts: bisa(g, k, "tier") ? g.TS : null, skill: bisa(g, k, "tier") ? g.SKILL : [], tv: bisa(g, k, "tier") ? (g.TV ?? []) : [], umumkan: true, latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid, member_id: u.member_id ?? null })) : [] }),
+  umum: (g, k) => ({ lencana: g.LC ?? LENCANA_AWAL, akun: k.demo ? null : (() => { const u = g.users?.[k.uid]; if (!u?.member_id) return { member: null }; const x = (g.MP?.list ?? []).find((z: Apa) => z.mid === String(u.member_id)); return { member: { mid: String(u.member_id), no: x?.no ?? null, nick: x?.nick ?? "", lewat: u.lewat ?? "" } }; })(), ts: bisa(g, k, "tier") ? g.TS : null, skill: bisa(g, k, "tier") ? g.SKILL : [], tv: bisa(g, k, "tier") ? (g.TV ?? []) : [], umumkan: true, latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid, member_id: u.member_id ?? null })) : [] }),
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),
   notif: (g, k) => BAGIAN_NOTIF(g, k),
   /* kartu semua member PLP dan daftar buatan admin, untuk semua yang login */

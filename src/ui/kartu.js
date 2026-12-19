@@ -1,6 +1,6 @@
 // Kartu pemain bergaya mutiara platinum: lencana heksagon tier, cincin rating, pentagon, hero andalan, peringkat statistik.
 import { cariHero } from '../shared/hero.js';
-import { GRUP, gaya, LENCANA, lencanaUtama, namaGrup, peringkatGrup, rataGrup, rating, STAT, SUMBU, top } from '../shared/profil.js';
+import { GRUP, gaya, LENCANA_AWAL, lencanaUtama, namaGrup, peringkatGrup, rataGrup, rating, STAT, SUMBU, top } from '../shared/profil.js';
 
 /** gradasi logam dipasang sekali di halaman, lalu dipakai semua kartu lewat url(#...) */
 export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -45,13 +45,22 @@ export const pentagon = (sumbu, rata, { mini = false, label = '', lawan = null }
 };
 
 /** label lencana di samping nama, dan kelas bingkai kartu sesuai lencana paling tinggi */
-const IKON_LC = {
-  juara: '<path d="M7 4h10v3a5 5 0 0 1-10 0zM7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3M12 12v4M8.5 20h7M10 16h4l.5 4h-5z"/>',
-  timnas: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.5 11.5l2.3 2.3 4.7-4.6"/>',
+const GAMBAR_LC = {
+  piala: '<path d="M7 4h10v3a5 5 0 0 1-10 0zM7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3M12 12v4M8.5 20h7M10 16h4l.5 4h-5z"/>',
+  perisai: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.5 11.5l2.3 2.3 4.7-4.6"/>',
+  mahkota: '<path d="M4 8l4 4 4-7 4 7 4-4-2 10H6z"/><path d="M6 21h12"/>',
+  bintang: '<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.3 6.6 19.2l1.3-6-4.5-4 6-.6z"/>',
+  petir: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+  kunci: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',
 };
+/* daftar lencana yang berlaku, dikirim server. Sebelum data datang memakai daftar awal. */
+let DAFTAR_LC = LENCANA_AWAL;
+export const aturDaftarLencana = (L) => { if (Array.isArray(L) && L.length) DAFTAR_LC = L; };
+export const daftarLencana = () => DAFTAR_LC;
 /** label lencana bergaya futuristik: ikon, teks huruf besar, garis aksen berwarna */
-export const tagLencana = (L, h) => (L?.length ? `<span class="lc-tag-w">${LENCANA.filter(([k]) => L.includes(k)).map(([k, l]) => `<span class="lc-tag lc-${k}" title="${h(l)}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON_LC[k === 'timnas' ? 'timnas' : 'juara']}</svg><b>${h(l)}</b></span>`).join('')}</span>` : '');
-export const kelasLencana = (L) => { const k = lencanaUtama(L); return k ? ` lc lc-${k}` : ''; };
+export const tagLencana = (L, h) => (L?.length ? `<span class="lc-tag-w">${DAFTAR_LC.filter((x) => L.includes(x.k)).map((x) => tagSatu(x, h)).join('')}</span>` : '');
+export const tagSatu = (x, h) => `<span class="lc-tag lc-w-${x.warna}" title="${h(x.nama)}"><svg viewBox="0 0 24 24" aria-hidden="true">${GAMBAR_LC[x.ikon] ?? GAMBAR_LC.bintang}</svg><b>${h(x.nama)}</b></span>`;
+export const kelasLencana = (L) => { const x = lencanaUtama(L, DAFTAR_LC); return x ? ` lc lc-w-${x.warna}` : ''; };
 
 /** potret kecil hero; kosong kalau nama tidak dikenal */
 export const fotoHero = (nama, uk = 32) => { const x = cariHero(nama); return x ? `<img class="kp2-hero-img" src="${x.gambar}" alt="" width="${uk}" height="${uk}" loading="lazy" decoding="async">` : ''; };

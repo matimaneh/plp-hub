@@ -3,8 +3,18 @@
 
 /** lima sumbu pentagon, nilai 0 sampai 100 dibanding pemain di kelompok peran yang sama */
 /** lencana kehormatan yang diberi admin. Urutan = prioritas bingkai kartu kalau seseorang punya lebih dari satu. */
-export const LENCANA = [['s1', 'Juara S1'], ['s2', 'Juara S2'], ['s3', 'Juara S3'], ['by1', 'Juara BY1'], ['timnas', 'Timnas PLP']];
-export const lencanaUtama = (L) => LENCANA.find(([k]) => L?.includes(k))?.[0] ?? '';
+/** warna lencana: [aksen, terang]. "merah" memakai bingkai merah-putih */
+export const WARNA_LC = { emas: ['#f5c451', '#ffe9a6'], platina: ['#c9d4e6', '#ffffff'], perunggu: ['#e0915a', '#ffc89b'], toska: ['#2fe0b4', '#a5ffe6'], merah: ['#ff3b55', '#ffffff'], ungu: ['#b38bff', '#ead9ff'], biru: ['#4da3ff', '#d2e8ff'], oranye: ['#ff9a3c', '#ffdcb8'] };
+export const NAMA_WARNA_LC = { emas: 'Emas', platina: 'Platina', perunggu: 'Perunggu', toska: 'Toska', merah: 'Merah-putih', ungu: 'Ungu', biru: 'Biru', oranye: 'Oranye' };
+export const IKON_LC = { piala: 'Piala', perisai: 'Perisai', mahkota: 'Mahkota', bintang: 'Bintang', petir: 'Petir', kunci: 'Kunci' };
+/** daftar awal. Urutan = prioritas bingkai kartu kalau seseorang punya lebih dari satu lencana. Bisa diubah Pengurus Utama. */
+export const LENCANA_AWAL = [
+  { k: 'ketua', nama: 'Ketua PLP', warna: 'ungu', ikon: 'mahkota' },
+  { k: 's1', nama: 'Juara S1', warna: 'emas', ikon: 'piala' }, { k: 's2', nama: 'Juara S2', warna: 'platina', ikon: 'piala' }, { k: 's3', nama: 'Juara S3', warna: 'perunggu', ikon: 'piala' },
+  { k: 'by1', nama: 'Juara BY1', warna: 'toska', ikon: 'piala' }, { k: 'timnas', nama: 'Timnas PLP', warna: 'merah', ikon: 'perisai' },
+  { k: 'admin', nama: 'Admin PLP', warna: 'biru', ikon: 'kunci' },
+];
+export const lencanaUtama = (L, daftar = LENCANA_AWAL) => daftar.find((x) => L?.includes(x.k)) ?? null;
 export const SUMBU = [['farm', 'Farming'], ['dmg', 'Damage'], ['tf', 'Teamfight'], ['tahan', 'Ketahanan'], ['obj', 'Objektif']];
 
 /** peran tiering mengikuti lane yang benar-benar dimainkan. Pemain dibandingkan dengan pemain di lane yang sama. */

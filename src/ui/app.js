@@ -8,7 +8,7 @@ import { buatWajah } from "./wajah.js";
 import { detak as detakAdegan, gambarAdegan, pasPas } from "./adegan.js";
 import cssTayang from "./tayang.css?url";
 import { buatTurnamenUI } from "./turnamen-ui.js";
-import { DEFS, hexTier, kartuBanding, kartuBeranda, kartuLengkap, kartuMini } from "./kartu.js";
+import { aturDaftarLencana, DEFS, hexTier, kartuBanding, kartuBeranda, kartuLengkap, kartuMini } from "./kartu.js";
 import { buatTieringUI } from "./tiering-ui.js";
 import { buatNotifUI } from "./notif-ui.js";
 import { GRUP as GRUP_P, GRUP_DARI_ROLE, rating as ratingP, SUMBU as SUMBU_P } from "../shared/profil.js";
@@ -50,7 +50,7 @@ const unggah=async(f,jenis,max)=>{let b;try{b=await kecil(f,max)}catch{say('Gamb
 const kecil=async(f,max)=>{const b=await createImageBitmap(f),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(z=>z?ok(z):no(),'image/jpeg',.82))};
 const terima=d=>{
  if(d.lelang)S={...S,...d.lelang,kas:d.lelang.kas};if(d.pemain)S={...S,players:d.pemain};if(d.squad){S={...S,squads:d.squad.squads};D.picBaru=d.squad.picBaru}if(d.log)S={...S,log:d.log};
- if(d.siaran)B=d.siaran;if(d.siar!==undefined)SIAR=d.siar;if(d.turnamen)TM=d.turnamen;if(d.merch)M=d.merch;if(d.lineup)({R,AV,NOTE}=d.lineup);if(d.bursa)TR=d.bursa;if(d.timnas)TN=d.timnas;if(d.kabar)KB=d.kabar;if(d.traktir)TK=d.traktir;if('pool' in d)POOL=d.pool;if(d.anggota)ANG=d.anggota;if(d.notif)NU?.terima(d.notif);if(d.umum){LATIHAN=d.umum.latihan||[];locked=d.umum.kunci;if(d.umum.akun)AKUN=d.umum.akun;setTimeout(hubungkanAkun);tagList=d.umum.tagList;acc=d.umum.acc||{};USERS=d.umum.users;U={ts:d.umum.ts,skill:d.umum.skill,tv:d.umum.tv,umumkan:d.umum.umumkan}}
+ if(d.siaran)B=d.siaran;if(d.siar!==undefined)SIAR=d.siar;if(d.turnamen)TM=d.turnamen;if(d.merch)M=d.merch;if(d.lineup)({R,AV,NOTE}=d.lineup);if(d.bursa)TR=d.bursa;if(d.timnas)TN=d.timnas;if(d.kabar)KB=d.kabar;if(d.traktir)TK=d.traktir;if('pool' in d)POOL=d.pool;if(d.anggota)ANG=d.anggota;if(d.notif)NU?.terima(d.notif);if(d.umum){LATIHAN=d.umum.latihan||[];aturDaftarLencana(d.umum.lencana);locked=d.umum.kunci;if(d.umum.akun)AKUN=d.umum.akun;setTimeout(hubungkanAkun);tagList=d.umum.tagList;acc=d.umum.acc||{};USERS=d.umum.users;U={ts:d.umum.ts,skill:d.umum.skill,tv:d.umum.tv,umumkan:d.umum.umumkan}}
  if(d.saya){const dulu=SAYA?.peran;SAYA=d.saya;if(SAYA.demo){if(SAYA.sid)me=SAYA.sid}else{me=SAYA.sid??0;const baru=dulu&&role==='member'&&SAYA.peran.find(p=>!dulu.includes(p));if(!dulu||baru||!SAYA.peran.includes(role)){role=SAYA.peran[0];editSale=null;kotor.clear();if(baru)setTimeout(()=>say(`Kamu sekarang ${ROLE[role]}.`),50)}}}
 };
 const segar=b=>{b=b.filter(x=>x!=='notif');if(!b.length||!SAYA||!S?.players)return;if(tagFor&&$('#dlg').open){tagFor=A.pl(S,tagFor.id);if(tagFor&&$('#newtag')&&!$('#nt').value)dlg()}
@@ -558,9 +558,9 @@ pakai2('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled||!
  else if(d.bid!=null&&S.lot&&!bidJalan){const amt=held??+d.bid;held=null;bidJalan=true;b.disabled=true;await kirim('bid',{pid:S.lot.pid,amt});bidJalan=false;if(page==='auction'&&$('#stage'))upAuction()}});
 /* kirim angka yang terlihat saat jari menyentuh tombol, bukan angka yang berubah sesudahnya */
 pakai2('pointerdown',e=>{const b=e.target.closest('#bidb');held=b&&!b.disabled?+b.dataset.bid:null});
-pakai2('input',e=>{const t=e.target;if($('#main')?.contains(t)&&t.id!=='tpl'&&!SARING.includes(t.id)&&!t.dataset.av&&!t.dataset.tier&&!t.dataset.ptier&&!t.dataset.acc&&!t.dataset.usr&&!t.dataset.pindah&&!t.dataset.bukti&&!t.dataset.logo&&!t.dataset.impor&&t.id!=='lbening'&&!['tm-musim','sp-t','sp-l'].includes(t.id))kotor.set(t.id||t.ariaLabel,t.value);
+pakai2('input',e=>{const t=e.target;if($('#main')?.contains(t)&&t.id!=='tpl'&&!SARING.includes(t.id)&&!t.dataset.av&&!t.dataset.tier&&!t.dataset.ptier&&!t.dataset.lcf&&!t.dataset.acc&&!t.dataset.usr&&!t.dataset.pindah&&!t.dataset.bukti&&!t.dataset.logo&&!t.dataset.impor&&t.id!=='lbening'&&!['tm-musim','sp-t','sp-l'].includes(t.id))kotor.set(t.id||t.ariaLabel,t.value);
  if(t.dataset.aliansi!==undefined)TU.ubah(t);
- if(t.dataset.sumbu||t.id==='ttq'||t.id==='tt-cari')TT.ubah(t);
+ if(t.dataset.sumbu||t.dataset.lcf||t.id==='ttq'||t.id==='tt-cari')TT.ubah(t);
  if(t.dataset.hero)segarHero(t);
  if(t.id==='wq')WK.ubah(t);
  if(t.form?.id==='cfg')segarCfg();

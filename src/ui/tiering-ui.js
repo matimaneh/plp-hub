@@ -1,6 +1,6 @@
 // Panel Tiering: khusus Pengurus Utama dan Admin Turnamen. Semua keputusan tetap diperiksa server.
-import { GRUP, GRUP_DARI_ROLE, gaya, KUOTA_AWAL, LENCANA, namaGrup, rating, saranTier, simulasi, STAT, SUMBER, SUMBU, YAKIN } from '../shared/profil.js';
-import { hexTier, kartuLengkap, pentagon, tagLencana } from './kartu.js';
+import { GRUP, GRUP_DARI_ROLE, gaya, IKON_LC, KUOTA_AWAL, NAMA_WARNA_LC, namaGrup, rating, saranTier, simulasi, STAT, SUMBER, SUMBU, YAKIN } from '../shared/profil.js';
+import { daftarLencana, hexTier, kartuLengkap, pentagon, tagLencana, tagSatu } from './kartu.js';
 import { rapikanHero } from '../shared/hero.js';
 import { pilihHero } from './pilih-hero.js';
 
@@ -86,7 +86,15 @@ export function buatTieringUI(c) {
   };
 
   /* tab pengaturan */
-  const tabAtur = () => `<section class="card" style="margin-top:14px"><h2>Daftar spesial skill</h2><p class="mu" style="margin:4px 0 12px">Satu skill per baris. Pilihan ini yang muncul saat mengisi profil pemain.</p><form id="ttskill"><textarea id="tsk" rows="8" style="width:100%">${h((c.st().U.skill ?? []).join('\n'))}</textarea><button class="go" style="margin-top:10px">Simpan daftar</button></form></section>${c.impor()}
+  /* jenis lencana: hanya Pengurus Utama. Disunting di salinan lokal, lalu disimpan sekaligus. */
+  let lcEdit = null;
+  const barisLc = (x, i, n) => `<div class="lc-baris" data-i="${i}"><div class="lc-prev">${tagSatu(x, h)}</div><input data-lcf="nama" maxlength="18" value="${h(x.nama)}" aria-label="Nama lencana ${i + 1}" required><select data-lcf="warna" aria-label="Warna">${Object.entries(NAMA_WARNA_LC).map(([k, l]) => `<option value="${k}" ${x.warna === k ? 'selected' : ''}>${l}</option>`).join('')}</select><select data-lcf="ikon" aria-label="Ikon">${Object.entries(IKON_LC).map(([k, l]) => `<option value="${k}" ${x.ikon === k ? 'selected' : ''}>${l}</option>`).join('')}</select><div class="lc-aksi"><button type="button" data-a="lcgeser" data-id="${i}:-1" ${i ? '' : 'disabled'} aria-label="Naikkan">↑</button><button type="button" data-a="lcgeser" data-id="${i}:1" ${i < n - 1 ? '' : 'disabled'} aria-label="Turunkan">↓</button><button type="button" data-a="lchapus" data-id="${i}" class="bahaya" aria-label="Hapus">Hapus</button></div></div>`;
+  const isiLc = () => { const L = lcEdit ?? daftarLencana(); return `${L.map((x, i) => barisLc(x, i, L.length)).join('')}<button type="button" data-a="lctambah" class="lc-tambah">+ Tambah lencana</button>`; };
+  const kartuLc = () => c.st().role !== 'super' ? '' : `<section class="card" style="margin-top:14px"><h2>Jenis lencana</h2><p class="mu" style="margin:4px 0 12px">Urutan menentukan bingkai kartu kalau seseorang punya lebih dari satu lencana: yang paling atas dipakai. Menghapus lencana juga melepasnya dari semua pemain.</p><form id="ttlcd"><div id="lc-daftar">${isiLc()}</div><div class="row" style="margin-top:12px"><button class="go">Simpan jenis lencana</button><button type="button" data-a="lcbatal">Batalkan perubahan</button></div></form></section>`;
+  const segarLc = () => { const w = document.querySelector('#lc-daftar'); if (w) w.innerHTML = isiLc(); };
+  const salinLc = () => (lcEdit ??= daftarLencana().map((x) => ({ ...x })));
+
+  const tabAtur = () => `${kartuLc()}<section class="card" style="margin-top:14px"><h2>Daftar spesial skill</h2><p class="mu" style="margin:4px 0 12px">Satu skill per baris. Pilihan ini yang muncul saat mengisi profil pemain.</p><form id="ttskill"><textarea id="tsk" rows="8" style="width:100%">${h((c.st().U.skill ?? []).join('\n'))}</textarea><button class="go" style="margin-top:10px">Simpan daftar</button></form></section>${c.impor()}
     <section class="card" style="margin-top:14px"><h2>Cara rating dihitung</h2><p class="mu" style="margin-top:4px">Rating 0 sampai 100 adalah rata-rata berbobot lima sumbu pentagon, dengan bobot berbeda untuk setiap lane. Contoh Gold Laner: Farming 30%, Damage 30%, Teamfight 20%, Ketahanan 10%, Objektif 10%. Admin bisa mengoreksi rating di profil pemain bila perlu.</p></section>`;
 
   /* tab versi */
@@ -129,9 +137,13 @@ export function buatTieringUI(c) {
     ttedit: (i) => formulir(i),
     ttpakai: (i) => c.kirim('tier.terapkan', { pid: [+i] }),
     ttlagi: () => { batas += 100; c.go(); },
+    lctambah: () => { salinLc().push({ nama: 'Lencana baru', warna: 'oranye', ikon: 'bintang' }); segarLc(); document.querySelector('#lc-daftar .lc-baris:last-of-type input')?.select(); },
+    lcgeser: (x) => { const [i, d] = String(x).split(':').map(Number), L = salinLc(); [L[i], L[i + d]] = [L[i + d], L[i]]; segarLc(); },
+    lchapus: async (i) => { const L = salinLc(), x = L[+i]; if (!(await c.yakin('Hapus lencana ini?', `"${x.nama}" akan dilepas dari semua pemain setelah disimpan.`, 'Hapus', true))) return; L.splice(+i, 1); segarLc(); },
+    lcbatal: () => { lcEdit = null; segarLc(); },
     ttlencana: (i) => {
       const m = String(i).startsWith('m'), p = m ? bebas().find((x) => x.no === +String(i).slice(1)) ?? (pool()?.list ?? []).find((x) => x.no === +String(i).slice(1)) : c.st().S.players.find((x) => x.id === +i); if (!p) return;
-      c.buka(`<form id="ttlc" data-id="${i}"><h2>Lencana ${h(p.nick)}</h2><p class="mu" style="margin:4px 0 12px">Lencana tampil di samping nama dan memberi bingkai khusus pada kartu. Kalau lebih dari satu, bingkai mengikuti yang paling atas.</p><div class="lc-pilih">${LENCANA.map(([k, l]) => `<label class="lc-opsi lc-${k}"><input type="checkbox" name="lc" value="${k}" ${p.lencana?.includes(k) ? 'checked' : ''}><span class="lc-tag lc-${k}">${h(l)}</span></label>`).join('')}</div><div class="row" style="margin-top:16px"><button class="go" style="flex:1">Simpan lencana</button><button type="button" data-a="tutup">Batal</button></div></form>`);
+      c.buka(`<form id="ttlc" data-id="${i}"><h2>Lencana ${h(p.nick)}</h2><p class="mu" style="margin:4px 0 12px">Lencana tampil di samping nama dan memberi bingkai khusus pada kartu. Kalau lebih dari satu, bingkai mengikuti yang paling atas.</p><div class="lc-pilih">${daftarLencana().map((x) => `<label class="lc-opsi"><input type="checkbox" name="lc" value="${h(x.k)}" ${p.lencana?.includes(x.k) ? 'checked' : ''}>${tagSatu(x, h)}</label>`).join('')}</div>${c.st().role === 'super' ? '<p class="mu" style="margin-top:10px;font-size:13px">Jenis lencana bisa ditambah di tab Pengaturan.</p>' : ''}<div class="row" style="margin-top:16px"><button class="go" style="flex:1">Simpan lencana</button><button type="button" data-a="tutup">Batal</button></div></form>`);
     },
     ttsinkron: () => { c.say('Mengambil data dari web lama.'); c.kirim('pool.sinkron', {}); },
     tttaut: (i) => { cariTaut = ''; dialogTaut(+i); },
@@ -148,11 +160,13 @@ export function buatTieringUI(c) {
       return c.kirim(kunci[0], { ...kunci[1], grup: v('tf-grup'), grup2: v('tf-grup2'), sumbu: Object.fromEntries(SUMBU.map(([k]) => [k, num(v(`tf-s-${k}`))])), stat: Object.fromEntries(STAT.map(([k]) => [k, num(v(`tf-t-${k}`))]).filter(([, x]) => x !== undefined)), skill, hero: [0, 1, 2].map((j) => rapikanHero(v(`tf-h${j}`))).filter(Boolean), gaya: v('tf-gaya'), ovr: v('tf-ovr') === '' ? null : +v('tf-ovr'), sumber: v('tf-sumber'), yakin: v('tf-yakin'), catatan: v('tf-cat') });
     },
     ttlc: (fm) => { const i = fm.dataset.id, daftar = [...fm.querySelectorAll('[name=lc]:checked')].map((x) => x.value); return c.kirim('lencana.atur', { ...(i.startsWith('m') ? { no: +i.slice(1) } : { pid: +i }), daftar }); },
+    ttlcd: async () => { const ok = await c.kirim('lencana.daftar', { daftar: salinLc() }); if (ok) lcEdit = null; return false; },
     ttkuota: (_, v) => c.kirim('tier.kuota', { sss: +v('tq-sss'), s: +v('tq-s'), a: +v('tq-a'), b: +v('tq-b') }),
     ttskill: (_, v) => c.kirim('skill.atur', { daftar: v('tsk').split('\n').map((x) => x.trim()).filter(Boolean) }),
   };
   /** perubahan filter dan pratinjau pentagon tanpa menggambar ulang halaman */
   const ubah = (t) => {
+    if (t.dataset?.lcf) { const i = +t.closest('.lc-baris').dataset.i, L = salinLc(); L[i][t.dataset.lcf] = t.value; const pv = t.closest('.lc-baris').querySelector('.lc-prev'); if (pv) pv.innerHTML = tagSatu(L[i], h); return true; }
     if (['ttq', 'ttg', 'ttt', 'ttk', 'tta'].includes(t.id)) { f = { ...f, [{ ttq: 'q', ttg: 'grup', ttt: 'tier', ttk: 'ket', tta: 'asal' }[t.id]]: t.value }; batas = 100; c.go(); return true; }
     if (t.id === 'tt-cari') { if (t.value === cariTaut) return true; cariTaut = t.value; const w = document.querySelector('#tt-hasil'); if (w) w.innerHTML = isiTaut(+t.dataset.pid); return true; }
     if (t.dataset?.sumbu) { const x = document.querySelector('#tf-prev'); if (x) x.innerHTML = pentagon(Object.fromEntries(Object.entries(bacaSumbu()).map(([k, n]) => [k, Math.max(0, Math.min(100, +n || 0))])), null); return true; }

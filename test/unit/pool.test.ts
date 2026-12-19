@@ -102,3 +102,18 @@ test("lencana: hanya admin tiering, hanya yang dikenal, dan ikut saat member ter
   perintah["lencana.atur"](g, k("turnamen"), { pid: p.id, daftar: [] });
   assert.equal(p.lencana, undefined); assert.equal(g.MP.list[0].lencana, undefined);
 });
+
+test("jenis lencana: Pengurus Utama bisa menambah, mengubah, menghapus; lencana terhapus dilepas dari pemain", () => {
+  const g = siap(); poolGabung(g, feed, now);
+  assert.ok(BAGIAN.umum(g, k("member")).lencana.some((x) => x.k === "ketua"), "Ketua PLP dan Admin PLP ada sejak awal");
+  perintah["lencana.atur"](g, k("turnamen"), { no: 1, daftar: ["admin", "s1"] });
+  assert.throws(() => perintah["lencana.daftar"](g, k("turnamen"), { daftar: [] }), Tolak, "hanya Pengurus Utama");
+  const L = BAGIAN.umum(g, k("super")).lencana.filter((x) => x.k !== "admin").map((x) => ({ ...x }));
+  L.push({ nama: "MVP Final", warna: "oranye", ikon: "bintang" });
+  perintah["lencana.daftar"](g, k("super"), { daftar: L });
+  const baru = g.LC.find((x) => x.nama === "MVP Final");
+  assert.match(baru.k, /^c\d+$/); assert.deepEqual(g.MP.list[0].lencana, ["s1"], "lencana Admin dilepas");
+  perintah["lencana.atur"](g, k("turnamen"), { no: 1, daftar: ["s1", baru.k] });
+  assert.throws(() => perintah["lencana.daftar"](g, k("super"), { daftar: [{ nama: "A", warna: "pelangi", ikon: "bintang" }] }), Tolak);
+  assert.throws(() => perintah["lencana.daftar"](g, k("super"), { daftar: [{ nama: "Sama", warna: "emas", ikon: "piala" }, { nama: "sama", warna: "biru", ikon: "piala" }] }), Tolak);
+});
