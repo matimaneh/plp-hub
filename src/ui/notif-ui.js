@@ -25,7 +25,7 @@ export function buatNotifUI(c) {
       const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription();
       hp = s && Notification.permission === 'granted' ? 'aktif' : Notification.permission === 'denied' ? 'ditolak' : 'mati';
       // HP yang sudah berlangganan dikabarkan lagi ke server sekali per sesi, supaya tidak hilang
-      if (s && hp === 'aktif' && !sinkron) { sinkron = true; const j = s.toJSON(); c.kirim('notif.langganan', { endpoint: j.endpoint, keys: j.keys, diam: true }); }
+      if (s && hp === 'aktif' && !sinkron && st().SAYA) { sinkron = true; const j = s.toJSON(); c.kirim('notif.langganan', { endpoint: j.endpoint, keys: j.keys, diam: true }); }
     } catch { hp = 'tidak'; }
   }
 
@@ -152,7 +152,7 @@ export function buatNotifUI(c) {
     if (t.id === 'ntke') { document.querySelector('#ntsqw').hidden = t.value !== 'squad'; return true; }
     return false;
   };
-  const terima = (d) => { if (d) { N = { ...N, ...d }; segar(); } };
+  const terima = (d) => { if (d) { const awal = !N.diterima; N = { ...N, ...d, diterima: true }; segar(); if (awal && !sinkron) cekHP().then(segar); } };
   const mulai = () => { cekHP().then(segar); navigator.serviceWorker?.addEventListener('message', (e) => { const hal = e.data?.buka; if (typeof hal === 'string' && HAL[hal]) c.pindah(hal); else if (hal === 'notif') bukaPanel(); }); };
 
   return { act, FORM, ubah, terima, lencana, ajakan, kartuKunci, mulai, tutup: () => { buka = false; tulis = false; }, BEL };
