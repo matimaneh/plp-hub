@@ -20,3 +20,19 @@ test("nama hero dicocokkan tanpa peduli huruf dan tanda baca", async () => {
   assert.equal(rapikanHero("Hero Baru"), "Hero Baru");
   assert.equal(cariHero(""), undefined);
 });
+
+test("data counter dan build memakai nama hero yang sama dengan daftar hero", () => {
+  const baca = (f) => JSON.parse(readFileSync(new URL(`../../src/shared/${f}`, import.meta.url), "utf8"));
+  const nama = new Set(baca("hero-mlbb.json").hero.map((h) => h.nama)), detail = baca("hero-detail.json").hero;
+  assert.deepEqual(Object.keys(detail).sort(), [...nama].sort(), "semua hero ada");
+  for (const [n, d] of Object.entries(detail)) {
+    for (const k of ["counter", "kuat_melawan", "sinergi"]) for (const x of d[k]) assert.ok(nama.has(x.nama), `${n}.${k}: ${x.nama}`);
+    if (d.build) assert.ok(d.build.item.length > 0, `${n}: item build`);
+  }
+});
+
+test("setiap item build punya ikon", () => {
+  const d = JSON.parse(readFileSync(new URL("../../src/shared/hero-detail.json", import.meta.url), "utf8")).hero;
+  const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  for (const v of Object.values(d)) for (const i of v.build?.item ?? []) assert.ok(existsSync(new URL(`../../public/item/${slug(i)}.webp`, import.meta.url)), i);
+});
