@@ -48,7 +48,8 @@ test("tawaran bursa tetap rahasia dan pemenangnya benar", () => {
   const p = g.S.players.find((x) => x.status === "bursa" && g.TR.bid.some((b) => b.pid === x.id)), sid = g.S.squads.map((q) => q.id).find((i) => !g.TR.bid.some((b) => b.sid === i) && A.gold(g.S, i) >= 90), pic = orang("pic", { sid, kunci: `s${sid}` });
   const penuh = A.empty(g.S, sid, "cadangan") <= 0, jumlah = g.S.sales.length;
   perintah["bebas.tawar"](g, pic, { pid: p.id, amt: 89, drop: penuh ? A.owned(g.S, sid, "cadangan")[0].pid : null });
-  const lain = orang("pic", { sid: sid === 1 ? 2 : 1 }); assert.ok(!JSON.stringify(BAGIAN.bursa(g, lain).bid).includes("89")); assert.ok(!JSON.stringify(BAGIAN.bursa(g, K.member)).includes('"amt":89'));
+  const lain = orang("pic", { sid: sid === 1 ? 2 : 1 }); // nominal rahasia: squad lain hanya melihat tawarannya sendiri, member tidak melihat nominal sama sekali
+  assert.ok(BAGIAN.bursa(g, lain).bid.every((b) => b.sid === lain.sid || b.amt === undefined)); assert.ok(BAGIAN.bursa(g, K.member).bid.every((b) => b.amt === undefined));
   perintah["bebas.menang"](g, K.turnamen, { pid: p.id }); assert.equal(g.S.sales.find((x) => x.pid === p.id).sid, sid); assert.equal(g.S.sales.length, jumlah + (penuh ? 0 : 1));
 });
 
