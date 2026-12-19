@@ -110,10 +110,9 @@ export class Hub extends DurableObject<Env> {
   private dihapus = false;
   private kirimSemua(bagian?: string[]) {
     rawat(this.g, Date.now());
-    if (this.ntSimpan < 0) this.ntSimpan = this.g.NTn ?? 0;
-    if ((this.g.NTn ?? 0) !== this.ntSimpan) {
+    if ((this.g.NTn ?? 0) !== this.ntSimpan || this.g.NQ?.length) {
       // notifikasi baru: simpan, ikut siarkan bagian lonceng, lalu kirim push di latar
-      const hanyaBid = this.g.NT.slice(0, this.g.NTn - this.ntSimpan).every((n: Apa) => n.gabung === "dilewati");
+      const hanyaBid = this.ntSimpan >= 0 && this.g.NT.slice(0, Math.max(0, this.g.NTn - this.ntSimpan)).every((n: Apa) => n.gabung === "dilewati");
       this.ntSimpan = this.g.NTn; this.simpan(hanyaBid ? ["NT", "NTn", "NQ", "NX"] : undefined);
       if (bagian && !bagian.includes("notif")) bagian = [...bagian, "notif"];
       if (this.g.NQ?.length) this.ctx.waitUntil(this.antarPush());

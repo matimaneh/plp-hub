@@ -652,6 +652,13 @@ export const perintah: Record<string, P> = {
     const L = (g.LG[k.uid] ??= []); L.unshift({ endpoint: e, keys: { p256dh, auth }, t: k.now, peran: k.peran.filter((p) => p !== "member") }); L.length = Math.min(L.length, 5);
     return a.diam ? undefined : "Notifikasi di HP ini sudah aktif.";
   },
+  "notif.tes": (g, k) => {
+    if (k.demo) tolak("Notifikasi HP tidak tersedia di ruang demo."); siapNotif(g);
+    if (!(g.LG[k.uid] ?? []).length) tolak("HP ini belum terdaftar. Tekan Nyalakan dulu.");
+    if ((g.NT ?? []).some((n: Apa) => n.gabung === "tes" && n.ke?.uid?.[0] === k.uid && n.t > k.now - 3e4)) tolak("Tunggu sebentar sebelum tes lagi.");
+    kabari(g, { kat: "penting", judul: "Tes notifikasi PLP HUB", isi: "Kalau ini muncul di HP, notifikasi sudah berjalan.", hal: "beranda", ke: { uid: [k.uid] }, gabung: "tes" }, k.now);
+    return "Tes dikirim. Tunggu beberapa detik.";
+  },
   "notif.berhenti": (g, k, a) => { siapNotif(g); if (g.LG[k.uid]) g.LG[k.uid] = g.LG[k.uid].filter((x: Apa) => x.endpoint !== a?.endpoint); return "Notifikasi di HP ini dimatikan."; },
   "notif.pref": (g, k, a) => { siapNotif(g); const kunci = k.demo ? k.kunci : k.uid; g.NP[kunci] = Object.fromEntries(KATEGORI.map(([x, , v]) => [x, typeof a?.[x] === "boolean" ? a[x] : (g.NP[kunci]?.[x] ?? v)])); return "Pengaturan notifikasi disimpan."; },
   "notif.baca": (g, k) => { siapNotif(g); g.NB[k.demo ? k.kunci : k.uid] = k.now; return; },

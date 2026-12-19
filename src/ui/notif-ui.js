@@ -59,7 +59,7 @@ export function buatNotifUI(c) {
 
   const kotakHP = () => {
     if (st().SAYA?.demo) return '<p class="nt-hp mu">Notifikasi HP tidak tersedia di ruang demo. Daftar di bawah tetap berjalan.</p>';
-    if (hp === 'aktif') return `<div class="nt-hp ok"><span>Notifikasi HP ini <b>menyala</b>.</span><button type="button" data-a="ntmati">Matikan</button></div>`;
+    if (hp === 'aktif') return `<div class="nt-hp ok"><span>Notifikasi HP ini <b>menyala</b>.</span><button type="button" data-a="nttes">Kirim tes</button><button type="button" data-a="ntmati">Matikan</button></div>`;
     if (iphone()) return `<div class="nt-hp"><b>Pakai iPhone?</b><ol><li>Buka PLP HUB di Safari.</li><li>Ketuk tombol Bagikan, pilih <b>Tambahkan ke Layar Utama</b>.</li><li>Buka PLP HUB dari ikon di Layar Utama, lalu nyalakan notifikasi di sini.</li></ol><span class="mu">Perlu iOS 16.4 atau lebih baru.</span></div>`;
     if (hp === 'tidak') return '<p class="nt-hp mu">Browser ini belum bisa menerima notifikasi HP.</p>';
     if (hp === 'ditolak') return '<p class="nt-hp">Notifikasi diblokir di browser ini. Buka pengaturan situs, izinkan Notifikasi, lalu muat ulang.</p>';
@@ -123,6 +123,7 @@ export function buatNotifUI(c) {
     ntlonceng: () => bukaPanel(),
     ntnyala: () => aktifkan(),
     ntmati: () => matikan(),
+    nttes: () => c.kirim('notif.tes', {}),
     ntnanti: () => { try { localStorage.setItem(LS, '1'); } catch {} segar(); },
     ntbuka: (hal) => {
       // tutup panel dulu (ikut mundur satu langkah riwayat), baru pindah halaman

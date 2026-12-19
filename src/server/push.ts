@@ -9,9 +9,9 @@ type Apa = any;
 
 /** kirim push untuk notifikasi di antrean. Mengembalikan alamat langganan yang sudah tidak berlaku */
 export async function kirimPush(g: Data, antrean: number[], env: Env): Promise<string[]> {
-  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY || g.demo) return [];
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY || g.demo) { if (!g.demo) console.error("push: kunci VAPID belum lengkap"); return []; }
   const vapid = { subject: "https://plp-hub.pakloginpak.workers.dev", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
-  const kerja: Promise<void>[] = [], mati: string[] = [];
+  const kerja: Promise<void>[] = [], mati: string[] = [], hasil: number[] = [];
   // per pengguna cukup satu push per gelombang: kalau banyak, digabung jadi ringkasan
   const perOrang = new Map<string, Apa[]>();
   for (const id of antrean) {
@@ -25,11 +25,14 @@ export async function kirimPush(g: Data, antrean: number[], env: Env): Promise<s
         try {
           const p = await buildPushPayload({ data: JSON.stringify(data), options: { ttl: 6 * 3600, urgency: n.kat === "penting" ? "high" : "normal", topic: data.tag.slice(0, 32) } }, { endpoint: sub.endpoint, expirationTime: null, keys: sub.keys }, vapid);
           const r = await fetch(sub.endpoint, p as RequestInit);
+          hasil.push(r.status);
           if (r.status === 404 || r.status === 410) mati.push(sub.endpoint);
+          else if (!r.ok) console.error("push ditolak", r.status, new URL(sub.endpoint).hostname, (await r.text()).slice(0, 200));
         } catch (e) { console.error("push gagal", e instanceof Error ? e.message : "?"); }
       })());
     }
   }
   await Promise.all(kerja);
+  console.log("push", JSON.stringify({ notif: antrean.length, orang: perOrang.size, hp: kerja.length, hasil }));
   return mati;
 }
