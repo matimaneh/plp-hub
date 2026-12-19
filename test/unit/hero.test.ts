@@ -30,3 +30,9 @@ test("data counter dan build memakai nama hero yang sama dengan daftar hero", ()
     if (d.build) assert.ok(d.build.item.length > 0, `${n}: item build`);
   }
 });
+
+test("setiap item build punya ikon", () => {
+  const d = JSON.parse(readFileSync(new URL("../../src/shared/hero-detail.json", import.meta.url), "utf8")).hero;
+  const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  for (const v of Object.values(d)) for (const i of v.build?.item ?? []) assert.ok(existsSync(new URL(`../../public/item/${slug(i)}.webp`, import.meta.url)), i);
+});

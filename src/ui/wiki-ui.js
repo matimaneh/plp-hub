@@ -5,6 +5,8 @@ import { cariHero, SEMUA_HERO } from '../shared/hero.js';
 const ROLE = ['Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
 const LANE = { 'Exp Lane': 'EXP', 'Gold Lane': 'Gold', 'Mid Lane': 'Mid', Jungle: 'Jungle', Roam: 'Roam' };
 const KELAS_TIER = { SS: 'ss', S: 's', A: 'a', B: 'b', C: 'c', D: 'd' };
+/** nama file ikon item di public/item, sama dengan cara pengambilannya */
+const slugItem = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const tgl = (s) => new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export function buatWikiUI(c) {
@@ -39,7 +41,7 @@ export function buatWikiUI(c) {
     ? `<ol class="wk-lawan">${L.map((o) => { const x = cariHero(o.nama); return `<li><button data-a="wkbuka" data-id="${h(o.nama)}">${x ? foto(x, 44) : ''}<span>${h(o.nama)}</span></button></li>`; }).join('')}</ol>`
     : '<p class="mu">Belum ada data.</p>'}</section>`;
   const build = (b) => `<section class="card wk-blok"><h2>Build pilihan</h2>${b
-    ? `<ol class="wk-item">${b.item.map((i) => `<li>${h(i)}</li>`).join('')}</ol><p class="wk-meta">${b.battle_spell ? `Battle spell <b>${h(b.battle_spell)}</b> · ` : ''}Disusun ${h(b.penyusun ?? 'komunitas')}${b.dibuat ? `, ${tgl(b.dibuat)}` : ''}</p>`
+    ? `<ol class="wk-item">${b.item.map((i) => `<li><img src="/item/${slugItem(i)}.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span>${h(i)}</span></li>`).join('')}</ol><p class="wk-meta">${b.battle_spell ? `Battle spell <b>${h(b.battle_spell)}</b> · ` : ''}Disusun ${h(b.penyusun ?? 'komunitas')}${b.dibuat ? `, ${tgl(b.dibuat)}` : ''}</p>`
     : '<p class="mu">Belum ada build untuk hero ini.</p>'}</section>`;
   const satu = () => {
     const x = cariHero(sel), d = det.hero[x.nama] ?? {}, s = x.statistik;
