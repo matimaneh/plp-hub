@@ -1,6 +1,7 @@
 // Panel Tiering: khusus Pengurus Utama dan Admin Turnamen. Semua keputusan tetap diperiksa server.
 import { GRUP, GRUP_DARI_ROLE, gaya, KUOTA_AWAL, namaGrup, rating, saranTier, simulasi, STAT, SUMBER, SUMBU, YAKIN } from '../shared/profil.js';
 import { hexTier, kartuLengkap, pentagon } from './kartu.js';
+import { rapikanHero } from '../shared/hero.js';
 
 const STATUS_CALON = ['disetujui', 'tunggu', 'bursa', 'daftarbursa'];
 const NSTATUS = { disetujui: 'Disetujui', tunggu: 'Daftar tunggu', bursa: 'Bursa', daftarbursa: 'Daftar bursa' };
@@ -95,7 +96,7 @@ export function buatTieringUI(c) {
     ttf: (fm, v) => {
       const num = (x) => (x === '' ? undefined : +x), skill = [...fm.querySelectorAll('[name=tf-skill]:checked')].map((x) => x.value);
       if (skill.length > 5) { c.say('Pilih maksimal 5 spesial skill.'); return false; }
-      return c.kirim('profil.simpan', { pid: +fm.dataset.id, grup: v('tf-grup'), grup2: v('tf-grup2'), sumbu: Object.fromEntries(SUMBU.map(([k]) => [k, num(v(`tf-s-${k}`))])), stat: Object.fromEntries(STAT.map(([k]) => [k, num(v(`tf-t-${k}`))]).filter(([, x]) => x !== undefined)), skill, hero: [0, 1, 2].map((j) => v(`tf-h${j}`)).filter(Boolean), gaya: v('tf-gaya'), ovr: v('tf-ovr') === '' ? null : +v('tf-ovr'), sumber: v('tf-sumber'), yakin: v('tf-yakin'), catatan: v('tf-cat') });
+      return c.kirim('profil.simpan', { pid: +fm.dataset.id, grup: v('tf-grup'), grup2: v('tf-grup2'), sumbu: Object.fromEntries(SUMBU.map(([k]) => [k, num(v(`tf-s-${k}`))])), stat: Object.fromEntries(STAT.map(([k]) => [k, num(v(`tf-t-${k}`))]).filter(([, x]) => x !== undefined)), skill, hero: [0, 1, 2].map((j) => rapikanHero(v(`tf-h${j}`))).filter(Boolean), gaya: v('tf-gaya'), ovr: v('tf-ovr') === '' ? null : +v('tf-ovr'), sumber: v('tf-sumber'), yakin: v('tf-yakin'), catatan: v('tf-cat') });
     },
     ttkuota: (_, v) => c.kirim('tier.kuota', { sss: +v('tq-sss'), s: +v('tq-s'), a: +v('tq-a'), b: +v('tq-b') }),
     ttskill: (_, v) => c.kirim('skill.atur', { daftar: v('tsk').split('\n').map((x) => x.trim()).filter(Boolean) }),

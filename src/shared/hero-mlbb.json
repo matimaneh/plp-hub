@@ -1,0 +1,2884 @@
+{
+ "sumber": "https://mlbb.io/id/hero-statistics",
+ "diambil": "2026-12-19T00:04:02.000Z",
+ "rank": "ALL",
+ "rentang": "Past 1 day",
+ "hero": [
+  {
+   "id": 109,
+   "nama": "Aamon",
+   "slug": "aamon",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Magic Damage"
+   ],
+   "gambar": "/hero/aamon.webp",
+   "statistik": {
+    "win_rate": 47.95,
+    "pick_rate": 0.72,
+    "ban_rate": 2.01
+   }
+  },
+  {
+   "id": 9,
+   "nama": "Akai",
+   "slug": "akai",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Guard",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/akai.webp",
+   "statistik": {
+    "win_rate": 49.88,
+    "pick_rate": 0.26,
+    "ban_rate": 0.54
+   }
+  },
+  {
+   "id": 64,
+   "nama": "Aldous",
+   "slug": "aldous",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Support"
+   ],
+   "gambar": "/hero/aldous.webp",
+   "statistik": {
+    "win_rate": 52.58,
+    "pick_rate": 0.59,
+    "ban_rate": 0.84
+   }
+  },
+  {
+   "id": 4,
+   "nama": "Alice",
+   "slug": "alice",
+   "role": [
+    "Tank",
+    "Mage"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Jungle"
+   ],
+   "spesialis": [
+    "Charge",
+    "Regen"
+   ],
+   "gambar": "/hero/alice.webp",
+   "statistik": {
+    "win_rate": 50.81,
+    "pick_rate": 0.82,
+    "ban_rate": 11.62
+   }
+  },
+  {
+   "id": 28,
+   "nama": "Alpha",
+   "slug": "alpha",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Jungle",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Charge",
+    "Damage"
+   ],
+   "gambar": "/hero/alpha.webp",
+   "statistik": {
+    "win_rate": 46.32,
+    "pick_rate": 1.06,
+    "ban_rate": 0.48
+   }
+  },
+  {
+   "id": 7,
+   "nama": "Alucard",
+   "slug": "alucard",
+   "role": [
+    "Fighter",
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Damage"
+   ],
+   "gambar": "/hero/alucard.webp",
+   "statistik": {
+    "win_rate": 49.76,
+    "pick_rate": 0.41,
+    "ban_rate": 0.22
+   }
+  },
+  {
+   "id": 55,
+   "nama": "Angela",
+   "slug": "angela",
+   "role": [
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Guard",
+    "Support"
+   ],
+   "gambar": "/hero/angela.webp",
+   "statistik": {
+    "win_rate": 50.52,
+    "pick_rate": 1.83,
+    "ban_rate": 9.45
+   }
+  },
+  {
+   "id": 45,
+   "nama": "Argus",
+   "slug": "argus",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Charge",
+    "Burst"
+   ],
+   "gambar": "/hero/argus.webp",
+   "statistik": {
+    "win_rate": 56.94,
+    "pick_rate": 0.67,
+    "ban_rate": 1.85
+   }
+  },
+  {
+   "id": 120,
+   "nama": "Arlott",
+   "slug": "arlott",
+   "role": [
+    "Fighter",
+    "Assassin"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Charge",
+    "Burst"
+   ],
+   "gambar": "/hero/arlott.webp",
+   "statistik": {
+    "win_rate": 49.17,
+    "pick_rate": 0.56,
+    "ban_rate": 0.78
+   }
+  },
+  {
+   "id": 93,
+   "nama": "Atlas",
+   "slug": "atlas",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Crowd Control",
+    "Initiator"
+   ],
+   "gambar": "/hero/atlas.webp",
+   "statistik": {
+    "win_rate": 51.38,
+    "pick_rate": 0.63,
+    "ban_rate": 2.99
+   }
+  },
+  {
+   "id": 108,
+   "nama": "Aulus",
+   "slug": "aulus",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Jungle",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Charge"
+   ],
+   "gambar": "/hero/aulus.webp",
+   "statistik": {
+    "win_rate": 53.25,
+    "pick_rate": 0.35,
+    "ban_rate": 1.95
+   }
+  },
+  {
+   "id": 36,
+   "nama": "Aurora",
+   "slug": "aurora",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Crowd Control",
+    "Poke"
+   ],
+   "gambar": "/hero/aurora.webp",
+   "statistik": {
+    "win_rate": 48.14,
+    "pick_rate": 0.67,
+    "ban_rate": 0.3
+   }
+  },
+  {
+   "id": 77,
+   "nama": "Badang",
+   "slug": "badang",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Roam",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Charge",
+    "Burst"
+   ],
+   "gambar": "/hero/badang.webp",
+   "statistik": {
+    "win_rate": 49.88,
+    "pick_rate": 1.22,
+    "ban_rate": 2.44
+   }
+  },
+  {
+   "id": 2,
+   "nama": "Balmond",
+   "slug": "balmond",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Jungle",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Regen"
+   ],
+   "gambar": "/hero/balmond.webp",
+   "statistik": {
+    "win_rate": 43.43,
+    "pick_rate": 0.53,
+    "ban_rate": 0.3
+   }
+  },
+  {
+   "id": 11,
+   "nama": "Bane",
+   "slug": "bane",
+   "role": [
+    "Fighter",
+    "Mage"
+   ],
+   "lane": [
+    "Jungle",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Push",
+    "Burst"
+   ],
+   "gambar": "/hero/bane.webp",
+   "statistik": {
+    "win_rate": 52.77,
+    "pick_rate": 0.35,
+    "ban_rate": 0.27
+   }
+  },
+  {
+   "id": 99,
+   "nama": "Barats",
+   "slug": "barats",
+   "role": [
+    "Tank",
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/barats.webp",
+   "statistik": {
+    "win_rate": 50.45,
+    "pick_rate": 0.32,
+    "ban_rate": 0.64
+   }
+  },
+  {
+   "id": 87,
+   "nama": "Baxia",
+   "slug": "baxia",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Jungle",
+    "Roam"
+   ],
+   "spesialis": [
+    "Support",
+    "Damage"
+   ],
+   "gambar": "/hero/baxia.webp",
+   "statistik": {
+    "win_rate": 46.75,
+    "pick_rate": 0.04,
+    "ban_rate": 0.08
+   }
+  },
+  {
+   "id": 105,
+   "nama": "Beatrix",
+   "slug": "beatrix",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Damage"
+   ],
+   "gambar": "/hero/beatrix.webp",
+   "statistik": {
+    "win_rate": 51.15,
+    "pick_rate": 0.63,
+    "ban_rate": 0.37
+   }
+  },
+  {
+   "id": 70,
+   "nama": "Belerick",
+   "slug": "belerick",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Crowd Control",
+    "Regen"
+   ],
+   "gambar": "/hero/belerick.webp",
+   "statistik": {
+    "win_rate": 52.13,
+    "pick_rate": 1.76,
+    "ban_rate": 39.59
+   }
+  },
+  {
+   "id": 97,
+   "nama": "Benedetta",
+   "slug": "benedetta",
+   "role": [
+    "Assassin",
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Chase",
+    "Burst"
+   ],
+   "gambar": "/hero/benedetta.webp",
+   "statistik": {
+    "win_rate": 52.73,
+    "pick_rate": 0.5,
+    "ban_rate": 0.43
+   }
+  },
+  {
+   "id": 100,
+   "nama": "Brody",
+   "slug": "brody",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Finisher"
+   ],
+   "gambar": "/hero/brody.webp",
+   "statistik": {
+    "win_rate": 51.02,
+    "pick_rate": 0.67,
+    "ban_rate": 0.69
+   }
+  },
+  {
+   "id": 12,
+   "nama": "Bruno",
+   "slug": "bruno",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Burst"
+   ],
+   "gambar": "/hero/bruno.webp",
+   "statistik": {
+    "win_rate": 56.36,
+    "pick_rate": 0.89,
+    "ban_rate": 1.29
+   }
+  },
+  {
+   "id": 92,
+   "nama": "Carmilla",
+   "slug": "carmilla",
+   "role": [
+    "Support",
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Crowd Control",
+    "Damage"
+   ],
+   "gambar": "/hero/carmilla.webp",
+   "statistik": {
+    "win_rate": 53.53,
+    "pick_rate": 1.29,
+    "ban_rate": 12.96
+   }
+  },
+  {
+   "id": 91,
+   "nama": "Cecilion",
+   "slug": "cecilion",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Poke",
+    "Burst"
+   ],
+   "gambar": "/hero/cecilion.webp",
+   "statistik": {
+    "win_rate": 50.08,
+    "pick_rate": 0.56,
+    "ban_rate": 0.11
+   }
+  },
+  {
+   "id": 61,
+   "nama": "Chang'e",
+   "slug": "chang-e",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Poke",
+    "Burst"
+   ],
+   "gambar": "/hero/chang-e.webp",
+   "statistik": {
+    "win_rate": 47.46,
+    "pick_rate": 0.53,
+    "ban_rate": 0.19
+   }
+  },
+  {
+   "id": 124,
+   "nama": "Chip",
+   "slug": "chip",
+   "role": [
+    "Support",
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Support",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/chip.webp",
+   "statistik": {
+    "win_rate": 48.71,
+    "pick_rate": 0.04,
+    "ban_rate": 0.2
+   }
+  },
+  {
+   "id": 26,
+   "nama": "Chou",
+   "slug": "chou",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Roam"
+   ],
+   "spesialis": [
+    "Chase",
+    "Control"
+   ],
+   "gambar": "/hero/chou.webp",
+   "statistik": {
+    "win_rate": 45.14,
+    "pick_rate": 1.1,
+    "ban_rate": 2.92
+   }
+  },
+  {
+   "id": 123,
+   "nama": "Cici",
+   "slug": "cici",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Regen"
+   ],
+   "gambar": "/hero/cici.webp",
+   "statistik": {
+    "win_rate": 48.06,
+    "pick_rate": 0.41,
+    "ban_rate": 0.75
+   }
+  },
+  {
+   "id": 65,
+   "nama": "Claude",
+   "slug": "claude",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Chase"
+   ],
+   "gambar": "/hero/claude.webp",
+   "statistik": {
+    "win_rate": 49.14,
+    "pick_rate": 0.66,
+    "ban_rate": 0.16
+   }
+  },
+  {
+   "id": 13,
+   "nama": "Clint",
+   "slug": "clint",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Burst"
+   ],
+   "gambar": "/hero/clint.webp",
+   "statistik": {
+    "win_rate": 50.58,
+    "pick_rate": 0.62,
+    "ban_rate": 0.41
+   }
+  },
+  {
+   "id": 33,
+   "nama": "Cyclops",
+   "slug": "cyclops",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Control"
+   ],
+   "gambar": "/hero/cyclops.webp",
+   "statistik": {
+    "win_rate": 51.67,
+    "pick_rate": 0.64,
+    "ban_rate": 0.33
+   }
+  },
+  {
+   "id": 48,
+   "nama": "Diggie",
+   "slug": "diggie",
+   "role": [
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Guard",
+    "Poke"
+   ],
+   "gambar": "/hero/diggie.webp",
+   "statistik": {
+    "win_rate": 57.22,
+    "pick_rate": 0.2,
+    "ban_rate": 3.48
+   }
+  },
+  {
+   "id": 134,
+   "nama": "Dori",
+   "slug": "dori",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Poke",
+    "Control"
+   ],
+   "gambar": "/hero/dori.webp",
+   "statistik": {
+    "win_rate": 45.35,
+    "pick_rate": 1.08,
+    "ban_rate": 29.87
+   }
+  },
+  {
+   "id": 85,
+   "nama": "Dyrroth",
+   "slug": "dyrroth",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Jungle"
+   ],
+   "spesialis": [
+    "Charge",
+    "Burst"
+   ],
+   "gambar": "/hero/dyrroth.webp",
+   "statistik": {
+    "win_rate": 46.63,
+    "pick_rate": 1.41,
+    "ban_rate": 1.08
+   }
+  },
+  {
+   "id": 111,
+   "nama": "Edith",
+   "slug": "edith",
+   "role": [
+    "Tank",
+    "Marksman"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Control",
+    "Burst"
+   ],
+   "gambar": "/hero/edith.webp",
+   "statistik": {
+    "win_rate": 53.93,
+    "pick_rate": 0.27,
+    "ban_rate": 0.18
+   }
+  },
+  {
+   "id": 81,
+   "nama": "Esmeralda",
+   "slug": "esmeralda",
+   "role": [
+    "Tank",
+    "Mage"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Regen",
+    "Mixed Damage"
+   ],
+   "gambar": "/hero/esmeralda.webp",
+   "statistik": {
+    "win_rate": 48.41,
+    "pick_rate": 0.81,
+    "ban_rate": 1.86
+   }
+  },
+  {
+   "id": 34,
+   "nama": "Estes",
+   "slug": "estes",
+   "role": [
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Regen",
+    "Guard"
+   ],
+   "gambar": "/hero/estes.webp",
+   "statistik": {
+    "win_rate": 51.43,
+    "pick_rate": 0.63,
+    "ban_rate": 37.13
+   }
+  },
+  {
+   "id": 15,
+   "nama": "Eudora",
+   "slug": "eudora",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Control",
+    "Burst"
+   ],
+   "gambar": "/hero/eudora.webp",
+   "statistik": {
+    "win_rate": 49.91,
+    "pick_rate": 1.79,
+    "ban_rate": 22.78
+   }
+  },
+  {
+   "id": 17,
+   "nama": "Fanny",
+   "slug": "fanny",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Finisher"
+   ],
+   "gambar": "/hero/fanny.webp",
+   "statistik": {
+    "win_rate": 44.46,
+    "pick_rate": 0.6,
+    "ban_rate": 1.78
+   }
+  },
+  {
+   "id": 76,
+   "nama": "Faramis",
+   "slug": "faramis",
+   "role": [
+    "Support",
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane",
+    "Roam"
+   ],
+   "spesialis": [
+    "Guard",
+    "Charge"
+   ],
+   "gambar": "/hero/faramis.webp",
+   "statistik": {
+    "win_rate": 50.39,
+    "pick_rate": 0.07,
+    "ban_rate": 0.21
+   }
+  },
+  {
+   "id": 112,
+   "nama": "Floryn",
+   "slug": "floryn",
+   "role": [
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Poke",
+    "Guard"
+   ],
+   "gambar": "/hero/floryn.webp",
+   "statistik": {
+    "win_rate": 56.99,
+    "pick_rate": 1.04,
+    "ban_rate": 10.95
+   }
+  },
+  {
+   "id": 10,
+   "nama": "Franco",
+   "slug": "franco",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Initiator",
+    "Control"
+   ],
+   "gambar": "/hero/franco.webp",
+   "statistik": {
+    "win_rate": 43.05,
+    "pick_rate": 1.15,
+    "ban_rate": 2.91
+   }
+  },
+  {
+   "id": 117,
+   "nama": "Fredrinn",
+   "slug": "fredrinn",
+   "role": [
+    "Tank",
+    "Fighter"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Damage",
+    "Chase"
+   ],
+   "gambar": "/hero/fredrinn.webp",
+   "statistik": {
+    "win_rate": 52.3,
+    "pick_rate": 0.49,
+    "ban_rate": 1.3
+   }
+  },
+  {
+   "id": 22,
+   "nama": "Freya",
+   "slug": "freya",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Damage"
+   ],
+   "gambar": "/hero/freya.webp",
+   "statistik": {
+    "win_rate": 49.74,
+    "pick_rate": 1.03,
+    "ban_rate": 10.1
+   }
+  },
+  {
+   "id": 41,
+   "nama": "Gatotkaca",
+   "slug": "gatotkaca",
+   "role": [
+    "Tank",
+    "Fighter"
+   ],
+   "lane": [
+    "Roam",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Crowd Control",
+    "Burst"
+   ],
+   "gambar": "/hero/gatotkaca.webp",
+   "statistik": {
+    "win_rate": 43.62,
+    "pick_rate": 0.44,
+    "ban_rate": 0.22
+   }
+  },
+  {
+   "id": 104,
+   "nama": "Gloo",
+   "slug": "gloo",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Roam",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Regen",
+    "Control"
+   ],
+   "gambar": "/hero/gloo.webp",
+   "statistik": {
+    "win_rate": 51.98,
+    "pick_rate": 0.6,
+    "ban_rate": 19.1
+   }
+  },
+  {
+   "id": 23,
+   "nama": "Gord",
+   "slug": "gord",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Poke",
+    "Burst"
+   ],
+   "gambar": "/hero/gord.webp",
+   "statistik": {
+    "win_rate": 51.57,
+    "pick_rate": 0.49,
+    "ban_rate": 0.35
+   }
+  },
+  {
+   "id": 79,
+   "nama": "Granger",
+   "slug": "granger",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Finisher"
+   ],
+   "gambar": "/hero/granger.webp",
+   "statistik": {
+    "win_rate": 44.63,
+    "pick_rate": 1.38,
+    "ban_rate": 1.49
+   }
+  },
+  {
+   "id": 44,
+   "nama": "Grock",
+   "slug": "grock",
+   "role": [
+    "Tank",
+    "Fighter"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Crowd Control",
+    "Initiator"
+   ],
+   "gambar": "/hero/grock.webp",
+   "statistik": {
+    "win_rate": 46.69,
+    "pick_rate": 0.3,
+    "ban_rate": 0.43
+   }
+  },
+  {
+   "id": 80,
+   "nama": "Guinevere",
+   "slug": "guinevere",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Magic Damage"
+   ],
+   "gambar": "/hero/guinevere.webp",
+   "statistik": {
+    "win_rate": 53.8,
+    "pick_rate": 1.24,
+    "ban_rate": 2.82
+   }
+  },
+  {
+   "id": 56,
+   "nama": "Gusion",
+   "slug": "gusion",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle",
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Magic Damage"
+   ],
+   "gambar": "/hero/gusion.webp",
+   "statistik": {
+    "win_rate": 48.59,
+    "pick_rate": 1.2,
+    "ban_rate": 2.27
+   }
+  },
+  {
+   "id": 60,
+   "nama": "Hanabi",
+   "slug": "hanabi",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Damage"
+   ],
+   "gambar": "/hero/hanabi.webp",
+   "statistik": {
+    "win_rate": 51.08,
+    "pick_rate": 2.32,
+    "ban_rate": 2.6
+   }
+  },
+  {
+   "id": 69,
+   "nama": "Hanzo",
+   "slug": "hanzo",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Poke",
+    "Burst"
+   ],
+   "gambar": "/hero/hanzo.webp",
+   "statistik": {
+    "win_rate": 49.08,
+    "pick_rate": 0.31,
+    "ban_rate": 2.32
+   }
+  },
+  {
+   "id": 73,
+   "nama": "Harith",
+   "slug": "harith",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Chase",
+    "Damage"
+   ],
+   "gambar": "/hero/harith.webp",
+   "statistik": {
+    "win_rate": 50.5,
+    "pick_rate": 0.15,
+    "ban_rate": 0.05
+   }
+  },
+  {
+   "id": 42,
+   "nama": "Harley",
+   "slug": "harley",
+   "role": [
+    "Assassin",
+    "Mage"
+   ],
+   "lane": [
+    "Jungle",
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Poke"
+   ],
+   "gambar": "/hero/harley.webp",
+   "statistik": {
+    "win_rate": 46.57,
+    "pick_rate": 0.74,
+    "ban_rate": 1.69
+   }
+  },
+  {
+   "id": 21,
+   "nama": "Hayabusa",
+   "slug": "hayabusa",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Burst"
+   ],
+   "gambar": "/hero/hayabusa.webp",
+   "statistik": {
+    "win_rate": 48.35,
+    "pick_rate": 0.68,
+    "ban_rate": 1.03
+   }
+  },
+  {
+   "id": 51,
+   "nama": "Helcurt",
+   "slug": "helcurt",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle",
+    "Roam"
+   ],
+   "spesialis": [
+    "Push",
+    "Burst"
+   ],
+   "gambar": "/hero/helcurt.webp",
+   "statistik": {
+    "win_rate": 46.31,
+    "pick_rate": 0.65,
+    "ban_rate": 3.07
+   }
+  },
+  {
+   "id": 35,
+   "nama": "Hilda",
+   "slug": "hilda",
+   "role": [
+    "Fighter",
+    "Tank"
+   ],
+   "lane": [
+    "Roam",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Regen"
+   ],
+   "gambar": "/hero/hilda.webp",
+   "statistik": {
+    "win_rate": 49.19,
+    "pick_rate": 0.57,
+    "ban_rate": 10.22
+   }
+  },
+  {
+   "id": 133,
+   "nama": "Hirara",
+   "slug": "hirara",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Finisher"
+   ],
+   "gambar": "/hero/hirara.webp",
+   "statistik": {
+    "win_rate": 53.24,
+    "pick_rate": 0.84,
+    "ban_rate": 55.25
+   }
+  },
+  {
+   "id": 49,
+   "nama": "Hylos",
+   "slug": "hylos",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Guard",
+    "Initiator"
+   ],
+   "gambar": "/hero/hylos.webp",
+   "statistik": {
+    "win_rate": 49.36,
+    "pick_rate": 0.21,
+    "ban_rate": 0.14
+   }
+  },
+  {
+   "id": 43,
+   "nama": "Irithel",
+   "slug": "irithel",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Burst"
+   ],
+   "gambar": "/hero/irithel.webp",
+   "statistik": {
+    "win_rate": 52.67,
+    "pick_rate": 0.4,
+    "ban_rate": 0.2
+   }
+  },
+  {
+   "id": 121,
+   "nama": "Ixia",
+   "slug": "ixia",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Damage"
+   ],
+   "gambar": "/hero/ixia.webp",
+   "statistik": {
+    "win_rate": 49.16,
+    "pick_rate": 0.83,
+    "ban_rate": 0.61
+   }
+  },
+  {
+   "id": 54,
+   "nama": "Jawhead",
+   "slug": "jawhead",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Roam"
+   ],
+   "spesialis": [
+    "Charge",
+    "Burst"
+   ],
+   "gambar": "/hero/jawhead.webp",
+   "statistik": {
+    "win_rate": 49.32,
+    "pick_rate": 0.44,
+    "ban_rate": 0.44
+   }
+  },
+  {
+   "id": 32,
+   "nama": "Johnson",
+   "slug": "johnson",
+   "role": [
+    "Tank",
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Support",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/johnson.webp",
+   "statistik": {
+    "win_rate": 48.53,
+    "pick_rate": 0.74,
+    "ban_rate": 1.4
+   }
+  },
+  {
+   "id": 118,
+   "nama": "Joy",
+   "slug": "joy",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Damage"
+   ],
+   "gambar": "/hero/joy.webp",
+   "statistik": {
+    "win_rate": 51.31,
+    "pick_rate": 0.31,
+    "ban_rate": 0.98
+   }
+  },
+  {
+   "id": 116,
+   "nama": "Julian",
+   "slug": "julian",
+   "role": [
+    "Assassin",
+    "Fighter"
+   ],
+   "lane": [
+    "Jungle",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Chase",
+    "Magic Damage"
+   ],
+   "gambar": "/hero/julian.webp",
+   "statistik": {
+    "win_rate": 48.77,
+    "pick_rate": 0.59,
+    "ban_rate": 0.5
+   }
+  },
+  {
+   "id": 75,
+   "nama": "Kadita",
+   "slug": "kadita",
+   "role": [
+    "Mage",
+    "Assassin"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Charge"
+   ],
+   "gambar": "/hero/kadita.webp",
+   "statistik": {
+    "win_rate": 51.68,
+    "pick_rate": 0.73,
+    "ban_rate": 1.3
+   }
+  },
+  {
+   "id": 25,
+   "nama": "Kagura",
+   "slug": "kagura",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Poke",
+    "Finisher"
+   ],
+   "gambar": "/hero/kagura.webp",
+   "statistik": {
+    "win_rate": 52.13,
+    "pick_rate": 0.68,
+    "ban_rate": 0.73
+   }
+  },
+  {
+   "id": 62,
+   "nama": "Kaja",
+   "slug": "kaja",
+   "role": [
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Initiator",
+    "Charge"
+   ],
+   "gambar": "/hero/kaja.webp",
+   "statistik": {
+    "win_rate": 50.71,
+    "pick_rate": 0.58,
+    "ban_rate": 8.09
+   }
+  },
+  {
+   "id": 128,
+   "nama": "Kalea",
+   "slug": "kalea",
+   "role": [
+    "Support",
+    "Fighter"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Control",
+    "Regen"
+   ],
+   "gambar": "/hero/kalea.webp",
+   "statistik": {
+    "win_rate": 51.38,
+    "pick_rate": 0.57,
+    "ban_rate": 5.37
+   }
+  },
+  {
+   "id": 8,
+   "nama": "Karina",
+   "slug": "karina",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Magic Damage"
+   ],
+   "gambar": "/hero/karina.webp",
+   "statistik": {
+    "win_rate": 48.42,
+    "pick_rate": 1.04,
+    "ban_rate": 7.98
+   }
+  },
+  {
+   "id": 40,
+   "nama": "Karrie",
+   "slug": "karrie",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Damage"
+   ],
+   "gambar": "/hero/karrie.webp",
+   "statistik": {
+    "win_rate": 48.89,
+    "pick_rate": 0.55,
+    "ban_rate": 0.71
+   }
+  },
+  {
+   "id": 98,
+   "nama": "Khaleed",
+   "slug": "khaleed",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Roam",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Regen"
+   ],
+   "gambar": "/hero/khaleed.webp",
+   "statistik": {
+    "win_rate": 51.41,
+    "pick_rate": 0.11,
+    "ban_rate": 0.1
+   }
+  },
+  {
+   "id": 78,
+   "nama": "Khufra",
+   "slug": "khufra",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Initiator",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/khufra.webp",
+   "statistik": {
+    "win_rate": 56.81,
+    "pick_rate": 0.44,
+    "ban_rate": 2.43
+   }
+  },
+  {
+   "id": 71,
+   "nama": "Kimmy",
+   "slug": "kimmy",
+   "role": [
+    "Marksman",
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane",
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Magic Damage"
+   ],
+   "gambar": "/hero/kimmy.webp",
+   "statistik": {
+    "win_rate": 48.23,
+    "pick_rate": 0.67,
+    "ban_rate": 0.35
+   }
+  },
+  {
+   "id": 47,
+   "nama": "Lancelot",
+   "slug": "lancelot",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Burst"
+   ],
+   "gambar": "/hero/lancelot.webp",
+   "statistik": {
+    "win_rate": 48.1,
+    "pick_rate": 1.02,
+    "ban_rate": 1.76
+   }
+  },
+  {
+   "id": 37,
+   "nama": "Lapu-Lapu",
+   "slug": "lapu-lapu",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Chase",
+    "Burst"
+   ],
+   "gambar": "/hero/lapu-lapu.webp",
+   "statistik": {
+    "win_rate": 51.51,
+    "pick_rate": 0.53,
+    "ban_rate": 0.42
+   }
+  },
+  {
+   "id": 18,
+   "nama": "Layla",
+   "slug": "layla",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Damage"
+   ],
+   "gambar": "/hero/layla.webp",
+   "statistik": {
+    "win_rate": 47.51,
+    "pick_rate": 1.25,
+    "ban_rate": 0.95
+   }
+  },
+  {
+   "id": 67,
+   "nama": "Leomord",
+   "slug": "leomord",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Burst"
+   ],
+   "gambar": "/hero/leomord.webp",
+   "statistik": {
+    "win_rate": 50.61,
+    "pick_rate": 0.2,
+    "ban_rate": 0.4
+   }
+  },
+  {
+   "id": 53,
+   "nama": "Lesley",
+   "slug": "lesley",
+   "role": [
+    "Marksman",
+    "Assassin"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Burst"
+   ],
+   "gambar": "/hero/lesley.webp",
+   "statistik": {
+    "win_rate": 48.14,
+    "pick_rate": 2.1,
+    "ban_rate": 7.27
+   }
+  },
+  {
+   "id": 84,
+   "nama": "Ling",
+   "slug": "ling",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Burst"
+   ],
+   "gambar": "/hero/ling.webp",
+   "statistik": {
+    "win_rate": 53.96,
+    "pick_rate": 0.62,
+    "ban_rate": 0.51
+   }
+  },
+  {
+   "id": 20,
+   "nama": "Lolita",
+   "slug": "lolita",
+   "role": [
+    "Support",
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Guard",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/lolita.webp",
+   "statistik": {
+    "win_rate": 55.11,
+    "pick_rate": 0.07,
+    "ban_rate": 0.13
+   }
+  },
+  {
+   "id": 127,
+   "nama": "Lukas",
+   "slug": "lukas",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Jungle"
+   ],
+   "spesialis": [
+    "Regen",
+    "Damage"
+   ],
+   "gambar": "/hero/lukas.webp",
+   "statistik": {
+    "win_rate": 52.96,
+    "pick_rate": 0.89,
+    "ban_rate": 13.62
+   }
+  },
+  {
+   "id": 68,
+   "nama": "Lunox",
+   "slug": "lunox",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Damage"
+   ],
+   "gambar": "/hero/lunox.webp",
+   "statistik": {
+    "win_rate": 53.33,
+    "pick_rate": 0.62,
+    "ban_rate": 1.23
+   }
+  },
+  {
+   "id": 96,
+   "nama": "Luo Yi",
+   "slug": "luo-yi",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Support",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/luo-yi.webp",
+   "statistik": {
+    "win_rate": 46.98,
+    "pick_rate": 0.12,
+    "ban_rate": 0.05
+   }
+  },
+  {
+   "id": 86,
+   "nama": "Lylia",
+   "slug": "lylia",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Push",
+    "Damage"
+   ],
+   "gambar": "/hero/lylia.webp",
+   "statistik": {
+    "win_rate": 49.15,
+    "pick_rate": 0.52,
+    "ban_rate": 0.29
+   }
+  },
+  {
+   "id": 132,
+   "nama": "Marcel",
+   "slug": "marcel",
+   "role": [
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Crowd Control",
+    "Support"
+   ],
+   "gambar": "/hero/marcel.webp",
+   "statistik": {
+    "win_rate": 59.41,
+    "pick_rate": 0.32,
+    "ban_rate": 32.23
+   }
+  },
+  {
+   "id": 58,
+   "nama": "Martis",
+   "slug": "martis",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Jungle",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Charge"
+   ],
+   "gambar": "/hero/martis.webp",
+   "statistik": {
+    "win_rate": 46.43,
+    "pick_rate": 0.51,
+    "ban_rate": 0.32
+   }
+  },
+  {
+   "id": 88,
+   "nama": "Masha",
+   "slug": "masha",
+   "role": [
+    "Fighter",
+    "Tank"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Push",
+    "Damage"
+   ],
+   "gambar": "/hero/masha.webp",
+   "statistik": {
+    "win_rate": 54.99,
+    "pick_rate": 0.25,
+    "ban_rate": 8.92
+   }
+  },
+  {
+   "id": 102,
+   "nama": "Mathilda",
+   "slug": "mathilda",
+   "role": [
+    "Support",
+    "Assassin"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Initiator",
+    "Guard"
+   ],
+   "gambar": "/hero/mathilda.webp",
+   "statistik": {
+    "win_rate": 47.83,
+    "pick_rate": 0.23,
+    "ban_rate": 0.81
+   }
+  },
+  {
+   "id": 114,
+   "nama": "Melissa",
+   "slug": "melissa",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Damage"
+   ],
+   "gambar": "/hero/melissa.webp",
+   "statistik": {
+    "win_rate": 53.93,
+    "pick_rate": 0.6,
+    "ban_rate": 0.95
+   }
+  },
+  {
+   "id": 19,
+   "nama": "Minotaur",
+   "slug": "minotaur",
+   "role": [
+    "Tank",
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Crowd Control"
+   ],
+   "gambar": "/hero/minotaur.webp",
+   "statistik": {
+    "win_rate": 55.58,
+    "pick_rate": 0.83,
+    "ban_rate": 5.27
+   }
+  },
+  {
+   "id": 74,
+   "nama": "Minsitthar",
+   "slug": "minsitthar",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Initiator",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/minsitthar.webp",
+   "statistik": {
+    "win_rate": 53.44,
+    "pick_rate": 0.59,
+    "ban_rate": 2.42
+   }
+  },
+  {
+   "id": 1,
+   "nama": "Miya",
+   "slug": "miya",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Damage"
+   ],
+   "gambar": "/hero/miya.webp",
+   "statistik": {
+    "win_rate": 48.15,
+    "pick_rate": 2.06,
+    "ban_rate": 2.26
+   }
+  },
+  {
+   "id": 31,
+   "nama": "Moskov",
+   "slug": "moskov",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Chase"
+   ],
+   "gambar": "/hero/moskov.webp",
+   "statistik": {
+    "win_rate": 50.69,
+    "pick_rate": 0.77,
+    "ban_rate": 0.19
+   }
+  },
+  {
+   "id": 5,
+   "nama": "Nana",
+   "slug": "nana",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Poke",
+    "Burst"
+   ],
+   "gambar": "/hero/nana.webp",
+   "statistik": {
+    "win_rate": 46.3,
+    "pick_rate": 1.43,
+    "ban_rate": 2.2
+   }
+  },
+  {
+   "id": 24,
+   "nama": "Natalia",
+   "slug": "natalia",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle",
+    "Roam"
+   ],
+   "spesialis": [
+    "Chase",
+    "Finisher"
+   ],
+   "gambar": "/hero/natalia.webp",
+   "statistik": {
+    "win_rate": 49.6,
+    "pick_rate": 0.31,
+    "ban_rate": 1.51
+   }
+  },
+  {
+   "id": 107,
+   "nama": "Natan",
+   "slug": "natan",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Magic Damage"
+   ],
+   "gambar": "/hero/natan.webp",
+   "statistik": {
+    "win_rate": 54.62,
+    "pick_rate": 0.7,
+    "ban_rate": 0.59
+   }
+  },
+  {
+   "id": 122,
+   "nama": "Nolan",
+   "slug": "nolan",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Burst"
+   ],
+   "gambar": "/hero/nolan.webp",
+   "statistik": {
+    "win_rate": 47.38,
+    "pick_rate": 1.56,
+    "ban_rate": 24.06
+   }
+  },
+  {
+   "id": 119,
+   "nama": "Novaria",
+   "slug": "novaria",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Poke"
+   ],
+   "gambar": "/hero/novaria.webp",
+   "statistik": {
+    "win_rate": 49.57,
+    "pick_rate": 1.11,
+    "ban_rate": 1.91
+   }
+  },
+  {
+   "id": 130,
+   "nama": "Obsidia",
+   "slug": "obsidia",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Damage"
+   ],
+   "gambar": "/hero/obsidia.webp",
+   "statistik": {
+    "win_rate": 51.4,
+    "pick_rate": 2.12,
+    "ban_rate": 37.71
+   }
+  },
+  {
+   "id": 46,
+   "nama": "Odette",
+   "slug": "odette",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Poke"
+   ],
+   "gambar": "/hero/odette.webp",
+   "statistik": {
+    "win_rate": 48.43,
+    "pick_rate": 0.51,
+    "ban_rate": 0.18
+   }
+  },
+  {
+   "id": 103,
+   "nama": "Paquito",
+   "slug": "paquito",
+   "role": [
+    "Fighter",
+    "Assassin"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Damage"
+   ],
+   "gambar": "/hero/paquito.webp",
+   "statistik": {
+    "win_rate": 50.48,
+    "pick_rate": 0.93,
+    "ban_rate": 4.19
+   }
+  },
+  {
+   "id": 52,
+   "nama": "Pharsa",
+   "slug": "pharsa",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Poke"
+   ],
+   "gambar": "/hero/pharsa.webp",
+   "statistik": {
+    "win_rate": 46.72,
+    "pick_rate": 0.25,
+    "ban_rate": 0.11
+   }
+  },
+  {
+   "id": 106,
+   "nama": "Phoveus",
+   "slug": "phoveus",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Regen",
+    "Damage"
+   ],
+   "gambar": "/hero/phoveus.webp",
+   "statistik": {
+    "win_rate": 51.12,
+    "pick_rate": 0.33,
+    "ban_rate": 1.14
+   }
+  },
+  {
+   "id": 94,
+   "nama": "Popol and Kupa",
+   "slug": "popol-and-kupa",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Jungle",
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Control",
+    "Burst"
+   ],
+   "gambar": "/hero/popol-and-kupa.webp",
+   "statistik": {
+    "win_rate": 52.77,
+    "pick_rate": 0.39,
+    "ban_rate": 0.45
+   }
+  },
+  {
+   "id": 14,
+   "nama": "Rafaela",
+   "slug": "rafaela",
+   "role": [
+    "Support"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Regen",
+    "Guard"
+   ],
+   "gambar": "/hero/rafaela.webp",
+   "statistik": {
+    "win_rate": 55.09,
+    "pick_rate": 0.61,
+    "ban_rate": 3.8
+   }
+  },
+  {
+   "id": 39,
+   "nama": "Roger",
+   "slug": "roger",
+   "role": [
+    "Fighter",
+    "Marksman"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Burst"
+   ],
+   "gambar": "/hero/roger.webp",
+   "statistik": {
+    "win_rate": 50.16,
+    "pick_rate": 0.19,
+    "ban_rate": 0.06
+   }
+  },
+  {
+   "id": 29,
+   "nama": "Ruby",
+   "slug": "ruby",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Crowd Control",
+    "Regen"
+   ],
+   "gambar": "/hero/ruby.webp",
+   "statistik": {
+    "win_rate": 51.31,
+    "pick_rate": 0.44,
+    "ban_rate": 0.54
+   }
+  },
+  {
+   "id": 3,
+   "nama": "Saber",
+   "slug": "saber",
+   "role": [
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle",
+    "Roam"
+   ],
+   "spesialis": [
+    "Charge",
+    "Finisher"
+   ],
+   "gambar": "/hero/saber.webp",
+   "statistik": {
+    "win_rate": 49.25,
+    "pick_rate": 1.19,
+    "ban_rate": 24.01
+   }
+  },
+  {
+   "id": 63,
+   "nama": "Selena",
+   "slug": "selena",
+   "role": [
+    "Assassin",
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Initiator",
+    "Finisher"
+   ],
+   "gambar": "/hero/selena.webp",
+   "statistik": {
+    "win_rate": 50.37,
+    "pick_rate": 1.03,
+    "ban_rate": 1.55
+   }
+  },
+  {
+   "id": 90,
+   "nama": "Silvanna",
+   "slug": "silvanna",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Initiator",
+    "Magic Damage"
+   ],
+   "gambar": "/hero/silvanna.webp",
+   "statistik": {
+    "win_rate": 51.62,
+    "pick_rate": 0.85,
+    "ban_rate": 1.31
+   }
+  },
+  {
+   "id": 131,
+   "nama": "Sora",
+   "slug": "sora",
+   "role": [
+    "Fighter",
+    "Assassin"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Charge",
+    "Burst"
+   ],
+   "gambar": "/hero/sora.webp",
+   "statistik": {
+    "win_rate": 50.46,
+    "pick_rate": 0.78,
+    "ban_rate": 3.99
+   }
+  },
+  {
+   "id": 27,
+   "nama": "Sun",
+   "slug": "sun",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Jungle"
+   ],
+   "spesialis": [
+    "Push",
+    "Damage"
+   ],
+   "gambar": "/hero/sun.webp",
+   "statistik": {
+    "win_rate": 51.82,
+    "pick_rate": 1.7,
+    "ban_rate": 37.2
+   }
+  },
+  {
+   "id": 126,
+   "nama": "Suyou",
+   "slug": "suyou",
+   "role": [
+    "Assassin",
+    "Fighter"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Burst"
+   ],
+   "gambar": "/hero/suyou.webp",
+   "statistik": {
+    "win_rate": 51.74,
+    "pick_rate": 1.52,
+    "ban_rate": 2.66
+   }
+  },
+  {
+   "id": 82,
+   "nama": "Terizla",
+   "slug": "terizla",
+   "role": [
+    "Fighter",
+    "Tank"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/terizla.webp",
+   "statistik": {
+    "win_rate": 51.49,
+    "pick_rate": 0.35,
+    "ban_rate": 0.19
+   }
+  },
+  {
+   "id": 72,
+   "nama": "Thamuz",
+   "slug": "thamuz",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane",
+    "Jungle"
+   ],
+   "spesialis": [
+    "Chase",
+    "Damage"
+   ],
+   "gambar": "/hero/thamuz.webp",
+   "statistik": {
+    "win_rate": 48.12,
+    "pick_rate": 1,
+    "ban_rate": 1.92
+   }
+  },
+  {
+   "id": 6,
+   "nama": "Tigreal",
+   "slug": "tigreal",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Roam"
+   ],
+   "spesialis": [
+    "Crowd Control"
+   ],
+   "gambar": "/hero/tigreal.webp",
+   "statistik": {
+    "win_rate": 44.34,
+    "pick_rate": 1.95,
+    "ban_rate": 4.81
+   }
+  },
+  {
+   "id": 59,
+   "nama": "Uranus",
+   "slug": "uranus",
+   "role": [
+    "Tank"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Regen"
+   ],
+   "gambar": "/hero/uranus.webp",
+   "statistik": {
+    "win_rate": 51.79,
+    "pick_rate": 0.32,
+    "ban_rate": 0.39
+   }
+  },
+  {
+   "id": 66,
+   "nama": "Vale",
+   "slug": "vale",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/vale.webp",
+   "statistik": {
+    "win_rate": 49.36,
+    "pick_rate": 0.43,
+    "ban_rate": 0.13
+   }
+  },
+  {
+   "id": 110,
+   "nama": "Valentina",
+   "slug": "valentina",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Finisher"
+   ],
+   "gambar": "/hero/valentina.webp",
+   "statistik": {
+    "win_rate": 45.15,
+    "pick_rate": 0.2,
+    "ban_rate": 0.09
+   }
+  },
+  {
+   "id": 57,
+   "nama": "Valir",
+   "slug": "valir",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Guard"
+   ],
+   "gambar": "/hero/valir.webp",
+   "statistik": {
+    "win_rate": 53.37,
+    "pick_rate": 1.17,
+    "ban_rate": 3.88
+   }
+  },
+  {
+   "id": 38,
+   "nama": "Vexana",
+   "slug": "vexana",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Poke",
+    "Control"
+   ],
+   "gambar": "/hero/vexana.webp",
+   "statistik": {
+    "win_rate": 48.66,
+    "pick_rate": 1.2,
+    "ban_rate": 0.62
+   }
+  },
+  {
+   "id": 89,
+   "nama": "Wanwan",
+   "slug": "wanwan",
+   "role": [
+    "Marksman"
+   ],
+   "lane": [
+    "Gold Lane"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Burst"
+   ],
+   "gambar": "/hero/wanwan.webp",
+   "statistik": {
+    "win_rate": 50.56,
+    "pick_rate": 0.39,
+    "ban_rate": 0.76
+   }
+  },
+  {
+   "id": 83,
+   "nama": "X.Borg",
+   "slug": "x-borg",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Regen",
+    "Burst"
+   ],
+   "gambar": "/hero/x-borg.webp",
+   "statistik": {
+    "win_rate": 50.64,
+    "pick_rate": 0.52,
+    "ban_rate": 1.29
+   }
+  },
+  {
+   "id": 115,
+   "nama": "Xavier",
+   "slug": "xavier",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Burst"
+   ],
+   "gambar": "/hero/xavier.webp",
+   "statistik": {
+    "win_rate": 53.65,
+    "pick_rate": 1.77,
+    "ban_rate": 1.6
+   }
+  },
+  {
+   "id": 30,
+   "nama": "Yi Sun-shin",
+   "slug": "yi-sun-shin",
+   "role": [
+    "Assassin",
+    "Marksman"
+   ],
+   "lane": [
+    "Jungle"
+   ],
+   "spesialis": [
+    "Finisher",
+    "Chase"
+   ],
+   "gambar": "/hero/yi-sun-shin.webp",
+   "statistik": {
+    "win_rate": 51.3,
+    "pick_rate": 1.03,
+    "ban_rate": 1.47
+   }
+  },
+  {
+   "id": 113,
+   "nama": "Yin",
+   "slug": "yin",
+   "role": [
+    "Fighter",
+    "Assassin"
+   ],
+   "lane": [
+    "Jungle",
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Burst",
+    "Control"
+   ],
+   "gambar": "/hero/yin.webp",
+   "statistik": {
+    "win_rate": 47.95,
+    "pick_rate": 0.64,
+    "ban_rate": 1.45
+   }
+  },
+  {
+   "id": 95,
+   "nama": "Yu Zhong",
+   "slug": "yu-zhong",
+   "role": [
+    "Fighter"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Regen",
+    "Damage"
+   ],
+   "gambar": "/hero/yu-zhong.webp",
+   "statistik": {
+    "win_rate": 50.46,
+    "pick_rate": 0.84,
+    "ban_rate": 1.22
+   }
+  },
+  {
+   "id": 101,
+   "nama": "Yve",
+   "slug": "yve",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Poke",
+    "Burst"
+   ],
+   "gambar": "/hero/yve.webp",
+   "statistik": {
+    "win_rate": 52.96,
+    "pick_rate": 0.04,
+    "ban_rate": 0.03
+   }
+  },
+  {
+   "id": 129,
+   "nama": "Zetian",
+   "slug": "zetian",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/zetian.webp",
+   "statistik": {
+    "win_rate": 51.59,
+    "pick_rate": 1.39,
+    "ban_rate": 2.34
+   }
+  },
+  {
+   "id": 50,
+   "nama": "Zhask",
+   "slug": "zhask",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Chase",
+    "Damage"
+   ],
+   "gambar": "/hero/zhask.webp",
+   "statistik": {
+    "win_rate": 51.84,
+    "pick_rate": 0.29,
+    "ban_rate": 0.27
+   }
+  },
+  {
+   "id": 125,
+   "nama": "Zhuxin",
+   "slug": "zhuxin",
+   "role": [
+    "Mage"
+   ],
+   "lane": [
+    "Mid Lane"
+   ],
+   "spesialis": [
+    "Damage",
+    "Crowd Control"
+   ],
+   "gambar": "/hero/zhuxin.webp",
+   "statistik": {
+    "win_rate": 51.74,
+    "pick_rate": 0.16,
+    "ban_rate": 0.22
+   }
+  },
+  {
+   "id": 16,
+   "nama": "Zilong",
+   "slug": "zilong",
+   "role": [
+    "Fighter",
+    "Assassin"
+   ],
+   "lane": [
+    "Exp Lane"
+   ],
+   "spesialis": [
+    "Chase",
+    "Damage"
+   ],
+   "gambar": "/hero/zilong.webp",
+   "statistik": {
+    "win_rate": 45.74,
+    "pick_rate": 1.56,
+    "ban_rate": 1.2
+   }
+  }
+ ]
+}

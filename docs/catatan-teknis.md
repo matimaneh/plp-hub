@@ -92,3 +92,10 @@
 ## Hapus ruang latihan (19 Des 2026)
 - `latihan.hapus` (Pengurus Utama atau izin kendali) mengosongkan Durable Object `latihan:<r>` dan menandainya `dihapus`. Link lama ditolak dengan kode tutup 4004 dan layar "Ruang latihan sudah dihapus".
 - Hapus notifikasi: tiap orang bisa menyembunyikan satu atau semua dari daftarnya (NH). Admin dengan izin notif bisa menghapus pengumuman untuk semua; notifikasi otomatis hanya oleh Pengurus Utama. Push yang sudah sampai tidak bisa ditarik.
+
+## Data hero MLBB (19 Des 2026)
+- `src/shared/hero-mlbb.json`: 134 hero (nama, role, lane, spesialis, win/pick/ban rate) diambil dari mlbb.io/id/hero-statistics, rank semua, 1 hari terakhir. Waktu pengambilan ada di `diambil`. Statistiknya cepat basi; perbarui sebelum dipakai.
+- `public/hero/<slug>.webp`: potret hero 128 px dari CDN resmi Moonton, diubah ke WebP (total sekitar 1 MB). Gambar milik Moonton.
+- `src/shared/hero.js`: `NAMA_HERO`, `cariHero`, `rapikanHero`. Nama dicocokkan tanpa huruf besar, spasi, dan tanda baca ("xborg" jadi "X.Borg").
+- Dipakai di form Hero andalan (Panel Tiering, pilihan 134 hero, nama dirapikan saat disimpan) dan di kartu lengkap serta kartu Beranda (potret bulat bergaris emas). Nama yang tidak dikenal tetap boleh, tampil tanpa gambar. Server tidak memeriksa nama hero.
+- Form pendaftaran pemain, pendaftaran bursa, dan Ubah profil memakai `src/ui/pilih-hero.js`: tiga kotak (rh0-2, dh0-2, qh0-2) dengan daftar 134 hero dan potret yang berganti saat diketik. Nama dirapikan saat dikirim. `HERO` di `contoh.js` tetap untuk data demo.
