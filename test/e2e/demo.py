@@ -29,7 +29,7 @@ with sync_playwright() as p:
     a.wait_for_timeout(3400); assert 'sudah punya 1 pemain SSS' in y.inner_text('#bwarn'); a.click('[data-a=undo]'); y.wait_for_function("document.querySelector('#mygold').textContent==='1000'"); a.click('[data-a=start]')
     # ketikan tidak hilang saat lelang berjalan
     m = buka(); peran(m, 'member', 'daftar')
-    for k, v in dict(rn='Pak<b>Baru', rg='99887766', rv='12', rh='Chou, Ling, Yve', rw='08001234567').items(): m.fill('#' + k, v)
+    for k, v in dict(rn='Pak<b>Baru', rg='99887766', rv='12', rh0='Chou', rh1='Ling', rh2='Yve', rw='08001234567').items(): m.fill('#' + k, v)
     x.click('#bidb'); m.wait_for_timeout(500); assert m.input_value('#rn') == 'Pak<b>Baru'
     m.set_input_files('#rf', 'public/ikon-192.png'); m.click('#reg button.go'); m.wait_for_function("document.querySelector('#toast').textContent.includes('terkirim')")
     peran(a, 'turnamen', 'daftar'); a.wait_for_function("document.querySelector('#main').innerText.includes('Pak<b>Baru')"); r = a.locator('tr', has_text='Pak<b>Baru'); assert r.locator('img').evaluate('i=>i.complete&&i.naturalWidth>0||new Promise(r=>i.onload=()=>r(true))'); r.locator('.go').click(); a.wait_for_function("document.querySelector('#toast').textContent.includes('daftar tunggu')")
