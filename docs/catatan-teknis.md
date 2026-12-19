@@ -117,3 +117,4 @@
 - Member yang belum terhubung tampil di Panel Tiering dengan ID semu `1_000_000 + no`, bisa dinilai (`pool.profil`), diberi tier (`pool.tier`), dan ikut saran tier.
 - Pendaftar dihubungkan ke member lewat `pool.tautkan` (pilihan admin, nickname hanya alat bantu cari) atau otomatis kalau akunnya membawa `member_id`. Nilai dan tier member dipakai kalau pemain belum punya. `pool.lepas` melepas hubungan tanpa menghapus nilai.
 - Daftar pool hanya dikirim ke pemegang izin `tier` (bagian `pool`).
+- Hubungan akun (20 Des 2026): `src/server/hubung.ts`. Saat login, hub menyimpan `u.eh` (sidik email HMAC) lalu `tautOtomatis` mencocokkan dengan `eh` di pool. Link bertanda tangan diproses perintah `member.hubungkan`; nonce disimpan di `g.NONCE` sampai kedaluwarsa. Kontrak untuk web lama ada di `docs/integrasi-web-lama.md`.

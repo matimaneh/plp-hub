@@ -234,13 +234,14 @@ export const ID_POOL = 1_000_000;
 const siapPool = (g: Data) => (g.MP ??= { list: [], n: 0, t: 0, galat: "" });
 const poolNo = (g: Data, no: Apa) => siapPool(g).list.find((x: Apa) => x.no === Number(no)) ?? tolak("Member tidak ditemukan.");
 /** gabungkan hasil feed web lama. Member yang hilang dari feed tidak dihapus, hanya ditandai, supaya nilai tiering tidak hilang. */
-export function poolGabung(g: Data, rows: { member_id: string; nickname: string; eligible: boolean }[], now: number) {
+export function poolGabung(g: Data, rows: { member_id: string; nickname: string; eligible: boolean; email_hash?: string }[], now: number) {
   const P = siapPool(g), ada = new Map(P.list.map((x: Apa) => [x.mid, x])), lihat = new Set<string>(); let baru = 0, ganti = 0;
   for (const r of rows) {
     const mid = String(r.member_id).trim(), nick = String(r.nickname).replace(/\s+/g, " ").trim().slice(0, 40); if (!mid || !nick) continue;
     lihat.add(mid); const x: Apa = ada.get(mid);
-    if (!x) { P.list.push({ no: ++P.n, mid, nick, eligible: !!r.eligible, dilihat: now }); baru++; }
-    else { if (x.nick !== nick) { x.nick = nick; ganti++; } x.eligible = !!r.eligible; x.dilihat = now; delete x.hilang; }
+    const eh = typeof r.email_hash === "string" && /^[a-f0-9]{64}$/.test(r.email_hash) ? r.email_hash : undefined;
+    if (!x) { P.list.push({ no: ++P.n, mid, nick, eligible: !!r.eligible, dilihat: now, ...(eh ? { eh } : {}) }); baru++; }
+    else { if (x.nick !== nick) { x.nick = nick; ganti++; } x.eligible = !!r.eligible; x.dilihat = now; delete x.hilang; if (eh) x.eh = eh; else delete x.eh; }
   }
   let hilang = 0; for (const x of P.list) if (!lihat.has(x.mid) && !x.hilang) { x.hilang = true; hilang++; }
   P.t = now; P.galat = ""; tautOtomatis(g);
@@ -249,6 +250,13 @@ export function poolGabung(g: Data, rows: { member_id: string; nickname: string;
 /** pasangkan member dengan pendaftar yang akunnya sudah membawa member_id */
 export function tautOtomatis(g: Data) {
   const P = g.MP; if (!P?.list?.length) return;
+  // akun HUB yang emailnya sama dengan email di web lama (dibandingkan sebagai sidik, bukan email asli)
+  const dipakai = new Set(Object.values(g.users ?? {}).map((u: Apa) => u.member_id).filter((m) => m != null && m !== "").map(String));
+  for (const u of Object.values(g.users ?? {}) as Apa[]) {
+    if (!u.eh || (u.member_id != null && u.member_id !== "")) continue;
+    const L = P.list.filter((x: Apa) => x.eh === u.eh && !x.hilang);
+    if (L.length === 1 && !dipakai.has(L[0].mid)) { u.member_id = L[0].mid; u.lewat = "email"; dipakai.add(L[0].mid); }
+  }
   for (const u of Object.values(g.users ?? {}) as Apa[]) {
     if (u.pid == null || u.member_id == null || u.member_id === "") continue;
     const p = A.pl(g.S, u.pid), x = P.list.find((z: Apa) => z.mid === String(u.member_id));
@@ -262,6 +270,21 @@ function pasang(g: Data, p: Apa, x: Apa) {
   const terjual = g.S.sales.some((s: Apa) => s.pid === p.id) || g.S.lot?.pid === p.id;
   if (x.tier && !p.tier && !terjual) { p.tier = x.tier; p.rating[p.role] = x.tier; }
 }
+/** hubungkan akun HUB ke member web lama dari link bertanda tangan. Pemeriksaan tanda tangan dilakukan hub. */
+export function hubungkanAkun(g: Data, uid: string, mid: string, nonce: string, exp: number, now: number) {
+  const u = g.users?.[uid] ?? tolak("Akun tidak ditemukan. Coba masuk lagi.");
+  if (exp < now) tolak("Link sudah kedaluwarsa. Tekan lagi tombol Hubungkan di web lama.");
+  g.NONCE = (g.NONCE ?? []).filter((x: Apa) => x.exp > now);
+  if (g.NONCE.some((x: Apa) => x.n === nonce)) tolak("Link ini sudah dipakai. Tekan lagi tombol Hubungkan di web lama.");
+  const lain = Object.entries(g.users).find(([id, z]: Apa) => id !== uid && String(z.member_id ?? "") === mid);
+  if (lain) tolak("Member ini sudah terhubung ke akun Google lain. Hubungi admin.");
+  if (u.member_id != null && u.member_id !== "" && String(u.member_id) !== mid) {
+    const p = u.pid != null ? A.pl(g.S, u.pid) : null; if (p?.member_id) tolak("Akunmu sudah terhubung ke member lain. Hubungi admin.");
+  }
+  g.NONCE.push({ n: nonce, exp }); u.member_id = mid; u.lewat = "link"; tautOtomatis(g);
+  return (g.MP?.list ?? []).find((x: Apa) => x.mid === mid)?.nick ?? "";
+}
+
 /** member yang belum terhubung ke pendaftar, dalam bentuk yang bisa dinilai seperti pemain */
 export const poolBebas = (g: Data) => (g.MP?.list ?? []).filter((x: Apa) => x.pid == null && x.eligible && !x.hilang);
 
@@ -979,7 +1002,7 @@ export const BAGIAN: Record<string, (g: Data, k: Konteks) => Apa> = {
   bursa: (g, k) => { const t = bisa(g, k, "transfer"), q = k.peran.includes("pic") ? k.sid : null; return { ...g.TR, list: g.TR.list.filter((x: Apa) => t || x.st === "sah" || (q != null && (x.from === q || x.to === q))), bid: g.TR.bid.map((b: Apa) => t || b.sid === q ? b : { pid: b.pid, sid: 0 }), demoPic: g.demoPic }; },
   timnas: (g, k) => { const t = bisa(g, k, "timnas"); return { tamu: g.TN.tamu ?? [], tim: g.TN.tim ?? [], riwayat: (g.TN.riwayat ?? []).map((x: Apa) => buang(x, "oleh")), skuad: g.TN.skuad, seleksi: g.TN.seleksi.filter((x: Apa) => t || x.status !== "draf"), daftar: g.TN.daftar.filter((d: Apa) => t || (k.pid != null && d.pid === k.pid)) }; },
   kabar: (g, k) => g.KB.filter((x: Apa) => bisa(g, k, "umum") || ((!x.sampai || x.sampai >= hariIni(k.now)) && (!x.terbit || x.terbit <= k.now))).map((x: Apa) => ({ ...x, reaksi: Object.fromEntries(REAKSI.map((e) => [e, x.reaksi?.[e]?.length ?? 0])), saya: REAKSI.filter((e) => x.reaksi?.[e]?.includes(k.kunci)) })),
-  umum: (g, k) => ({ ts: bisa(g, k, "tier") ? g.TS : null, skill: bisa(g, k, "tier") ? g.SKILL : [], tv: bisa(g, k, "tier") ? (g.TV ?? []) : [], umumkan: !!(g.kunci || g.S.mulai || g.demo), latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid })) : [] }),
+  umum: (g, k) => ({ akun: k.demo ? null : (() => { const u = g.users?.[k.uid]; if (!u?.member_id) return { member: null }; return { member: { mid: String(u.member_id), nick: (g.MP?.list ?? []).find((x: Apa) => x.mid === String(u.member_id))?.nick ?? "", lewat: u.lewat ?? "" } }; })(), ts: bisa(g, k, "tier") ? g.TS : null, skill: bisa(g, k, "tier") ? g.SKILL : [], tv: bisa(g, k, "tier") ? (g.TV ?? []) : [], umumkan: !!(g.kunci || g.S.mulai || g.demo), latihan: !k.demo && (k.peran.includes("super") || bisa(g, k, "kendali")) ? (g.latihan ?? []).filter((x: Apa) => x.exp > k.now) : [], kunci: g.kunci, tagList: bisa(g, k, "tag") ? g.tagList : [], acc: k.peran.includes("super") ? g.acc : null, users: k.peran.includes("super") ? Object.entries(g.users).map(([uid, u]: Apa) => ({ uid, nama: u.nama, email: u.email, admin: u.admin, sid: u.sid, pid: u.pid, member_id: u.member_id ?? null })) : [] }),
   log: (g, k) => (bisa(g, k, "log") ? g.S.log.slice(0, 200) : []),
   notif: (g, k) => BAGIAN_NOTIF(g, k),
   pool: (g, k) => (bisa(g, k, "tier") && !k.demo ? { t: g.MP?.t ?? 0, galat: g.MP?.galat ?? "", list: (g.MP?.list ?? []).map((x: Apa) => ({ no: x.no, mid: x.mid, nick: x.nick, eligible: x.eligible, hilang: !!x.hilang, profil: x.profil, tier: x.tier, pid: x.pid })) } : null),

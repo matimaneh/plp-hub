@@ -146,3 +146,36 @@ HUB menyediakan `GET /api/public/events` berisi event yang sudah terbit, tanpa d
 5. Apakah sudah ada peran admin di sana?
 6. Apakah ada lingkungan uji atau salinan data?
 7. Siapa yang bisa meninjau dan memasang perubahan?
+
+## Menghubungkan akun PLP HUB dengan member web lama (20 Des 2026)
+
+Tujuan: member yang login ke PLP HUB dengan Google langsung terhubung ke `member_id`-nya di web lama, sehingga profil tiering, tier, dan pendaftarannya menyatu tanpa admin.
+
+Kedua sisi memakai **satu rahasia bersama** bernama `PLP_SHARED_SECRET` (minimal 32 karakter acak). Di PLP HUB disimpan sebagai Secret Cloudflare; di web lama sebagai secret Vercel. Jangan ditulis di repo, log, atau chat.
+
+### Cara 1: sidik email di feed member (otomatis)
+Tambahkan kolom opsional `email_hash` di setiap baris `GET /api/hub/members`:
+
+```
+email_hash = hex( HMAC-SHA256( key = PLP_SHARED_SECRET, pesan = "email:" + email.trim().toLowerCase() ) )
+```
+64 huruf hex kecil. Email asli tidak dikirim. PLP HUB menghitung sidik yang sama dari email Google saat member login. Kalau cocok dengan tepat satu member, akun terhubung. Sidik yang dipakai dua member atau lebih tidak dihubungkan otomatis.
+
+### Cara 2: tombol "Hubungkan ke PLP HUB" di web lama
+Untuk member yang sedang login di web lama, buat link:
+
+```
+https://plp-hub.pakloginpak.workers.dev/?hubungkan=<kode>
+kode  = isi + "." + base64url( HMAC-SHA256( PLP_SHARED_SECRET, "hubung:" + isi ) )
+isi   = base64url( JSON {"mid": "<member_id>", "exp": <ms epoch, paling lama 15 menit dari sekarang>, "n": "<nonce acak 8-64 karakter>"} )
+```
+base64url tanpa tanda `=`. PLP HUB memeriksa tanda tangan, masa berlaku, dan nonce (sekali pakai), lalu menghubungkan akun Google yang sedang login. Kalau member belum login di HUB, link disimpan dan diproses setelah login. Link mengalahkan cocokan email kalau keduanya berbeda, selama pendaftaran belum terhubung ke member lain.
+
+Contoh pembuat kode (Node):
+```js
+const isi = Buffer.from(JSON.stringify({ mid, exp: Date.now() + 10 * 60_000, n: crypto.randomUUID() })).toString("base64url");
+const ttd = crypto.createHmac("sha256", process.env.PLP_SHARED_SECRET).update(`hubung:${isi}`).digest("base64url");
+const url = `https://plp-hub.pakloginpak.workers.dev/?hubungkan=${isi}.${ttd}`;
+```
+
+Cadangan terakhir: admin memakai tombol "Hubungkan member" di Panel Tiering.

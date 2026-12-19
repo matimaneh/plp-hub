@@ -2,6 +2,8 @@ export type PlpPlayer = {
   member_id: string;
   nickname: string;
   eligible: boolean;
+  /** HMAC-SHA256 email (huruf kecil, tanpa spasi) dengan PLP_SHARED_SECRET, 64 huruf hex. Opsional. */
+  email_hash?: string;
 };
 
 export async function readPlpPlayers(endpoint: string, token: string, request = fetch): Promise<PlpPlayer[]> {
@@ -30,7 +32,8 @@ export async function readPlpPlayers(endpoint: string, token: string, request = 
           typeof row.eligible !== "boolean" || players.has(row.member_id)) {
         throw new Error("Invalid or duplicate PLP player");
       }
-      players.set(row.member_id, { member_id: row.member_id, nickname: row.nickname, eligible: row.eligible });
+      const eh = typeof row.email_hash === "string" && /^[a-f0-9]{64}$/.test(row.email_hash) ? row.email_hash : undefined;
+      players.set(row.member_id, { member_id: row.member_id, nickname: row.nickname, eligible: row.eligible, ...(eh ? { email_hash: eh } : {}) });
     }
 
     const cursor = body.next_cursor;

@@ -5,6 +5,8 @@ export interface Env {
   MODE: string;
   PLP_PLAYERS_URL?: string;
   PLP_PLAYERS_TOKEN?: string;
+  /** rahasia bersama dengan web lama: sidik email dan tanda tangan link Hubungkan ke PLP HUB */
+  PLP_SHARED_SECRET?: string;
   SUPER_ADMIN_EMAILS?: string;
   /** token webhook dari pengaturan TRIBE Sociabuzz, disimpan sebagai Workers secret */
   SOCIABUZZ_TOKEN?: string;

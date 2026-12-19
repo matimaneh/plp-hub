@@ -1,7 +1,8 @@
 import { readPlpPlayers, summarizePlpPlayers } from "./plp-players.ts";
 import { DurableObject } from "cloudflare:workers";
 import { Auction as A } from "../shared/engine.js";
-import { BAGIAN, bisa, type Data, dataBaru, type Konteks, perintah, poolGabung, rawat, Tolak, traktirMasuk } from "./logika.ts";
+import { BAGIAN, bisa, type Data, dataBaru, hubungkanAkun, type Konteks, perintah, poolGabung, rawat, Tolak, tautOtomatis, traktirMasuk } from "./logika.ts";
+import { bacaKodeHubung, sidikEmail } from "./hubung.ts";
 import type { Env } from "./env.ts";
 import { kirimPush } from "./push.ts";
 import { segel } from "./masuk.ts";
@@ -255,7 +256,9 @@ export class Hub extends DurableObject<Env> {
     if (o.tayang) { rawat(this.g, Date.now()); if (!this.g.SIAR?.token || o.tayang !== this.g.SIAR.token) return new Response("Link tayangan tidak valid", { status: 403 }); }
     else if (!o.demo) {
       const x = (this.g.users[o.uid] ??= { nama: o.nama, admin: [], sid: null, pid: null, member_id: null, dibuat: Date.now() });
-      if (x.email !== o.email) { x.email = o.email; this.simpan(["users"]); }
+      if (x.email !== o.email) { x.email = o.email; delete x.eh; this.simpan(["users"]); }
+      // sidik email untuk dicocokkan dengan member web lama; email asli tidak pernah dikirim ke mana pun
+      if (!x.eh && o.email && this.env.PLP_SHARED_SECRET) { x.eh = await sidikEmail(this.env.PLP_SHARED_SECRET, o.email); const m = x.member_id; tautOtomatis(this.g); this.simpan(m !== x.member_id ? undefined : ["users"]); }
     }
     const k = this.konteks(o);
     if (u.pathname === "/ws") {
@@ -314,6 +317,15 @@ export class Hub extends DurableObject<Env> {
     }
     if (p.c === "demo.ulang" && s.orang.demo) { this.g = dataBaru(true, Date.now()); this.g.demo = true; this.simpan(); this.kirimSemua(); jawab(true, "Demo diulang dari awal."); await this.jadwalkan(); return; }
     const k = this.konteks(s.orang);
+    if (p.c === "member.hubungkan") {
+      if (k.demo) return jawab(false, "Tidak tersedia di ruang demo.");
+      const sec = this.env.PLP_SHARED_SECRET; if (!sec) return jawab(false, "Fitur hubungkan akun belum disiapkan.");
+      try {
+        const x = await bacaKodeHubung(sec, String(p.a?.kode ?? ""));
+        const nick = hubungkanAkun(this.g, k.uid, x.mid, x.n, x.exp, Date.now());
+        this.simpan(); this.kirimSemua(); return jawab(true, nick ? `Akunmu terhubung dengan member PLP ${nick}.` : "Akunmu terhubung dengan member PLP.");
+      } catch (e) { return jawab(false, e instanceof Tolak ? e.message : "Link tidak valid."); }
+    }
     if (p.c === "pool.sinkron") {
       if (k.demo || !bisa(this.g, k, "tier")) return jawab(false, "Hanya admin tiering yang bisa sinkron member web lama.");
       try { const r = await this.sinkronPool(true); return jawab(true, `Sinkron selesai: ${r.total} member terverifikasi${r.baru ? `, ${r.baru} baru` : ""}${r.ganti ? `, ${r.ganti} ganti nickname` : ""}${r.hilang ? `, ${r.hilang} tidak ada lagi di web lama` : ""}.`); }
