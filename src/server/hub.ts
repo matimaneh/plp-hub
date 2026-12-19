@@ -21,6 +21,7 @@ export class Hub extends DurableObject<Env> {
   private g!: Data;
   private tersimpan = new Map<string, string>();
   private terkirim = new WeakMap<WebSocket, Map<string, string>>();
+  private retryPlpPlayersAfter = 0;
   private refreshPlpPlayers?: Promise<{ players: Awaited<ReturnType<typeof readPlpPlayers>>; syncedAt: number }>;
   private laju = new Map<string, { t: number; n: number }>();
 
@@ -143,11 +144,17 @@ export class Hub extends DurableObject<Env> {
     const key = "verified-plp-player-feed";
     const cached = await this.ctx.storage.get<{ players: Awaited<ReturnType<typeof readPlpPlayers>>; syncedAt: number }>(key);
     if (cached && Date.now() - cached.syncedAt < 300_000) return cached;
+    if (Date.now() < this.retryPlpPlayersAfter) throw new Error("PLP feed temporarily unavailable");
     this.refreshPlpPlayers ??= (async () => {
-      const players = (await readPlpPlayers(endpoint, token)).filter((p) => p.eligible);
-      const snapshot = { players, syncedAt: Date.now() };
-      await this.ctx.storage.put(key, snapshot);
-      return snapshot;
+      try {
+        const players = (await readPlpPlayers(endpoint, token)).filter((p) => p.eligible);
+        const snapshot = { players, syncedAt: Date.now() };
+        await this.ctx.storage.put(key, snapshot);
+        return snapshot;
+      } catch (error) {
+        this.retryPlpPlayersAfter = Date.now() + 30_000;
+        throw error;
+      }
     })().finally(() => { this.refreshPlpPlayers = undefined; });
     return this.refreshPlpPlayers;
   }
